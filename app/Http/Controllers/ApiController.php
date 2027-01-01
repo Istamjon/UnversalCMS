@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Cms\Content\EntryPresenter;
+use App\Cms\Content\Urls;
+use App\Cms\Languages;
+use App\Cms\Seo\RedirectService;
+use App\Cms\Theme\Site;
+use App\Enums\EntryType;
+use App\Models\EntryTranslation;
+use App\Models\Menu;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/** Faqat o'qish uchun API. Har bir so'rov live() orqali o'tadi, qoralama hech qachon chiqmaydi. */
+class ApiController extends Controller
+{
+    private function locale(Request $request): string
+    {
+        $request->validate(['locale' => ['nullable', Rule::in(Languages::codes())]]);
+
+        return $request->query('locale', Languages::default());
+    }
+
+    public function site(Request $request)
+    {
+        $locale = $this->locale($request);
+        $site = new Site($locale);
+
+        return response()->json(['data' => [
+            'title' => $site->title(),
+            'description' => $site->description(),
+            'locale' => $locale,
+            'logo' => $site->logo() ? url($site->logo()) : null,
+            'contacts' => $site->contacts(),
+            'languages' => Languages::active()->map(fn ($l) => ['code' => $l['code'], 'name' => $l['name'], 'hreflang' => $l['hreflang'], 'default' => $l['is_default']])->all(),
+            'menus' => Menu::pluck('location')->mapWithKeys(fn ($location) => [$location => $site->menu($location)])->all(),
+        ]]);
+    }
+
+    public function entries(Request $request)
+    {
+        $locale = $this->locale($request);
+        $data = $request->validate([
+            'type' => ['nullable', Rule::enum(EntryType::class)],
+            'category' => ['nullable', 'string', 'max:160'],
+            'per_page' => ['nullable', 'integer', 'between:1,50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $items = EntryTranslation::live()->with(['entry.media', 'entry.author', 'entry.categories.translations'])
+            ->where('locale', $locale)
+            ->when($data['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+            ->when($data['category'] ?? null, fn ($q, $slug) => $q->whereHas('entry.categories.translations', fn ($c) => $c->where(['locale' => $locale, 'slug' => $slug])))
+            ->latest('published_at')->latest('id')->paginate((int) ($data['per_page'] ?? 12));
+
+        return response()->json([
+            'data' => $items->getCollection()->map(fn ($t) => EntryPresenter::summary($t))->all(),
+            'meta' => ['page' => $items->currentPage(), 'per_page' => $items->perPage(), 'total' => $items->total(), 'last_page' => $items->lastPage()],
+        ]);
+    }
+
+    public function entry(Request $request, string $type, string $slug)
+    {
+        $locale = $this->locale($request);
+        $t = EntryTranslation::live()->with('entry')->where(compact('type', 'locale', 'slug'))->firstOrFail();
+
+        return response()->json(['data' => EntryPresenter::full($t)]);
+    }
+
+    /** Next.js uchun: yo'l bo'yicha sahifa yoki redirect. */
+    public function resolve(Request $request)
+    {
+        $path = $request->validate(['path' => ['required', 'string', 'max:500']])['path'];
+        if ($hit = RedirectService::match($path)) {
+            return response()->json(['redirect' => ['to' => $hit['to'], 'code' => $hit['code']]]);
+        }
+        $t = Urls::find($path);
+        abort_unless((bool) $t, 404);
+
+        return response()->json(['data' => EntryPresenter::full($t)]);
+    }
+
+    public function redirects()
+    {
+        return response()->json(['data' => collect(RedirectService::map())->map(fn ($r, $from) => ['from' => $from, 'to' => $r['to'], 'code' => $r['code']])->values()->all()]);
+    }
+}

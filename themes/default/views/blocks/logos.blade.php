@@ -1,0 +1,1 @@
+<section class="wrap section">@if (!empty($b['title']))<h2>{{ $b['title'] }}</h2>@endif<ul class="logos">@foreach ($b['media_ids'] ?? [] as $id)@if ($m = $media->get((int) $id))<li>@include('theme::partials.img', ['m' => $m, 'sizes' => '180px'])</li>@endif @endforeach</ul></section>

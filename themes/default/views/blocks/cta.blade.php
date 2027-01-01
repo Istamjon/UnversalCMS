@@ -1,0 +1,1 @@
+<section class="wrap section"><div class="cta"><div><h2>{{ $b['title'] ?? '' }}</h2>@if (!empty($b['text']))<p>{{ $b['text'] }}</p>@endif</div>@if (!empty($b['button_label']))<a class="btn invert" href="{{ $b['button_url'] ?? '#' }}">{{ $b['button_label'] }}</a>@endif</div></section>
