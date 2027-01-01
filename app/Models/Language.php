@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use App\Cms\Languages;
+use Illuminate\Database\Eloquent\Model;
+
+class Language extends Model
+{
+    protected $guarded = [];
+
+    protected $casts = ['is_default' => 'boolean', 'is_active' => 'boolean'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $language) {
+            if ($language->is_default) {
+                $language->is_active = true;
+            }
+        });
+        static::saved(function (self $language) {
+            if ($language->is_default) {
+                static::whereKeyNot($language->getKey())->where('is_default', true)->update(['is_default' => false]);
+            }
+            Languages::flush();
+        });
+        static::deleted(fn () => Languages::flush());
+    }
+}
