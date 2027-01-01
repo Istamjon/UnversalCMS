@@ -19,6 +19,8 @@ use UnitEnum;
 
 class LanguageResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Language::class;
 
     protected static ?string $slug = 'languages';

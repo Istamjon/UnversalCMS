@@ -39,7 +39,7 @@ class BackupService
     /** @return array<string, mixed> */
     public function start(bool $withMedia, string $label = 'zaxira'): array
     {
-        $name = $label.'-'.date('Y-m-d-His').'-'.bin2hex(random_bytes(3));
+        $name = $label.'-'.now()->inSiteTime()->format('Y-m-d-His').'-'.bin2hex(random_bytes(3));
         $tables = $this->tables();
         $state = [
             'name' => $name, 'phase' => 'database', 'tables' => $tables, 'table' => 0, 'offset' => 0,

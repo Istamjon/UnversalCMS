@@ -17,6 +17,8 @@ use UnitEnum;
 
 class SubmissionResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = FormSubmission::class;
 
     protected static ?string $slug = 'submissions';
@@ -63,7 +65,7 @@ class SubmissionResource extends Resource
                 fputcsv($out, ['Vaqti', 'Ism', 'Email', 'Telefon', 'Xabar', 'Sahifa'], escape: '');
                 foreach ($records as $r) {
                     // =, +, -, @ bilan boshlangan katakni Excel formula deb bajarmasin
-                    fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, [$r->created_at->format('Y-m-d H:i'), $r->name, $r->email, $r->phone, $r->message, $r->page_url]), escape: '');
+                    fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, [$r->created_at->inSiteTime()->format('Y-m-d H:i'), $r->name, $r->email, $r->phone, $r->message, $r->page_url]), escape: '');
                 }
                 fclose($out);
             }, 'arizalar-'.date('Y-m-d').'.csv'))])

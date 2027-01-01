@@ -12,6 +12,8 @@ use UnitEnum;
 
 class AuditLogResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = AuditLog::class;
 
     protected static ?string $slug = 'audit';

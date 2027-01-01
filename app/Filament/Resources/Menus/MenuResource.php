@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Menus;
 
 use App\Cms\Languages;
 use App\Cms\Theme\ThemeManager;
+use App\Enums\EntryType;
 use App\Models\Entry;
 use App\Models\Menu;
 use BackedEnum;
@@ -24,6 +25,8 @@ use UnitEnum;
 
 class MenuResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Menu::class;
 
     protected static ?string $slug = 'menus';
@@ -55,7 +58,11 @@ class MenuResource extends Resource
     {
         return Repeater::make($depth === 1 ? 'items' : 'children')->label($depth === 1 ? 'Bandlar' : 'Ichki bandlar')->addActionLabel($depth === 1 ? 'Band qo\'shish' : 'Ichki band qo\'shish')
             ->collapsed(fn (string $operation) => $operation === 'edit')->reorderableWithButtons()->cloneable()->defaultItems(0)->columns(2)
-            ->itemLabel(fn (array $state) => ($state['label'][Languages::default()] ?? '') ?: (($e = Entry::find($state['entry_id'] ?? null)) ? $e->label() : 'Yangi band'))
+            ->itemLabel(fn (array $state) => ($state['label'][Languages::default()] ?? '') ?: match ($state['kind'] ?? 'entry') {
+                'archive' => EntryType::tryFrom($state['archive'] ?? '')?->plural() ?? 'Yangi band',
+                'url' => ($state['url'] ?? '') ?: 'Yangi band',
+                default => Entry::find($state['entry_id'] ?? null)?->label() ?? 'Yangi band',
+            })
             ->schema([
                 Select::make('kind')->label('Turi')->options(['entry' => 'Sahifa yoki yozuv', 'archive' => 'Bo\'lim', 'url' => 'Havola'])->default('entry')->live()->required()->selectablePlaceholder(false),
                 Select::make('entry_id')->label('Sahifa')->searchable()->visible(fn (Get $get) => $get('kind') === 'entry')->required()

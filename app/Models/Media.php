@@ -17,6 +17,8 @@ class Media extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn () => \App\Cms\PageCache::flush());
+        static::deleted(fn () => \App\Cms\PageCache::flush());
         static::deleted(fn (self $media) => app(MediaService::class)->deleteFiles($media));
     }
 

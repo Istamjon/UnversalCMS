@@ -55,7 +55,7 @@ abstract class EditEntry extends EditRecord
             return "{$name} tilida tarjima hali yo'q. To'ldirib saqlasangiz, yaratiladi.";
         }
 
-        return $name.': '.($t->isScheduled() ? $t->published_at->format('d.m.Y H:i').' da nashr qilinadi' : $t->status->getLabel()).'  '.Urls::path($t);
+        return $name.': '.($t->isScheduled() ? $t->published_at->inSiteTime()->format('d.m.Y H:i').' da nashr qilinadi' : $t->status->getLabel()).'  '.Urls::path($t);
     }
 
     protected function translation(): ?EntryTranslation
@@ -133,7 +133,7 @@ abstract class EditEntry extends EditRecord
             ActionGroup::make([
                 Action::make('revisions')->label('Oldingi versiyalar')->icon(Heroicon::OutlinedClock)->visible($this->hasTranslation && ! auth()->user()->allows('seo.edit') || auth()->user()->allows('content.edit'))
                     ->schema(fn () => [Radio::make('revision')->label('Qaysi versiya qaytarilsin?')->required()->options(
-                        $this->translation()?->revisions()->with('user')->limit(30)->get()->mapWithKeys(fn (Revision $r) => [$r->id => $r->created_at->format('d.m.Y H:i').' - '.($r->user?->name ?? 'noma\'lum').': '.($r->data['title'] ?? '')]) ?? [])])
+                        $this->translation()?->revisions()->with('user')->limit(30)->get()->mapWithKeys(fn (Revision $r) => [$r->id => $r->created_at->inSiteTime()->format('d.m.Y H:i').' - '.($r->user?->name ?? 'noma\'lum').': '.($r->data['title'] ?? '')]) ?? [])])
                     ->modalDescription('Matn, slug va SEO qaytariladi, nashr holati o\'zgarmaydi. Hozirgi versiya ham ro\'yxatda qoladi.')
                     ->modalSubmitActionLabel('Qaytarish')
                     ->action(function (array $data) {

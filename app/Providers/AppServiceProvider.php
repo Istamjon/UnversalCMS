@@ -6,8 +6,10 @@ use App\Cms\Install\Installation;
 use App\Cms\Settings;
 use App\Cms\Theme\ThemeManager;
 use Filament\Auth\Notifications\ResetPassword;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+        Date::macro('inSiteTime', fn () => $this->copy()->setTimezone(config('cms.timezone', 'UTC')));
+        Date::setLocale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale());
 
         // Begona domen nomi bilan yuborilgan so'rov parol havolasini o'g'irlamasligi uchun.
         Event::listen(NotificationSending::class, function (NotificationSending $event) {
@@ -52,8 +56,9 @@ class AppServiceProvider extends ServiceProvider
     public static function applySettings(): void
     {
         if ($zone = Settings::get('site.timezone')) {
-            config(['app.timezone' => $zone]);
-            date_default_timezone_set($zone);
+            // Baza doim UTC'da, mintaqa faqat ko'rsatish va formalar uchun. Shunda uni keyin almashtirish sanalarni surmaydi.
+            config(['cms.timezone' => $zone]);
+            FilamentTimezone::set($zone);
         }
         if (Settings::get('mail.mailer') === 'smtp') {
             $password = (string) Settings::get('mail.password', '');

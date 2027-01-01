@@ -45,6 +45,8 @@ use UnitEnum;
 /** To'rtta kontent turining umumiy qismi. Har til alohida tahrirlanadi, til sahifa boshida almashtiriladi. */
 abstract class EntryResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Entry::class;
 
     protected static string|UnitEnum|null $navigationGroup = 'Kontent';
@@ -171,7 +173,7 @@ abstract class EntryResource extends Resource
             ->defaultSort('updated_at', 'desc')
             ->recordUrl(fn (Entry $record) => auth()->user()->can('update', $record) && ! $record->trashed() ? static::getUrl('edit', ['record' => $record]) : null)
             ->columns([
-                ImageColumn::make('thumb')->label('')->state(fn (Entry $r) => $r->media?->thumb())->imageSize(40)->square()->checkFileExistence(false),
+                ImageColumn::make('thumb')->label('')->state(fn (Entry $r) => $r->media ? url($r->media->thumb()) : null)->imageSize(40)->square()->checkFileExistence(false),
                 TextColumn::make('label')->label('Sarlavha')->state(fn (Entry $r) => $r->label())->weight('medium')->wrap()
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('translations', fn ($q) => $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))),
                 TextColumn::make('languages')->label('Tillar')->html()->state(function (Entry $r) {
@@ -179,7 +181,7 @@ abstract class EntryResource extends Resource
                     foreach (Languages::options() as $code => $name) {
                         $t = $r->translation($code);
                         $state = ! $t ? 'none' : ($t->isScheduled() ? 'scheduled' : $t->status->value);
-                        $title = $name.': '.(! $t ? 'tarjima yo\'q' : ($t->isScheduled() ? $t->published_at->format('d.m.Y H:i').' da chiqadi' : $t->status->getLabel()));
+                        $title = $name.': '.(! $t ? 'tarjima yo\'q' : ($t->isScheduled() ? $t->published_at->inSiteTime()->format('d.m.Y H:i').' da chiqadi' : $t->status->getLabel()));
                         $html .= '<a class="cms-lang cms-lang-'.$state.'" title="'.e($title).'" href="'.e(static::getUrl('edit', ['record' => $r, 'lang' => $code])).'">'.e(strtoupper($code)).'</a>';
                     }
 

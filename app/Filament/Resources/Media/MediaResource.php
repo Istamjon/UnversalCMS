@@ -29,6 +29,8 @@ use UnitEnum;
 
 class MediaResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Media::class;
 
     protected static ?string $slug = 'media';
@@ -62,10 +64,10 @@ class MediaResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('id', 'desc')->contentGrid(['sm' => 2, 'md' => 3, 'xl' => 4])->paginated([24, 48, 96])
+        return $table->defaultSort('id', 'desc')->contentGrid(['md' => 2, 'xl' => 3])->paginated([24, 48, 96])
             ->columns([
                 Stack::make([
-                    ImageColumn::make('preview')->state(fn (Media $r) => $r->isImage() ? $r->thumb() : null)->height(150)->width('100%')->checkFileExistence(false)
+                    ImageColumn::make('preview')->state(fn (Media $r) => $r->isImage() ? url($r->thumb()) : null)->height(150)->width('100%')->checkFileExistence(false)
                         ->extraImgAttributes(['class' => 'cms-thumb', 'loading' => 'lazy']),
                     TextColumn::make('name')->searchable()->limit(36)->weight('medium'),
                     TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION)).', '.Number::fileSize($r->size).($r->width ? ", {$r->width}x{$r->height}" : '')),

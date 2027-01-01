@@ -28,6 +28,7 @@
     <label>Ismingiz<input name="admin_name" autocomplete="name"></label>
     <label>Email<input name="admin_email" type="email" autocomplete="username"></label>
     <label>Parol<input name="admin_password" type="password" autocomplete="new-password" minlength="10"><small>Kamida 10 ta belgi</small></label>
+    <div class="langs"><label><input type="checkbox" name="demo" value="1" checked> Namuna sahifalar bilan boshlash</label></div>
     <button type="button" class="ghost" data-back>Orqaga</button><button type="submit" id="run">O'rnatish</button>
 </section>
 <p class="msg" id="msg" role="status"></p>

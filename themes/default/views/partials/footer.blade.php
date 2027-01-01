@@ -17,7 +17,7 @@
         @endif
     </div>
     <div class="wrap bottom-line">
-        <span>© {{ date('Y') }} {{ $site->title() }}</span>
+        <span>© {{ now()->inSiteTime()->format('Y') }} {{ $site->title() }}</span>
         @if ($contacts['socials'])<ul>@foreach ($contacts['socials'] as $s)<li><a href="{{ $s['url'] }}" rel="noopener me" target="_blank">{{ $s['name'] }}</a></li>@endforeach</ul>@endif
     </div>
 </footer>

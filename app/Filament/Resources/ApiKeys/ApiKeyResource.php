@@ -13,6 +13,8 @@ use UnitEnum;
 
 class ApiKeyResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = ApiKey::class;
 
     protected static ?string $slug = 'api-keys';

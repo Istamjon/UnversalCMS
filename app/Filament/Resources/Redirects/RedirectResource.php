@@ -22,6 +22,8 @@ use UnitEnum;
 
 class RedirectResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Redirect::class;
 
     protected static ?string $slug = 'redirects';

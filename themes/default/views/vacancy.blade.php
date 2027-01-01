@@ -3,7 +3,7 @@
     @include('theme::partials.crumbs')
     @php
         $m = $entry->meta ?? [];
-        $until = !empty($m['valid_through']) ? \Illuminate\Support\Carbon::parse($m['valid_through'])->endOfDay() : null;
+        $until = !empty($m['valid_through']) ? \Illuminate\Support\Carbon::parse($m['valid_through'], config('cms.timezone'))->endOfDay() : null;
         $money = fn ($v) => number_format((float) $v, 0, '.', ' ');
         $salary = !empty($m['salary_from']) ? (!empty($m['salary_to']) ? $money($m['salary_from']).' - '.$money($m['salary_to']) : $money($m['salary_from']).'+').' '.($m['salary_currency'] ?? 'UZS') : '';
     @endphp

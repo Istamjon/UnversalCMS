@@ -27,7 +27,21 @@ class BlockForms
     {
         $text = fn (string $n, string $l) => TextInput::make($n)->label($l)->maxLength(255);
         $url = fn (string $n, string $l = 'Havola') => TextInput::make($n)->label($l)->maxLength(500)->placeholder('/sahifa yoki https://...');
-        $title = fn (string $label, string $key = 'title') => fn (?array $state) => $label.(! empty($state[$key]) ? ': '.mb_strimwidth(strip_tags((string) $state[$key]), 0, 50, '...') : '');
+        $title = fn (string $label, string $key = 'title') => function (?array $state) use ($label, $key) {
+            $value = $state[$key] ?? '';
+            if (is_array($value)) { // Matn muharriri ochiq turganda holat hujjat daraxti bo'ladi
+                $words = [];
+                array_walk_recursive($value, function ($v, $k) use (&$words) {
+                    if ($k === 'text') {
+                        $words[] = $v;
+                    }
+                });
+                $value = implode(' ', $words);
+            }
+            $value = trim(strip_tags((string) $value));
+
+            return $label.($value !== '' ? ': '.mb_strimwidth($value, 0, 50, '...') : '');
+        };
 
         return [
             Block::make('hero')->label($title('Bosh ekran'))->icon(Heroicon::OutlinedRectangleGroup)->schema([

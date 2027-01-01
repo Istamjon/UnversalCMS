@@ -3,6 +3,9 @@
 return [
     'version' => '0.1.0',
 
+    // Sozlamalardan o'qiladi, qarang: AppServiceProvider::applySettings()
+    'timezone' => 'UTC',
+
     // Kontent turlari: URL old qismi va katalog sahifasi
     'types' => [
         'page' => ['prefix' => '', 'archive' => false],

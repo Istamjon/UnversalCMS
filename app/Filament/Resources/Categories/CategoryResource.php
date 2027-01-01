@@ -21,6 +21,8 @@ use UnitEnum;
 
 class CategoryResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Category::class;
 
     protected static ?string $slug = 'categories';

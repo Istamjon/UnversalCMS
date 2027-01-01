@@ -90,7 +90,7 @@ class SeoResolver
     {
         $site = Settings::text('site.title', $locale, 'CMS');
         $tagline = Settings::text('site.description', $locale);
-        if ($isHome) {
+        if ($isHome || $title === $site) {
             return $tagline !== '' ? "{$site} | {$tagline}" : $site;
         }
         $template = Settings::text("seo.template.{$type}", $locale) ?: '{title} | {site}';
@@ -218,7 +218,7 @@ class SeoResolver
             'title' => $t->title,
             'description' => $html !== '' ? $html : e($description),
             'datePosted' => $t->published_at?->toDateString(),
-            'validThrough' => ! empty($meta['valid_through']) ? \Illuminate\Support\Carbon::parse($meta['valid_through'])->endOfDay()->toIso8601String() : null,
+            'validThrough' => ! empty($meta['valid_through']) ? \Illuminate\Support\Carbon::parse($meta['valid_through'], config('cms.timezone'))->endOfDay()->toIso8601String() : null,
             'employmentType' => $meta['employment_type'] ?? null,
             'hiringOrganization' => ['@type' => 'Organization', 'name' => Settings::get('org.legal_name') ?: Settings::text('site.title', $t->locale), 'sameAs' => Urls::absolute('/')],
             'jobLocationType' => ! empty($meta['remote']) ? 'TELECOMMUTE' : null,

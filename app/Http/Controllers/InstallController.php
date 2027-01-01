@@ -126,7 +126,7 @@ class InstallController extends Controller
         }
         @set_time_limit(300);
 
-        config(['database.default' => 'mysql', 'database.connections.mysql' => [...config('database.connections.mysql'),
+        config(['cms.timezone' => $data['timezone'], 'database.default' => 'mysql', 'database.connections.mysql' => [...config('database.connections.mysql'),
             'url' => null, 'host' => $db['db_host'], 'port' => $db['db_port'], 'database' => $db['db_name'], 'username' => $db['db_user'], 'password' => $db['db_password'], 'unix_socket' => '']]);
         DB::purge('mysql');
 
@@ -143,6 +143,10 @@ class InstallController extends Controller
             ]);
             Settings::flush();
             \App\Cms\Languages::flush();
+            if ($request->boolean('demo')) {
+                // Namuna kontent qo'shimcha: u chiqmay qolsa ham o'rnatish bekor qilinmaydi.
+                rescue(fn () => DB::transaction(fn () => app(\App\Cms\Install\DemoContent::class)->create(User::firstOrFail())));
+            }
             Installation::lock();
         } catch (Throwable $e) {
             Log::error('O\'rnatish xatosi: '.$e->getMessage());

@@ -22,7 +22,7 @@ class Health
             $row('PHP versiyasi', PHP_VERSION, version_compare(PHP_VERSION, '8.3.0', '>=') ? 'ok' : 'bad', 'Kamida 8.3 kerak.'),
             $row('PHP kengaytmalari', $missing ? 'Yo\'q: '.implode(', ', $missing) : 'Hammasi bor', $missing ? 'bad' : 'ok', 'Hosting panelida PHP kengaytmalari bo\'limidan yoqiladi.'),
             $row('Baza drayveri', extension_loaded('pdo_mysql') ? 'pdo_mysql bor' : 'pdo_mysql yo\'q', extension_loaded('pdo_mysql') ? 'ok' : 'bad', 'MySQL va MariaDB uchun kerak.'),
-            $row('Xotira limiti', (string) ini_get('memory_limit'), $memory > 0 && $memory < 128 * 1024 ** 2 ? 'bad' : 'ok', 'Kamida 128M tavsiya qilinadi.'),
+            $row('Xotira limiti', $memory > 0 ? (string) ini_get('memory_limit') : 'Cheksiz', $memory > 0 && $memory < 128 * 1024 ** 2 ? 'bad' : 'ok', 'Kamida 128M tavsiya qilinadi.'),
             $row('Fayl yuklash limiti', $upload >= 1024 ** 2 ? round($upload / 1024 ** 2).' MB' : $upload.' bayt', $upload < 8 * 1024 ** 2 ? 'warn' : 'ok', 'upload_max_filesize va post_max_size, kamida 8M qulay.'),
             $row('Ishlash vaqti', $time === 0 ? 'Cheklanmagan' : $time.' soniya', $time > 0 && $time < 30 ? 'warn' : 'ok', 'Kamida 30 soniya tavsiya qilinadi.'),
             $row('Imzo tekshiruvi', extension_loaded('sodium') ? 'sodium bor' : 'sodium yo\'q', extension_loaded('sodium') ? 'ok' : 'warn', 'Yangilanish va imzolangan temalar uchun kerak.'),

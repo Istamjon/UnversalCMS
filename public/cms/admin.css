@@ -1,0 +1,33 @@
+@font-face{font-family:Onest;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:Onest;src:url(fonts/onest-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Onest;src:url(fonts/onest-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;src:url(fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+:root{--c-line:#dbe4e5;--c-soft:#f1f5f5;--c-mute:#54686d;--c-side:#0a3a43}
+.dark{--c-line:#2b3f45;--c-soft:#16262a;--c-mute:#a3b6ba;--c-side:#071c21}
+.fi-body{background:#f5f8f8}.dark.fi .fi-body,.dark .fi-body{background:#0b161a}
+.cms-brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.15rem;letter-spacing:-.01em}.cms-brand img{height:1.9rem;width:auto}
+.cms-logo-on-dark{display:none}.dark .cms-logo-on-dark{display:block}.dark .cms-logo-on-light{display:none}
+/* Yon panel ikkala mavzuda ham to'q: namunadagi kabi menyu va ish maydoni aniq ajraladi */
+.fi-sidebar,.fi-sidebar-header,.fi-sidebar-header-ctn{background:var(--c-side)!important;--tw-ring-color:transparent;box-shadow:none}
+.fi-sidebar .cms-logo-on-dark,.fi-sidebar-header .cms-logo-on-dark{display:block}.fi-sidebar .cms-logo-on-light{display:none}
+.fi-sidebar .cms-brand{color:#fff}
+.fi-sidebar-item-label,.fi-sidebar-item-btn .fi-icon{color:#c4d8dc!important}
+.fi-sidebar-group-label{color:#8fb0b6!important;font-weight:500}.fi-sidebar-group-btn .fi-icon,.fi-sidebar .fi-icon-btn{color:#8fb0b6!important}
+.fi-sidebar-item-btn:hover{background:#ffffff14!important}
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn{background:#ffffff1f!important}.fi-sidebar-item.fi-active :is(.fi-sidebar-item-label,.fi-icon){color:#fff!important}
+.cms-lang{display:inline-block;padding:.1rem .4rem;margin-right:.25rem;border-radius:.3rem;font-size:.75rem;font-weight:600;border:1px solid var(--c-line)}
+.cms-lang-published{background:#1d7d4f;border-color:#1d7d4f;color:#fff}.cms-lang-review{background:#f3d28b;border-color:#f3d28b;color:#4d3200}.cms-lang-scheduled{background:#cfe6ea;border-color:#cfe6ea;color:#0a3a43}.cms-lang-draft{color:var(--c-mute)}.cms-lang-none{border-style:dashed;color:var(--c-mute);opacity:.75}
+.cms-media-opt{display:flex;align-items:center;gap:.6rem}.cms-media-opt img{width:2.25rem;height:2.25rem;object-fit:cover;border-radius:.3rem;background:var(--c-soft)}
+img.cms-thumb{width:100%!important;height:150px!important;object-fit:contain!important;background:var(--c-soft);border-radius:.5rem}
+.cms-row{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between}.cms-end{justify-content:flex-end}.cms-h2{font-size:1.15rem;font-weight:600;margin-top:2rem}
+.cms-table{width:100%;font-size:.925rem;border-collapse:collapse}.cms-table :is(td,th){padding:.65rem .25rem;border-bottom:1px solid var(--c-line);text-align:left;font-weight:400}.cms-table tr:last-child>*{border-bottom:0}.cms-table th[scope=row]{font-weight:500}.cms-table td:last-child{text-align:right}.cms-table small{display:block;color:var(--c-mute);font-weight:400}
+.cms-matrix :is(td,th[scope=col]){text-align:right}.cms-matrix th[scope=col]{color:var(--c-mute)}.cms-matrix td{font-weight:600;font-variant-numeric:tabular-nums}.cms-matrix small{display:inline;color:var(--c-mute)}.cms-matrix .is-full{color:#1d7d4f}.dark .cms-matrix .is-full{color:#7fd6a8}.cms-scroll{overflow-x:auto}
+.cms-state{font-weight:600}.cms-state-ok{color:#1d7d4f}.cms-state-warn{color:#8a5a00}.cms-state-bad{color:#b3261e}.dark .cms-state-ok{color:#7fd6a8}.dark .cms-state-warn{color:#f0c36b}.dark .cms-state-bad{color:#ff9d8f}
+.cms-log,.cms-mono{font-family:ui-monospace,Consolas,monospace!important;font-size:.8rem}.cms-log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow:auto}
+.cms-progress{width:100%;height:.6rem;margin:.75rem 0;accent-color:#0d535f}
+.cms-dash{display:grid;gap:1.5rem}@media(min-width:1024px){.cms-dash{grid-template-columns:1fr 1fr}.cms-dash>:first-child{grid-column:1/-1}}
+.cms-list li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--c-line);font-size:.925rem}.cms-list li:last-child{border:0}.cms-list small{color:var(--c-mute);white-space:nowrap}.cms-list b{font-weight:600}.cms-list a:hover{text-decoration:underline}
+.cms-audit{display:grid;gap:.6rem;font-size:.925rem}.cms-snippet{border:1px solid var(--c-line);border-radius:.6rem;padding:1rem;margin-bottom:.5rem}.cms-snippet span{font-size:.8rem;color:var(--c-mute);overflow-wrap:anywhere}.cms-snippet strong{display:block;font-size:1.1rem;font-weight:500;color:#1a4fb4;margin:.15rem 0}.dark .cms-snippet strong{color:#9fc0ff}
+.cms-issue{background:var(--c-soft);border-radius:.5rem;padding:.65rem .85rem}.cms-issue b{margin-right:.35rem}.cms-issue-error b{color:#b3261e}.cms-issue-warning b{color:#8a5a00}.cms-issue-ok b{color:#1d7d4f}.dark .cms-issue-error b{color:#ff9d8f}.dark .cms-issue-warning b{color:#f0c36b}.dark .cms-issue-ok b{color:#7fd6a8}
+.cms-facts{display:grid;gap:.4rem;font-size:.925rem}.cms-facts div{display:flex;gap:1rem}.cms-facts dt{width:6rem;color:var(--c-mute);flex:none}.cms-facts dd{overflow-wrap:anywhere}.cms-message{white-space:pre-wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--c-line)}
+.cms-themes{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:1.25rem}.cms-theme{display:grid;gap:.75rem;border:1px solid var(--c-line);border-radius:.75rem;padding:1rem;background:#fff;font-size:.925rem}.dark .cms-theme{background:#12222700}.cms-theme.is-active{border-color:#2a7f8e}.cms-theme-shot{aspect-ratio:16/9;background:var(--c-soft);border-radius:.5rem;display:grid;place-items:center;overflow:hidden;color:var(--c-mute)}.cms-theme p,.cms-theme small{color:var(--c-mute)}.cms-tag{font-weight:600;color:#1d7d4f}.dark .cms-tag{color:#7fd6a8}
