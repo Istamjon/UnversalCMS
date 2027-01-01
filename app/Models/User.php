@@ -19,6 +19,17 @@ class User extends Authenticatable implements FilamentUser
 
     protected $hidden = ['password', 'remember_token'];
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $user) {
+            $changed = array_diff(array_keys($user->getChanges()), ['updated_at', 'remember_token']);
+            if (auth()->check() && ($user->wasRecentlyCreated || $changed)) {
+                AuditLog::record($user->wasRecentlyCreated ? 'user.created' : 'user.updated', $user->email.($changed ? ': '.implode(', ', $changed) : ''));
+            }
+        });
+        static::deleted(fn (self $user) => AuditLog::record('user.deleted', $user->email));
+    }
+
     protected function casts(): array
     {
         return [

@@ -11,7 +11,7 @@ class Installation
 
     public static function done(): bool
     {
-        return (bool) config('cms.installed', is_file(static::lockFile()));
+        return (bool) (config('cms.installed') ?? is_file(static::lockFile()));
     }
 
     public static function lock(): void

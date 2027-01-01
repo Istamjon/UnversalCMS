@@ -13,7 +13,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -44,7 +43,10 @@ class AdminPanelProvider extends PanelProvider
                     50 => '#eff8f9', 100 => '#d9edf0', 200 => '#b5dbe1', 300 => '#82c0ca', 400 => '#479caa',
                     500 => '#2a7f8e', 600 => '#0d535f', 700 => '#0b4650', 800 => '#0a3a43', 900 => '#082f37', 950 => '#051e24',
                 ],
-                'gray' => Color::Slate,
+                'gray' => [
+                    50 => '#f5f8f8', 100 => '#ebf0f1', 200 => '#dbe4e5', 300 => '#bccbce', 400 => '#8fa3a8',
+                    500 => '#657b80', 600 => '#4b5f64', 700 => '#35474c', 800 => '#22343a', 900 => '#132328', 950 => '#0b161a',
+                ],
             ])
             ->sidebarWidth('16rem')
             ->sidebarCollapsibleOnDesktop()

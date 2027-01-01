@@ -17,6 +17,9 @@ return [
     // Sahifa manzili sifatida ishlatib bo'lmaydigan so'zlar
     'reserved' => ['admin', 'api', 'install', 'preview', 'uploads', 'themes', 'forms', 'livewire', 'sitemap', 'robots', 'up', 'css', 'js', 'fonts', 'cms', 'public', 'storage', 'vendor'],
 
+    // Testlar uchun; odatda storage/app/installed.json borligi tekshiriladi
+    'installed' => env('CMS_INSTALLED'),
+
     'image_widths' => [480, 960, 1600],
     'page_cache_ttl' => 600,
     'revisions_keep' => 30,

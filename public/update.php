@@ -217,6 +217,7 @@ final class CmsUpdater
     {
         $app = $this->boot();
         $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+        $kernel->bootstrap();
         foreach (['/admin/login' => 400, '/' => 500] as $path => $limit) {
             $response = $kernel->handle(Illuminate\Http\Request::create(rtrim((string) $app['config']->get('app.url'), '/').$path));
             if ($response->getStatusCode() >= $limit) {

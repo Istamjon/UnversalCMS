@@ -12,6 +12,7 @@ Korporativ saytlar uchun ko'p tilli CMS. Laravel 13 va Filament 5 asosida. Oddiy
 - ZIP orqali o'rnatiladigan temalar va tema sozlamalari
 - Blade sayt yoki faqat o'qish uchun API (Next.js, React)
 - Brauzerdagi o'rnatgich, bosqichli zaxira nusxa, hosting tekshiruvi
+- Admin paneldan imzolangan ZIP bilan yangilash; xato chiqsa, fayllar va baza eski holatga o'zi qaytadi
 
 ## Talablar
 
@@ -52,3 +53,21 @@ Tema PHP kod ishga tushira oladi, faqat ishonchli manbadan o'rnating.
 ## API
 
 `/api/v1/site`, `/entries`, `/entries/{type}/{slug}`, `/resolve?path=`, `/redirects`. Kalit admin paneldagi "API kalitlari" bo'limida beriladi va `Authorization: Bearer ...` sarlavhasida yuboriladi. Faqat nashr qilingan kontent chiqadi.
+
+Next.js yoki React uchun:
+
+- **Qoralamani ko'rish.** Sozlamalarda headless rejim yoqilsa, paneldagi "Ko'rib chiqish" tugmasi tashqi saytni `/api/preview?token=...` manzilida ochadi. Tashqi server `GET /api/v1/preview?token=...` so'rovini API kaliti bilan yuboradi. Token 2 soat ishlaydi.
+- **Webhook.** Kontent o'zgarsa, ko'rsatilgan manzilga `{"event":"content.changed","at":"...","paths":["/narxlar"]}` yuboriladi. `X-Cms-Signature: sha256=...` bu so'rov matnining HMAC-SHA256 imzosi. Rejalashtirilgan nashr vaqti kelganda webhook ketmaydi, shuning uchun tashqi saytda vaqtli yangilash (revalidate) ham qo'ying.
+
+## Yangilash
+
+Admin panelda "Tizim / Yangilash" bo'limiga yangi versiya ZIP faylini yuklang. Jarayon to'xtab qolsa, sahifani yangilang: u to'xtagan joyidan davom etadi. Sahifa yopilib ketgan bo'lsa, `/update.php#KALIT` manzilini oching, kalit `storage/app/private/updates/state.json` ichidagi `token` qiymati.
+
+## Ishlab chiquvchi uchun
+
+```
+composer install
+vendor/bin/phpunit
+```
+
+Yangi versiya paketi: `config/cms.php` dagi `version` ni oshiring, toza nusxada `composer install --no-dev` qiling, keyin `php artisan cms:release <maxfiy kalit fayli>`. Shu ZIP yangi hostingga o'rnatish uchun ham, yangilash uchun ham yaraydi. Maxfiy kalit repoga qo'yilmaydi. U yo'qolsa, o'rnatilgan saytlar yangi paketlarni qabul qilmaydi.

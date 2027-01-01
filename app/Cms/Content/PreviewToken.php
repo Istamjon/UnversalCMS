@@ -19,7 +19,7 @@ class PreviewToken
 
     public static function find(string $token): ?EntryTranslation
     {
-        if (! preg_match('/^(\d+)\.(\d+)\.([a-f0-9]{64})$/', $token, $m) || ! hash_equals(static::sign("{$m[1]}.{$m[2]}"), $m[3]) || (int) $m[2] < time()) {
+        if (! preg_match('/^(\d+)\.(\d+)\.([a-f0-9]{64})$/', $token, $m) || ! hash_equals(static::sign("{$m[1]}.{$m[2]}"), $m[3]) || (int) $m[2] < now()->getTimestamp()) {
             return null;
         }
 
