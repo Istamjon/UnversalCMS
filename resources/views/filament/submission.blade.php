@@ -1,0 +1,6 @@
+<dl class="cms-facts">
+    @foreach (['Telefon' => $s->phone, 'Email' => $s->email, 'Til' => $s->locale, 'Sahifa' => $s->page_url, 'Vaqti' => $s->created_at->format('d.m.Y H:i')] as $k => $v)
+        @if ($v)<div><dt>{{ $k }}</dt><dd>{{ $v }}</dd></div>@endif
+    @endforeach
+</dl>
+<p class="cms-message">{{ $s->message }}</p>

@@ -1,0 +1,16 @@
+# Domen "public" papkasiga yo'naltirilmagan hosting uchun: hamma so'rov public ichiga o'tadi,
+# qolgan papka va fayllar (.env, app, storage, vendor) tashqaridan ochilmaydi.
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^(?!index\.php$)">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Filament\Resources\Menus;
+
+use App\Cms\Languages;
+use App\Cms\Theme\ThemeManager;
+use App\Models\Entry;
+use App\Models\Menu;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class MenuResource extends Resource
+{
+    protected static ?string $model = Menu::class;
+
+    protected static ?string $slug = 'menus';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Kontent';
+
+    protected static ?int $navigationSort = 7;
+
+    protected static ?string $modelLabel = 'Menyu';
+
+    protected static ?string $pluralModelLabel = 'Menyular';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(1)->components([
+            TextInput::make('name')->label('Nomi')->required()->maxLength(120),
+            Select::make('location')->label('Joyi')->required()->unique(ignoreRecord: true)->options(function () {
+                $themes = app(ThemeManager::class);
+
+                return $themes->manifest($themes->active())['menus'] ?? ['header' => 'Yuqori menyu', 'footer' => 'Pastki menyu'];
+            }),
+            static::items(1),
+        ]);
+    }
+
+    private static function items(int $depth): Repeater
+    {
+        return Repeater::make($depth === 1 ? 'items' : 'children')->label($depth === 1 ? 'Bandlar' : 'Ichki bandlar')->addActionLabel($depth === 1 ? 'Band qo\'shish' : 'Ichki band qo\'shish')
+            ->collapsed(fn (string $operation) => $operation === 'edit')->reorderableWithButtons()->cloneable()->defaultItems(0)->columns(2)
+            ->itemLabel(fn (array $state) => ($state['label'][Languages::default()] ?? '') ?: (($e = Entry::find($state['entry_id'] ?? null)) ? $e->label() : 'Yangi band'))
+            ->schema([
+                Select::make('kind')->label('Turi')->options(['entry' => 'Sahifa yoki yozuv', 'archive' => 'Bo\'lim', 'url' => 'Havola'])->default('entry')->live()->required()->selectablePlaceholder(false),
+                Select::make('entry_id')->label('Sahifa')->searchable()->visible(fn (Get $get) => $get('kind') === 'entry')->required()
+                    ->options(fn () => Entry::with('translations')->where('type', 'page')->limit(200)->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()]))
+                    ->getSearchResultsUsing(fn (string $search) => Entry::with('translations')->whereHas('translations', fn ($q) => $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))->limit(30)->get()->mapWithKeys(fn ($e) => [$e->id => $e->type->label().': '.$e->label()]))
+                    ->getOptionLabelUsing(fn ($value) => Entry::find($value)?->label()),
+                Select::make('archive')->label('Bo\'lim')->visible(fn (Get $get) => $get('kind') === 'archive')->required()->options(['post' => 'Postlar', 'case' => 'Keys-stadilar', 'vacancy' => 'Vakansiyalar']),
+                TextInput::make('url')->label('Havola')->visible(fn (Get $get) => $get('kind') === 'url')->required()->maxLength(500),
+                Fieldset::make('Matni')->columnSpanFull()->columns(3)->schema(collect(Languages::options())->map(fn ($name, $code) => TextInput::make('label.'.$code)->label($name)->maxLength(120)->placeholder('Sahifa nomi'))->values()->all()),
+                Toggle::make('new_tab')->label('Yangi oynada ochilsin')->columnSpanFull(),
+                ...($depth === 1 ? [static::items(2)->columnSpanFull()] : []),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->columns([
+            TextColumn::make('name')->label('Nomi')->weight('medium'),
+            TextColumn::make('location')->label('Joyi')->badge()->color('gray'),
+            TextColumn::make('count')->label('Bandlar')->state(fn (Menu $r) => count($r->items ?? [])),
+        ])->recordActions([EditAction::make()->slideOver()->modalWidth('3xl'), DeleteAction::make()]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ManageMenus::route('/')];
+    }
+}

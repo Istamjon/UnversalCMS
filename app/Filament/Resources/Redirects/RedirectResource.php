@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Filament\Resources\Redirects;
+
+use App\Cms\Content\Urls;
+use App\Cms\Seo\RedirectService;
+use App\Models\Redirect;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class RedirectResource extends Resource
+{
+    protected static ?string $model = Redirect::class;
+
+    protected static ?string $slug = 'redirects';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnRight;
+
+    protected static string|UnitEnum|null $navigationGroup = 'SEO';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $modelLabel = 'Redirect';
+
+    protected static ?string $pluralModelLabel = 'Redirectlar';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(1)->components([
+            TextInput::make('from_path')->label('Eski manzil')->required()->maxLength(500)->placeholder('/eski-sahifa')
+                ->rules([fn (?Redirect $record) => function (string $attribute, $value, $fail) use ($record) {
+                    $path = RedirectService::normalize((string) $value);
+                    if ($path === '/' || Urls::find($path)) {
+                        $fail('Bu manzilda jonli sahifa bor.');
+                    } elseif (preg_match('~^/(admin|api|livewire)~', $path)) {
+                        $fail('Tizim manzilini yo\'naltirib bo\'lmaydi.');
+                    } elseif (Redirect::where('from_hash', sha1($path))->when($record, fn ($q) => $q->whereKeyNot($record->id))->exists()) {
+                        $fail('Bu manzil uchun redirect bor.');
+                    }
+                }]),
+            TextInput::make('to_url')->label('Yangi manzil')->required()->maxLength(1000)->placeholder('/yangi-sahifa yoki https://...')
+                ->rules([fn (Get $get) => function (string $attribute, $value, $fail) use ($get) {
+                    if (! preg_match('~^(https?://|/(?!/))~', (string) $value)) {
+                        $fail('/ yoki https:// bilan boshlansin.');
+                    } elseif (str_starts_with($value, '/')) {
+                        // Halqani topish: yo'l yana boshlang'ich manzilga qaytmasligi kerak
+                        $from = RedirectService::normalize((string) $get('from_path'));
+                        $to = RedirectService::normalize($value);
+                        for ($i = 0; $i < 20 && $to !== $from; $i++) {
+                            $next = RedirectService::match($to)['to'] ?? null;
+                            if (! $next || ! str_starts_with($next, '/')) {
+                                return;
+                            }
+                            $to = RedirectService::normalize($next);
+                        }
+                        $fail('Bu redirect halqa hosil qiladi.');
+                    }
+                }]),
+            Select::make('code')->label('Turi')->options([301 => '301, doimiy', 302 => '302, vaqtincha'])->default(301)->required()->selectablePlaceholder(false),
+            Toggle::make('is_active')->label('Yoqilgan')->default(true),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->defaultSort('id', 'desc')->columns([
+            TextColumn::make('from_path')->label('Eski manzil')->searchable()->wrap(),
+            TextColumn::make('to_url')->label('Yangi manzil')->searchable()->wrap(),
+            TextColumn::make('code')->label('Kod')->badge(),
+            TextColumn::make('source')->label('Manba')->state(fn (Redirect $r) => $r->is_auto ? 'Avtomatik' : 'Qo\'lda')->color('gray'),
+            TextColumn::make('hits')->label('O\'tishlar')->sortable(),
+            ToggleColumn::make('is_active')->label('Yoqilgan'),
+        ])->recordActions([EditAction::make(), DeleteAction::make()])
+            ->emptyStateDescription('Nashrdagi sahifa slug\'i o\'zgarganda redirect o\'zi yaratiladi.');
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ManageRedirects::route('/')];
+    }
+}

@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Filament\Resources\Users;
+
+use App\Cms\Languages;
+use App\Enums\Role;
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class UserResource extends Resource
+{
+    protected static ?string $model = User::class;
+
+    protected static ?string $slug = 'users';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Tizim';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $modelLabel = 'Foydalanuvchi';
+
+    protected static ?string $pluralModelLabel = 'Foydalanuvchilar';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')->label('Ism')->required()->maxLength(120),
+            TextInput::make('email')->label('Email')->email()->required()->maxLength(190)->unique(ignoreRecord: true),
+            TextInput::make('password')->label('Parol')->password()->revealable()->minLength(10)->maxLength(190)->autocomplete('new-password')
+                ->required(fn (string $operation) => $operation === 'create')->dehydrated(fn (?string $state) => filled($state))
+                ->helperText(fn (string $operation) => $operation === 'edit' ? 'O\'zgartirmaslik uchun bo\'sh qoldiring' : 'Kamida 10 ta belgi'),
+            Select::make('role')->label('Rol')->required()->selectablePlaceholder(false)->default('author')->in(fn () => array_keys(static::roles()))
+                ->options(fn () => static::roles())->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
+            Select::make('locales')->label('Ruxsat etilgan tillar')->multiple()->options(fn () => Languages::options())->helperText('Bo\'sh bo\'lsa, hamma til. Administratorlarga ta\'sir qilmaydi.'),
+            Toggle::make('is_active')->label('Kirishi mumkin')->default(true)->inline(false)->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
+        ]);
+    }
+
+    /** Administrator bosh administrator tayinlay olmaydi. @return array<string, string> */
+    public static function roles(): array
+    {
+        $roles = Role::options();
+        if (auth()->user()->role !== Role::SuperAdmin) {
+            unset($roles[Role::SuperAdmin->value]);
+        }
+
+        return $roles;
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->columns([
+            TextColumn::make('name')->label('Ism')->searchable()->weight('medium'),
+            TextColumn::make('email')->label('Email')->searchable(),
+            TextColumn::make('role')->label('Rol')->badge()->formatStateUsing(fn (Role $state) => $state->label()),
+            TextColumn::make('locales')->label('Tillar')->state(fn (User $r) => $r->locales ? strtoupper(implode(', ', $r->locales)) : 'Hammasi')->color('gray'),
+            IconColumn::make('is_active')->label('Faol')->boolean(),
+        ])->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Yozgan kontenti saqlanib qoladi, muallifi ko\'rsatilmaydi.')]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ManageUsers::route('/')];
+    }
+}
