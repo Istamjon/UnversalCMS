@@ -26,6 +26,7 @@ Route::prefix('api/v1')->middleware(['cms.key', SubstituteBindings::class])->gro
     Route::get('entries', [ApiController::class, 'entries']);
     Route::get('entries/{type}/{slug}', [ApiController::class, 'entry']);
     Route::get('resolve', [ApiController::class, 'resolve']);
+    Route::get('preview', [ApiController::class, 'preview']);
     Route::get('redirects', [ApiController::class, 'redirects']);
 });
 

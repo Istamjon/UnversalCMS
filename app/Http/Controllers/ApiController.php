@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Cms\Content\EntryPresenter;
+use App\Cms\Content\PreviewToken;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Seo\RedirectService;
@@ -79,6 +80,15 @@ class ApiController extends Controller
         abort_unless((bool) $t, 404);
 
         return response()->json(['data' => EntryPresenter::full($t)]);
+    }
+
+    /** Qoralamani ko'rish: API kalitdan tashqari panel bergan qisqa muddatli token ham kerak. */
+    public function preview(Request $request)
+    {
+        $t = PreviewToken::find((string) $request->query('token'));
+        abort_unless((bool) $t, 404);
+
+        return response()->json(['data' => EntryPresenter::full($t), 'preview' => true])->header('Cache-Control', 'no-store, private');
     }
 
     public function redirects()

@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Cms\Content\EntryService;
+use App\Cms\Content\PreviewToken;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Seo\SeoAuditor;
@@ -125,7 +126,7 @@ abstract class EditEntry extends EditRecord
                     Notification::make()->success()->title('Nusxa olindi')->body('Endi matnni tarjima qilib saqlang.')->send();
                 }),
             Action::make('preview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)->visible($this->hasTranslation)
-                ->url(fn () => ($t = $this->translation()) ? route('preview', $t) : null, shouldOpenInNewTab: true)
+                ->url(fn () => ($t = $this->translation()) ? PreviewToken::url($t) : null, shouldOpenInNewTab: true)
                 ->tooltip('Oxirgi saqlangan holat ochiladi'),
             Action::make('audit')->label('SEO tekshiruvi')->color('gray')->icon(Heroicon::OutlinedClipboardDocumentCheck)->visible($this->hasTranslation)
                 ->modalHeading('SEO tekshiruvi')->modalSubmitAction(false)->modalCancelActionLabel('Yopish')

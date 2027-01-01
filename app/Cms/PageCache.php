@@ -15,8 +15,10 @@ class PageCache
         return 'page.'.Cache::rememberForever('cms.page_version', fn () => Str::random(8)).'.'.sha1($url);
     }
 
-    public static function flush(): void
+    /** @param list<string> $paths o'zgargan manzillar, webhook uchun */
+    public static function flush(array $paths = []): void
     {
+        Webhook::queue($paths);
         Cache::forever('cms.page_version', Str::random(8));
         Cache::forget('cms.next_publish');
     }

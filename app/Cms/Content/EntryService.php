@@ -61,7 +61,7 @@ class EntryService
 
             $this->handleMoves($entry, $before, (bool) ($data['redirect'] ?? true));
             AuditLog::record($snapshot ? 'entry.updated' : 'entry.created', "{$type->label()} [{$locale}]: {$translation->title}");
-            DB::afterCommit(fn () => PageCache::flush());
+            DB::afterCommit(fn () => PageCache::flush(array_values(array_unique([...array_values($before), Urls::path($translation)]))));
 
             return $translation;
         });
