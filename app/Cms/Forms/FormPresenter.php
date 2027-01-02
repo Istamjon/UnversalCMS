@@ -10,11 +10,11 @@ use Illuminate\Support\HtmlString;
 /** Formani saytga (HTML) va API'ga tayyorlaydi. */
 class FormPresenter
 {
-    public static function html(Form $form, Site $site, string $page = '', bool $preview = false): HtmlString
+    public static function html(Form $form, Site $site, string $page = '', bool $preview = false, string $force = ''): HtmlString
     {
         $inline = FormStyle::inline($form->style ?? [], $site);
         // Kod bo'lsa, tanlangan ranglar ham unga ko'chadi: style="" atributi odam yozgan qoidani bosib ketmasin
-        if ($code = FormCss::compile((string) ($form->style['css'] ?? ''), $form->key)['css']) {
+        if ($code = static::code($form, $force)) {
             $code = ($inline ? FormCss::root($form->key).'{'.$inline.'}' : '').$code;
             $inline = '';
         }
@@ -30,8 +30,16 @@ class FormPresenter
     {
         return [
             'key' => $form->key, 'locale' => $locale, 'steps' => static::steps($form, $locale), 'button' => static::button($form, $locale), 'hint' => static::hint($form, $locale),
-            'style' => [...FormStyle::clean($form->style ?? []), 'css' => FormCss::compile((string) ($form->style['css'] ?? ''), $form->key)['css'], 'variables' => (object) FormStyle::variables($form->style ?? [], new Site($locale))],
+            'style' => [...array_diff_key(FormStyle::clean($form->style ?? []), ['parts' => 1]), 'css' => static::code($form), 'variables' => (object) FormStyle::variables($form->style ?? [], new Site($locale))],
         ];
+    }
+
+    /** Elementlar uslubi va undan keyin o'z kodi: kod ustun turadi. */
+    private static function code(Form $form, string $force = ''): string
+    {
+        $own = (string) ($form->style['css'] ?? '');
+
+        return FormParts::compile((array) ($form->style['parts'] ?? []), $form->key, $own, $force)['css'].FormCss::compile($own, $form->key)['css'];
     }
 
     /** Forma ochilgan vaqt: bir zumda yuborilgani robot hisoblanadi. */
