@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forms\Pages;
 
+use App\Cms\Forms\FormParts;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Forms\FormSchema;
 use App\Cms\Forms\FormStyle;
@@ -84,14 +85,14 @@ class EditForm extends Page
         $types = FormSchema::types();
 
         return [
-            'form' => $this->form(), 'languages' => Languages::options(), 'default' => Languages::default(), 'types' => $types, 'canRoute' => $this->canRoute(),
+            'form' => $this->form(), 'languages' => Languages::options(), 'default' => Languages::default(), 'types' => $types, 'props' => FormParts::props(), 'canRoute' => $this->canRoute(),
             'bot' => $this->canRoute() && Settings::get('telegram.token'), 'chats' => $this->canRoute() ? (string) Settings::get('telegram.chats') : '',
             'config' => [
                 ...$this->state(), 'main' => Languages::default(), 'types' => $types, 'presets' => array_map(fn (array $p) => FormStyle::clean($p), FormStyle::PRESETS),
                 'blanks' => collect(FormSchema::TYPES)->mapWithKeys(fn (string $type) => [$type => FormSchema::describe(new Form(['steps' => [['title' => [], 'fields' => [FormSchema::blank($type, $type)]]]]))['steps'][0]['fields'][0]])->all(),
                 'limits' => ['steps' => FormSchema::MAX_STEPS, 'fields' => FormSchema::MAX_FIELDS, 'options' => FormSchema::MAX_OPTIONS],
-                'hooks' => FormStyle::hooks(),
-                'texts' => ['removed' => __('O\'chirildi. Ctrl+Z qaytaradi.'), 'undone' => __('Qaytarildi'), 'redone' => __('Takrorlandi'), 'step' => __(':value-bosqich'), 'option' => __('Variant'), 'sent' => __('Sinov xabari yuborildi.'), 'dim' => __(':value: matn fonda yomon o\'qiladi (:ratio). Kamida 4.5 bo\'lsin.')],
+                'hooks' => FormStyle::hooks(), 'parts' => FormParts::parts(),
+                'texts' => ['look' => __('Sozlamalar'), 'hollow' => __('Maydonni shu yerga suring yoki ro\'yxatdan bosing'), 'removed' => __('O\'chirildi. Ctrl+Z qaytaradi.'), 'undone' => __('Qaytarildi'), 'redone' => __('Takrorlandi'), 'step' => __(':value-bosqich'), 'option' => __('Variant'), 'sent' => __('Sinov xabari yuborildi.'), 'dim' => __(':value: matn fonda yomon o\'qiladi (:ratio). Kamida 4.5 bo\'lsin.')],
             ],
         ];
     }
@@ -108,16 +109,16 @@ class EditForm extends Page
         return $state;
     }
 
-    /** Saqlanmagan holatning saytdagi ko'rinishi. @return array{html: string, fixed: array<string, string>, error: string} error: CSS kodidagi xato */
+    /** Saqlanmagan holatning saytdagi ko'rinishi. @return array{html: string, fixed: array<string, string>, error: string, errors: object} error: CSS kodidagi xato, errors: elementlar kodidagi */
     #[Renderless]
-    public function preview(array $state, string $locale): array
+    public function preview(array $state, string $locale, string $force = ''): array
     {
         $this->guard();
         $site = new Site(in_array($locale, Languages::codes(), true) ? $locale : Languages::default());
         [$clean, $errors] = FormSchema::clean($state);
         $form = new Form(['key' => $this->form()->key, ...$clean]);
 
-        return ['html' => FormPresenter::html($form, $site, preview: true)->toHtml(), 'fixed' => FormStyle::corrections($clean['style'], $site), 'error' => $errors['css'] ?? ''];
+        return ['html' => FormPresenter::html($form, $site, preview: true, force: $force)->toHtml(), 'fixed' => FormStyle::corrections($clean['style'], $site), 'error' => $errors['css'] ?? '', 'errors' => (object) array_filter($errors, fn (string $k) => str_starts_with($k, 'part:'), ARRAY_FILTER_USE_KEY)];
     }
 
     /** Sinov xabari yoki botga yozgan chatlar. Saqlanmagan token va chat ham ishlaydi. @return array{error?: string, sent?: list<string>, chats?: list<array{id: string, name: string}>} */

@@ -111,6 +111,7 @@
         });
         go(start, false);
         form.cmsStep = () => now;
+        form.cmsGo = go;
     };
 
     window.cmsForms = { init };

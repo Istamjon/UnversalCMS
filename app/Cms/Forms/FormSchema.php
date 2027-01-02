@@ -130,8 +130,17 @@ class FormSchema
                 ], $step['fields']),
             ], $form->steps ?? []) ?: [['title' => (object) [], 'fields' => []]],
             'settings' => $texts([...($form->settings ?? []) + ['contact_any' => false, 'recipients' => ''], 'telegram' => static::describeTelegram($form)], ['button', 'success', 'redirect']),
-            'style' => FormStyle::clean($form->style ?? []),
+            'style' => static::describeStyle($form),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function describeStyle(Form $form): array
+    {
+        $style = FormStyle::clean($form->style ?? []);
+        $style['parts'] = (object) array_map(fn (array $look) => (object) $look, $style['parts']);
+
+        return $style;
     }
 
     /** Token brauzerga bormaydi, faqat saqlangani aytiladi. */
@@ -174,6 +183,8 @@ class FormSchema
         if ($error = FormCss::compile($style['css'], $old->key ?? 'x')['error']) {
             $errors['css'] = $error;
         }
+        $style['parts'] = FormParts::clean($style['parts'], $used);
+        $errors += FormParts::compile($style['parts'], $old->key ?? 'x', $style['css'])['errors'];
 
         return [['steps' => $steps, 'settings' => static::cleanSettings((array) ($data['settings'] ?? []), $errors, $old), 'style' => $style], $errors];
     }
