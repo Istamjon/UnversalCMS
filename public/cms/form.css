@@ -34,3 +34,5 @@ container-type:inline-size;position:relative;width:100%;margin:0;color:var(--cf-
 @container (max-width:519px){.cf-progress li:not([aria-current]){flex:0 0 32px}.cf-progress li:not([aria-current]) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.cf-progress li[aria-current]{grid-template-columns:auto 1fr;align-items:center}.cf-progress li+li::before{content:none}}
 .cf-progress p{color:var(--cf-muted);font-size:.95em}.cf-bar{height:6px;margin-top:10px;border-radius:3px;background:color-mix(in srgb,var(--cf-border) 40%,transparent);overflow:hidden}.cf-bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--cf-accent);transition:width .25s}
 @media (prefers-reduced-motion:reduce){.cf-bar i{transition:none}}
+/* O'z CSS kodi bor forma: fixed va absolute bo'laklari ham sahifaning qolgan qismini yopmaydi */
+.cf-scope{width:100%;min-width:0}.cf-own{contain:layout}@supports (overflow-clip-margin:64px){.cf-own{overflow:clip;overflow-clip-margin:64px}}

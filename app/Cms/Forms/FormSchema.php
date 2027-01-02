@@ -5,6 +5,7 @@ namespace App\Cms\Forms;
 use App\Cms\Languages;
 use App\Cms\Menus;
 use App\Models\Form;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * Forma tuzilishi: maydon turlari, tayyor shablonlar va saqlashdan oldingi tekshiruv.
@@ -128,17 +129,26 @@ class FormSchema
                     'options' => array_map(fn (array $o) => $texts($o, ['label']), $f['options'] ?? []),
                 ], $step['fields']),
             ], $form->steps ?? []) ?: [['title' => (object) [], 'fields' => []]],
-            'settings' => $texts(($form->settings ?? []) + ['contact_any' => false, 'recipients' => ''], ['button', 'success', 'redirect']),
+            'settings' => $texts([...($form->settings ?? []) + ['contact_any' => false, 'recipients' => ''], 'telegram' => static::describeTelegram($form)], ['button', 'success', 'redirect']),
             'style' => FormStyle::clean($form->style ?? []),
         ];
+    }
+
+    /** Token brauzerga bormaydi, faqat saqlangani aytiladi. */
+    private static function describeTelegram(Form $form): array
+    {
+        $t = (array) ($form->settings['telegram'] ?? []);
+
+        return ['on' => ($t['on'] ?? true) !== false, 'token' => '', 'saved' => ($t['token'] ?? '') !== '', 'chats' => $t['chats'] ?? '', 'template' => $t['template'] ?? ''];
     }
 
     /**
      * Brauzerdan kelgan tuzilishni saqlanadigan shaklga keltiradi.
      *
+     * @param  Form|null  $old  saqlangan forma: undagi bot tokeni yangisi yozilmasa qoladi
      * @return array{0: array{steps: list<array<string, mixed>>, settings: array<string, mixed>, style: array<string, mixed>}, 1: array<string, string>} forma va xatolar
      */
-    public static function clean(array $data): array
+    public static function clean(array $data, ?Form $old = null): array
     {
         $errors = [];
         $steps = [];
@@ -160,7 +170,12 @@ class FormSchema
             $errors['step-0'] = __('Kamida bitta maydon qo\'shing.');
         }
 
-        return [['steps' => $steps, 'settings' => static::cleanSettings((array) ($data['settings'] ?? []), $errors), 'style' => FormStyle::clean((array) ($data['style'] ?? []))], $errors];
+        $style = FormStyle::clean((array) ($data['style'] ?? []));
+        if ($error = FormCss::compile($style['css'], $old->key ?? 'x')['error']) {
+            $errors['css'] = $error;
+        }
+
+        return [['steps' => $steps, 'settings' => static::cleanSettings((array) ($data['settings'] ?? []), $errors, $old), 'style' => $style], $errors];
     }
 
     private static function cleanField(array $field, array &$used, array &$errors): array
@@ -205,7 +220,7 @@ class FormSchema
         ];
     }
 
-    private static function cleanSettings(array $settings, array &$errors): array
+    private static function cleanSettings(array $settings, array &$errors, ?Form $old): array
     {
         $emails = array_values(array_unique(array_filter(array_map('trim', explode(',', is_string($settings['recipients'] ?? null) ? $settings['recipients'] : '')))));
         if (count($emails) > 5 || array_filter($emails, fn (string $e) => ! filter_var($e, FILTER_VALIDATE_EMAIL))) {
@@ -216,6 +231,25 @@ class FormSchema
             'button' => static::cleanText($settings['button'] ?? null, 60), 'success' => static::cleanText($settings['success'] ?? null, 500),
             'redirect' => static::cleanLinks($settings['redirect'] ?? null, 'redirect', $errors, page: true),
             'contact_any' => ! empty($settings['contact_any']), 'recipients' => implode(', ', $emails),
+            'telegram' => static::cleanTelegram((array) ($settings['telegram'] ?? []), $errors, $old),
+        ];
+    }
+
+    /** @return array{on: bool, token: string, chats: string, template: string} */
+    private static function cleanTelegram(array $t, array &$errors, ?Form $old): array
+    {
+        $token = is_string($t['token'] ?? null) ? trim($t['token']) : '';
+        if ($token !== '' && $error = TelegramBot::tokenError($token)) {
+            $errors['token'] = $error;
+        }
+        if ($error = TelegramBot::chatsError($t['chats'] ?? '')) {
+            $errors['chats'] = $error;
+        }
+        $kept = empty($t['saved']) ? '' : (string) ($old->settings['telegram']['token'] ?? '');
+
+        return [
+            'on' => ($t['on'] ?? true) !== false, 'token' => $token !== '' ? Crypt::encryptString($token) : $kept, 'chats' => implode(', ', TelegramBot::chats($t['chats'] ?? '')),
+            'template' => is_string($t['template'] ?? null) ? mb_substr(trim($t['template']), 0, 2000) : '',
         ];
     }
 

@@ -93,6 +93,8 @@
             }
             busy = false;
             buttons.forEach((b) => { b.disabled = false; });
+            // Xabarlar fonda ketadi, odam ularni kutmaydi
+            if (data.ok && final && form.dataset.pulse) fetch(form.dataset.pulse, { method: 'POST', keepalive: true }).catch(() => {});
             if (data.ok && final) return data.redirect ? location.assign(data.redirect) : done(data.message);
             if (data.ok) {
                 say('');

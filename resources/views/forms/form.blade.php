@@ -9,9 +9,11 @@
     <link rel="stylesheet" href="{{ $asset('form.css') }}">
     <script src="{{ $asset('form.js') }}" defer></script>
 @endonce
+<div @class(['cf-scope', 'cf-own' => $code !== ''])>
+@if ($code)<style>{!! $code !!}</style>@endif
 <form @class(['cms-form', 'cf-'.$style['fields'], 'cf-size-'.$style['size'], 'cf-gap-'.$style['gap'], 'cf-pad-'.$style['padding'], 'cf-labels-'.$style['labels'], 'cf-align-'.$style['align'], 'cf-wide-button' => $style['button'] === 'full', 'cf-own-bg' => $style['background'] !== '', 'cf-frame' => $style['frame'], 'cf-shadow' => $style['shadow']])
     id="form-{{ $form->key }}" method="post" action="{{ route('forms.submit', ['form' => $form->key], false) }}" @if ($css) style="{{ $css }}" @endif
-    data-step-url="{{ route('forms.step', ['form' => $form->key], false) }}" data-sending="{{ $t('sending') }}" data-network="{{ $t('network') }}" data-busy="{{ $t('busy') }}" @if ($preview) data-preview="{{ $t('success') }}" @endif>
+    data-step-url="{{ route('forms.step', ['form' => $form->key], false) }}" @if ($pulse) data-pulse="{{ route('forms.pulse', [], false) }}" @endif data-sending="{{ $t('sending') }}" data-network="{{ $t('network') }}" data-busy="{{ $t('busy') }}" @if ($preview) data-preview="{{ $t('success') }}" @endif>
     <input type="hidden" name="locale" value="{{ $site->locale }}">
     <input type="hidden" name="page" value="{{ $page }}">
     <input type="hidden" name="_t" value="{{ $token }}">
@@ -89,3 +91,4 @@
     </div>
     <p class="cf-status" role="status" tabindex="-1"></p>
 </form>
+</div>

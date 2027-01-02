@@ -6,14 +6,16 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
     const stamp = (steps) => plain(steps).map((s) => ({ ...s, id: `s${++next}`, fields: s.fields.map((f) => ({ ...f, id: `f${++next}` })) }));
     const bare = (d) => JSON.stringify({
         steps: d.steps.map((s) => ({ title: words(s.title), fields: s.fields.map(({ id, ...f }) => Object.fromEntries(Object.entries({ ...f, label: words(f.label), placeholder: words(f.placeholder), help: words(f.help), link: words(f.link), min: `${f.min ?? ''}`, max: `${f.max ?? ''}`, options: f.options.map((o) => ({ key: o.key, label: words(o.label) })) }).sort())) })),
-        settings: Object.fromEntries(Object.entries(d.settings).map(([k, v]) => [k, v && typeof v === 'object' ? words(v) : v]).sort()),
+        settings: Object.fromEntries(Object.entries(d.settings).map(([k, v]) => [k, k !== 'telegram' && v && typeof v === 'object' ? words(v) : v]).sort()),
         style: Object.fromEntries(Object.entries(d.style).sort()),
     });
-    const { types, limits, texts, presets, blanks } = config;
+    const { types, limits, texts, presets, blanks, hooks } = config;
+    const route = ['redirect', 'recipients', 'token', 'chats'], tabOf = (key) => key === 'css' ? 'style' : route.includes(key) ? 'settings' : 'fields';
     let source = { steps: config.steps, settings: config.settings, style: config.style };
 
     return {
-        types, limits, texts, presets,
+        types, limits, texts, presets, hooks,
+        mode: 'code', dim: [], chats: [], trying: false, tried: {},
         steps: stamp(source.steps), settings: plain(source.settings), style: plain(source.style),
         tab: 'fields', picked: null, errors: {}, said: '', dragging: false, saving: false, saved: '',
         screen: 'desktop', scheme: 'light', locale: config.main, fixed: {},
@@ -30,7 +32,10 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
                 clearTimeout(timer);
                 timer = setTimeout(() => this.draw(), 180);
             });
-            this.$watch('scheme', () => this.paint());
+            this.$watch('scheme', () => {
+                this.paint();
+                this.draw();
+            });
         },
         destroy() {
             clearTimeout(timer);
@@ -65,8 +70,7 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         },
         isChoice: (field) => ['select', 'radio', 'checks'].includes(field.type),
         bad(tab) {
-            const keys = Object.keys(this.errors), settings = keys.filter((k) => ['redirect', 'recipients'].includes(k)).length;
-            return { fields: keys.length > settings, settings: settings > 0, style: false }[tab];
+            return Object.keys(this.errors).some((key) => tabOf(key) === tab);
         },
 
         /* Tanlash */
@@ -219,7 +223,7 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
 
         /* Uslub */
         same(name) {
-            const sort = (o) => JSON.stringify(Object.entries(o).sort());
+            const sort = ({ css, ...o }) => JSON.stringify(Object.entries(o).sort());
             return sort(plain(this.style)) === sort(presets[name]);
         },
         fallback: (key) => ({ accent: '#2a6ac6', background: '#ffffff', text: '#16213f', field: '#ffffff', border: '#8f9dbb' })[key],
@@ -238,15 +242,72 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
             } else if (frame.contentDocument?.readyState !== 'complete') {
                 await new Promise((done) => frame.addEventListener('load', done, { once: true }));
             }
-            const { html, fixed } = await this.$wire.preview(plain(this.data()), this.locale);
+            const { html, fixed, error } = await this.$wire.preview(plain(this.data()), this.locale);
             if (mine !== call) return;
             this.fixed = Array.isArray(fixed) ? {} : fixed;
+            // Kod yozilayotganda xato bo'lsa, oxirgi to'g'ri ko'rinish turadi
+            if (error) return void (this.errors.css = error);
+            delete this.errors.css;
             const doc = frame.contentDocument, target = doc.getElementById('cms-form-preview'), step = target?.querySelector('.cms-form')?.cmsStep?.() ?? 0;
             if (! target) return;
-            const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('.cms-form');
-            target.querySelector('.cms-form')?.replaceWith(doc.adoptNode(fresh));
+            const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('.cf-scope');
+            target.querySelector('.cf-scope')?.replaceWith(doc.adoptNode(fresh));
             frame.contentWindow.cmsForms?.init(target.querySelector('.cms-form'), step);
             this.paint();
+            this.dim = this.style.css ? this.measure(target.querySelector('.cms-form')) : [];
+        },
+        /* O'z kodi o'zgartirilmaydi, faqat o'qilmaydigan matn aytiladi */
+        measure(form) {
+            const view = form.ownerDocument.defaultView, pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+            const rgba = (color) => {
+                pen.clearRect(0, 0, 1, 1);
+                pen.fillStyle = color;
+                pen.fillRect(0, 0, 1, 1);
+                return [...pen.getImageData(0, 0, 1, 1).data];
+            };
+            const light = (c) => [.2126, .7152, .0722].reduce((sum, w, i) => sum + w * ((v) => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)(c[i] / 255), 0);
+            const out = [];
+            for (const [selector, name] of [['.cf-label', '.cf-label'], ['.cf-control>:is(input,textarea,select)', '.cf-control input'], ['.cf-choice', '.cf-choice'], ['.cf-help', '.cf-help'], ['.cf-button:not([hidden])', '.cf-button']]) {
+                const el = [...form.querySelectorAll(selector)].find((e) => e.offsetParent);
+                if (! el) continue;
+                let at = el, back;
+                for (; at; at = at.parentElement) {
+                    const css = view.getComputedStyle(at);
+                    if (css.backgroundImage !== 'none' && ! at.matches('select')) break;
+                    back = rgba(css.backgroundColor);
+                    if (back[3] === 255) break;
+                    back = null;
+                }
+                if (at && ! back) continue;
+                const [x, y] = [light(rgba(view.getComputedStyle(el).color)), light(back ?? (this.scheme === 'dark' ? [17, 17, 17] : [255, 255, 255]))], ratio = (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+                if (ratio < 4.5) out.push(texts.dim.replace(':value', name).replace(':ratio', ratio.toFixed(1)));
+            }
+            return out;
+        },
+        insert(code) {
+            this.style.css = (this.style.css.trim() ? this.style.css.trimEnd() + '\n\n' : '') + code;
+        },
+
+        /* Telegram */
+        mark(key) {
+            const t = this.settings.telegram;
+            t.template += (t.template && ! /\s$/.test(t.template) ? ' ' : '') + `{${key}}`;
+        },
+        addChat(id) {
+            const list = this.settings.telegram.chats.split(/[\s,;]+/).filter(Boolean);
+            if (! list.includes(id)) this.settings.telegram.chats = [...list, id].join(', ');
+            delete this.errors.chats;
+        },
+        async telegram(find) {
+            this.trying = true;
+            this.tried = {};
+            try {
+                const { error, chats } = await this.$wire.telegram(plain(this.data()), find);
+                this.chats = chats ?? this.chats;
+                this.tried = error ? { text: error } : find ? {} : { ok: true, text: texts.sent };
+            } finally {
+                this.trying = false;
+            }
         },
 
         reset() {
@@ -265,7 +326,8 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
                 this.errors = Array.isArray(errors) ? {} : this.place(errors);
                 const first = Object.keys(this.errors)[0];
                 if (first) {
-                    this.tab = ['redirect', 'recipients'].includes(first) ? 'settings' : 'fields';
+                    this.tab = tabOf(first);
+                    if (first === 'css') this.mode = 'code';
                     if (this.find(first)) this.select(first);
                 }
                 if (state) {

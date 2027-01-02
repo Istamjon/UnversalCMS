@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Cms\Forms\FormSchema;
 use App\Cms\Forms\FormSubmitter;
+use App\Cms\Forms\TelegramDelivery;
 use App\Cms\Languages;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Theme\Site;
@@ -84,6 +85,17 @@ class FormController extends Controller
         }
 
         return $this->reply($request, $locale, true, __('site.form.success'));
+    }
+
+    /**
+     * Brauzer ariza qabul qilingach fonda chaqiradi: Telegram xabari shu yerda ketadi, odam uni kutmaydi.
+     * Javobni ajrata oladigan serverda xabar allaqachon ketgan bo'ladi.
+     */
+    public function pulse()
+    {
+        TelegramDelivery::run();
+
+        return response()->noContent();
     }
 
     private function locale(Request $request): string

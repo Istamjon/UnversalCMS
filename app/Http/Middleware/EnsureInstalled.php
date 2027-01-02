@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Cms\Forms\TelegramDelivery;
 use App\Cms\Install\Installation;
 use App\Cms\PageCache;
 use Closure;
@@ -18,6 +19,7 @@ class EnsureInstalled
         }
         abort_if($installer && ! $request->is('install/done'), 404);
         rescue(fn () => PageCache::tick());
+        rescue(fn () => TelegramDelivery::tick());
 
         return $next($request);
     }

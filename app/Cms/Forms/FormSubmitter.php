@@ -127,6 +127,7 @@ class FormSubmitter
 
     public static function notify(FormSubmission $s): void
     {
+        TelegramDelivery::queue($s);
         $own = array_filter(array_map('trim', explode(',', (string) ($s->form->settings['recipients'] ?? ''))));
         $to = $own ?: array_filter([Settings::get('contact.recipient') ?: Settings::get('org.email')]);
         if (! $to) {

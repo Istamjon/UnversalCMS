@@ -207,6 +207,9 @@ class Desk
         if (Failures::last(Failures::WEBHOOK)) {
             $rows[] = ['label' => __('Webhook'), 'value' => __('Yetib bormadi'), 'state' => 'bad', 'url' => SiteSettings::getUrl(['tab' => 'headless'])];
         }
+        if (Failures::last(Failures::TELEGRAM)) {
+            $rows[] = ['label' => __('Telegram'), 'value' => __('Yetib bormadi'), 'state' => 'bad', 'url' => SiteSettings::getUrl(['tab' => 'telegram'])];
+        }
         $bad = Notices::badChecks();
         $free = @disk_free_space(base_path());
         $rows[] = ['label' => __('Hosting'), 'value' => $bad ? implode(', ', array_map(fn ($l) => __($l), $bad)) : ($free === false ? __('Joyida') : __('Joyida, :value GB bo\'sh', ['value' => round($free / 1024 ** 3, 1)])),

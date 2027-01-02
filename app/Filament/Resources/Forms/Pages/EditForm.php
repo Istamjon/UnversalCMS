@@ -5,7 +5,10 @@ namespace App\Filament\Resources\Forms\Pages;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Forms\FormSchema;
 use App\Cms\Forms\FormStyle;
+use App\Cms\Forms\TelegramBot;
+use App\Cms\Forms\TelegramDelivery;
 use App\Cms\Languages;
+use App\Cms\Settings;
 use App\Cms\Theme\Site;
 use App\Filament\Resources\Forms\FormResource;
 use App\Models\AuditLog;
@@ -82,11 +85,13 @@ class EditForm extends Page
 
         return [
             'form' => $this->form(), 'languages' => Languages::options(), 'default' => Languages::default(), 'types' => $types, 'canRoute' => $this->canRoute(),
+            'bot' => $this->canRoute() && Settings::get('telegram.token'), 'chats' => $this->canRoute() ? (string) Settings::get('telegram.chats') : '',
             'config' => [
                 ...$this->state(), 'main' => Languages::default(), 'types' => $types, 'presets' => array_map(fn (array $p) => FormStyle::clean($p), FormStyle::PRESETS),
                 'blanks' => collect(FormSchema::TYPES)->mapWithKeys(fn (string $type) => [$type => FormSchema::describe(new Form(['steps' => [['title' => [], 'fields' => [FormSchema::blank($type, $type)]]]]))['steps'][0]['fields'][0]])->all(),
                 'limits' => ['steps' => FormSchema::MAX_STEPS, 'fields' => FormSchema::MAX_FIELDS, 'options' => FormSchema::MAX_OPTIONS],
-                'texts' => ['step' => __(':value-bosqich'), 'option' => __('Variant')],
+                'hooks' => FormStyle::hooks(),
+                'texts' => ['step' => __(':value-bosqich'), 'option' => __('Variant'), 'sent' => __('Sinov xabari yuborildi.'), 'dim' => __(':value: matn fonda yomon o\'qiladi (:ratio). Kamida 4.5 bo\'lsin.')],
             ],
         ];
     }
@@ -97,21 +102,58 @@ class EditForm extends Page
         $state = FormSchema::describe($this->form());
         if (! $this->canRoute()) {
             $state['settings']['recipients'] = '';
+            unset($state['settings']['telegram']);
         }
 
         return $state;
     }
 
-    /** Saqlanmagan holatning saytdagi ko'rinishi. @return array{html: string, fixed: array<string, string>} */
+    /** Saqlanmagan holatning saytdagi ko'rinishi. @return array{html: string, fixed: array<string, string>, error: string} error: CSS kodidagi xato */
     #[Renderless]
     public function preview(array $state, string $locale): array
     {
         $this->guard();
         $site = new Site(in_array($locale, Languages::codes(), true) ? $locale : Languages::default());
-        [$clean] = FormSchema::clean($state);
+        [$clean, $errors] = FormSchema::clean($state);
         $form = new Form(['key' => $this->form()->key, ...$clean]);
 
-        return ['html' => FormPresenter::html($form, $site, preview: true)->toHtml(), 'fixed' => FormStyle::corrections($clean['style'], $site)];
+        return ['html' => FormPresenter::html($form, $site, preview: true)->toHtml(), 'fixed' => FormStyle::corrections($clean['style'], $site), 'error' => $errors['css'] ?? ''];
+    }
+
+    /** Sinov xabari yoki botga yozgan chatlar. Saqlanmagan token va chat ham ishlaydi. @return array{error?: string, sent?: list<string>, chats?: list<array{id: string, name: string}>} */
+    #[Renderless]
+    public function telegram(array $state, bool $find = false): array
+    {
+        $this->guard();
+        abort_unless($this->canRoute(), 403);
+        [$clean, $errors] = FormSchema::clean($state, $this->form());
+        if ($error = $errors['token'] ?? $errors['chats'] ?? null) {
+            return ['error' => $error];
+        }
+        $clean['settings']['telegram']['on'] = true;
+        $form = new Form(['key' => $this->form()->key, 'name' => $this->form()->name, ...$clean]);
+        $token = TelegramBot::decrypt($clean['settings']['telegram']['token'] ?: Settings::get('telegram.token'));
+        if ($token === '') {
+            return ['error' => __('Bot tokenini yozing.')];
+        }
+        if ($find) {
+            ['chats' => $chats, 'error' => $error] = (new TelegramBot($token))->seen();
+
+            return $error ? ['error' => TelegramBot::explain($error)] : ($chats ? ['chats' => $chats] : ['error' => __('Hali hech kim yozmagan. Botga /start yuboring yoki uni guruhga qo\'shib, qayta bosing.')]);
+        }
+        if (! $config = TelegramDelivery::config($form)) {
+            return ['error' => __('Chat ID yozing.')];
+        }
+        $text = TelegramDelivery::text(TelegramDelivery::sample($form), $config['template']);
+        $sent = [];
+        foreach ($config['chats'] as $chat) {
+            if ($error = (new TelegramBot($token))->send($chat, $text, 8)['error']) {
+                return ['error' => $chat.': '.TelegramBot::explain($error), 'sent' => $sent];
+            }
+            $sent[] = $chat;
+        }
+
+        return ['sent' => $sent];
     }
 
     /** @return array{errors: array<string, string>, state?: array<string, mixed>} */
@@ -119,10 +161,12 @@ class EditForm extends Page
     public function save(array $state): array
     {
         $this->guard();
+        [$clean, $errors] = FormSchema::clean($state, $this->form());
         if (! $this->canRoute()) {
-            $state['settings']['recipients'] = $this->form()->settings['recipients'] ?? '';
+            $old = $this->form()->settings ?? [];
+            $clean['settings'] = [...$clean['settings'], 'recipients' => $old['recipients'] ?? '', 'telegram' => $old['telegram'] ?? []];
+            unset($errors['recipients'], $errors['token'], $errors['chats']);
         }
-        [$clean, $errors] = FormSchema::clean($state);
         if ($errors) {
             Notification::make()->danger()->title(__('Saqlanmadi'))->body(__('Qizil bilan belgilangan joylarni tuzating.'))->send();
 
