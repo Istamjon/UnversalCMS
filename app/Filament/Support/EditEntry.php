@@ -5,9 +5,11 @@ namespace App\Filament\Support;
 use App\Cms\Content\EntryService;
 use App\Cms\Content\PreviewToken;
 use App\Cms\Languages;
+use App\Cms\Menus;
 use App\Cms\Seo\SeoAuditor;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Settings;
+use App\Models\Entry;
 use App\Models\EntryTranslation;
 use App\Models\Revision;
 use Filament\Actions\Action;
@@ -163,7 +165,7 @@ abstract class EditEntry extends EditRecord
                     app(EntryService::class)->delete(auth()->user(), $record);
 
                     return true;
-                })->modalDescription(__('Savatga o\'tadi, keyin tiklash mumkin.')),
+                })->modalDescription(fn (Entry $record) => Menus::warning($record, __('Savatga o\'tadi, keyin tiklash mumkin.'))),
             ]),
         ];
     }

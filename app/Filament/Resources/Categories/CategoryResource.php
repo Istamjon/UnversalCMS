@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Categories;
 
 use App\Cms\Content\EntryService;
 use App\Cms\Languages;
+use App\Cms\Menus;
 use App\Cms\PageCache;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Category;
@@ -63,7 +64,7 @@ class CategoryResource extends Resource
                 EditAction::make()
                     ->mutateRecordDataUsing(fn (array $data, Category $record) => [...$data, 't' => $record->translations->keyBy('locale')->map->only(['name', 'slug'])->all()])
                     ->using(fn (Category $record, array $data) => static::persist($record, $data)),
-                DeleteAction::make(),
+                DeleteAction::make()->modalDescription(fn (Category $record) => Menus::warning($record, __('Tiklab bo\'lmaydi.'))),
             ]);
     }
 

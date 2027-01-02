@@ -6,7 +6,7 @@
             @if ($text = $site->option('footer_text', $site->description()))<p>{{ $text }}</p>@endif
         </div>
         @if ($footer)
-            <nav aria-label="{{ __('site.footer_menu') }}"><ul>@foreach ($footer as $item)<li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>@endforeach</ul></nav>
+            <nav aria-label="{{ __('site.footer_menu') }}"><ul>@foreach ($footer as $item)<li><a href="{{ $item['url'] }}" @if($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>@if ($item['children'])<ul>@foreach ($item['children'] as $child)<li><a href="{{ $child['url'] }}" @if($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a></li>@endforeach</ul>@endif</li>@endforeach</ul></nav>
         @endif
         @if ($site->option('footer_contacts') && ($contacts['email'] || $contacts['phone'] || $contacts['address']))
             <address>

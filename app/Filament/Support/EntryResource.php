@@ -6,6 +6,7 @@ use App\Cms\Content\ContentText;
 use App\Cms\Content\EntryService;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
+use App\Cms\Menus;
 use App\Cms\PageCache;
 use App\Enums\EntryType;
 use App\Enums\Status;
@@ -319,7 +320,7 @@ abstract class EntryResource extends Resource
                         app(EntryService::class)->delete(auth()->user(), $record);
 
                         return true;
-                    })->modalDescription(__('Savatga o\'tadi, keyin tiklash mumkin.')),
+                    })->modalDescription(fn (Entry $record) => Menus::warning($record, __('Savatga o\'tadi, keyin tiklash mumkin.'))),
                     RestoreAction::make()->after(fn () => PageCache::flush()),
                     ForceDeleteAction::make(),
                 ]),
