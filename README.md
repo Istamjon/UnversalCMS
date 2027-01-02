@@ -54,7 +54,7 @@ Tema PHP kod ishga tushira oladi, faqat ishonchli manbadan o'rnating.
 
 ## API
 
-`/api/v1/site`, `/entries`, `/entries/{type}/{slug}`, `/search?q=`, `/resolve?path=`, `/redirects`. Kalit admin paneldagi "API kalitlari" bo'limida beriladi va `Authorization: Bearer ...` sarlavhasida yuboriladi. Faqat nashr qilingan kontent chiqadi.
+`/api/v1/site`, `/entries`, `/entries/{type}/{slug}`, `/search?q=`, `/resolve?path=`, `/redirects`. `/site` ichidagi `tracking` hisoblagich IDlari va cookie roziligi matnini beradi. Kalit admin paneldagi "API kalitlari" bo'limida beriladi va `Authorization: Bearer ...` sarlavhasida yuboriladi. Faqat nashr qilingan kontent chiqadi.
 
 Next.js yoki React uchun:
 

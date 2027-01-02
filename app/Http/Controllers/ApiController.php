@@ -12,6 +12,7 @@ use App\Cms\Forms\FormSubmitter;
 use App\Cms\Languages;
 use App\Cms\Seo\RedirectService;
 use App\Cms\Theme\Site;
+use App\Cms\Theme\Tracking;
 use App\Cms\Theme\Widgets;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
@@ -44,6 +45,7 @@ class ApiController extends Controller
             'languages' => Languages::active()->map(fn ($l) => ['code' => $l['code'], 'name' => $l['name'], 'hreflang' => $l['hreflang'], 'default' => $l['is_default']])->all(),
             'menus' => Menu::pluck('location')->mapWithKeys(fn ($location) => [$location => $site->menu($location)])->all(),
             'widgets' => (object) Widgets::toApi($site),
+            'tracking' => Tracking::config($locale),
         ]]);
     }
 

@@ -69,6 +69,18 @@ return [
     'search_none' => '":value" bo\'yicha hech narsa topilmadi. Boshqa so\'z bilan urinib ko\'ring.',
     'search_count' => 'Topildi: :value',
     'search_busy' => 'Juda ko\'p qidiruv. Bir daqiqadan keyin qayta urinib ko\'ring.',
+    'cookie' => [
+        'title' => 'Cookie fayllari',
+        'text' => 'Sayt ishlashi va tashriflarni hisoblash uchun cookie ishlatamiz. Zarur bo\'lmaganlari faqat ruxsatingiz bilan yoqiladi.',
+        'accept' => 'Roziman',
+        'reject' => 'Rad etish',
+        'choose' => 'Tanlash',
+        'save' => 'Tanlovni saqlash',
+        'statistics' => 'Statistika',
+        'marketing' => 'Reklama',
+        'needed' => 'Zarur (doim yoqilgan)',
+        'settings' => 'Cookie sozlamalari',
+    ],
     'form' => [
         'contact_hint' => 'Telefon yoki email yetarli.',
         'name' => 'Ismingiz',

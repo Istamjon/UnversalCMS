@@ -27,7 +27,7 @@ class SiteCode
         $get = fn (string $place) => $scripts ? trim((string) Settings::get(self::HTML[$place])) : '';
         $css = trim((string) Settings::get(self::CSS));
         // "</" CSS matni ichida <\/ bilan bir xil, lekin <style> tegini yopib qo'ymaydi
-        $top = ($get('head') !== '' ? $get('head')."\n" : '').($css !== '' ? '<style id="site-css">'.str_replace('</', '<\/', $css)."</style>\n" : '');
+        $top = ($scripts ? Tracking::html(app()->getLocale()) : '').($get('head') !== '' ? $get('head')."\n" : '').($css !== '' ? '<style id="site-css">'.str_replace('</', '<\/', $css)."</style>\n" : '');
         $footer = $get('footer');
         if ($footer !== '' && ($end = strripos($html, '</body>')) !== false) {
             $html = substr_replace($html, $footer."\n", $end, 0);

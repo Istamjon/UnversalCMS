@@ -1175,5 +1175,20 @@
     "Telefoni yo'qolgan xodim uchun. Keyingi kirishda parolning o'zi yetadi, kodni profilida qayta yoqadi.": "Для сотрудника, потерявшего телефон. При следующем входе хватит пароля, код он включит заново в профиле.",
     "Bekor qilindi": "Сброшено",
     "Ikki bosqichli kirish yoqildi": "Двухэтапный вход включён",
-    "Ikki bosqichli kirish o'chirildi": "Двухэтапный вход выключен"
+    "Ikki bosqichli kirish o'chirildi": "Двухэтапный вход выключен",
+    "Google va Yandex hisoblagichlari hamda cookie roziligi.": "Счётчики Google и Яндекса и согласие на cookie.",
+    "ID topilmadi. Namuna: :value": "ID не найден. Пример: :value",
+    "Hisoblagichlar": "Счётчики",
+    "ID yoki hisoblagich bergan kodning o'zini qo'ying, ID undan ajratib olinadi.": "Вставьте ID или весь код счётчика, ID будет взят из него.",
+    "HTML kodi sahifasida ham hisoblagich bor. Bittasini qoldiring, aks holda tashriflar ikki marta sanaladi.": "На странице «HTML-код» тоже есть счётчик. Оставьте один, иначе посещения посчитаются дважды.",
+    "Yandex Metrika": "Яндекс Метрика",
+    "Uni faqat \"Tizim\" ruxsati bor administrator o'zgartiradi.": "Его меняет только администратор с правом «Система».",
+    "Metrika Webvisor": "Вебвизор Метрики",
+    "Tashrifchi harakatlari yozib olinadi.": "Действия посетителя записываются.",
+    "Cookie roziligi": "Согласие на cookie",
+    "Rozilik so'ralsin": "Запрашивать согласие",
+    "Tashrifchi ruxsat bermaguncha yuqoridagi hisoblagichlar yuklanmaydi. Javobi 180 kun eslab qolinadi, sayt pastidagi havoladan o'zgartiradi.": "Счётчики выше не загружаются, пока посетитель не разрешит. Ответ хранится 180 дней, изменить его можно по ссылке внизу сайта.",
+    "Maxfiylik siyosati sahifasi": "Страница политики конфиденциальности",
+    "\"HTML kodi\" sahifasidagi skript rozilikdan keyin ishlashi uchun uning tegiga type=\"text/plain\" data-consent=\"statistics\" (yoki \"marketing\") qo'shing.": "Чтобы скрипт со страницы «HTML-код» работал только после согласия, добавьте в его тег type=\"text/plain\" data-consent=\"statistics\" (или \"marketing\").",
+    "Hisoblagich va cookie": "Счётчики и cookie"
 }

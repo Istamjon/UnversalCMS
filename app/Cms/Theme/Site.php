@@ -156,6 +156,12 @@ class Site
         return Search::url($this->locale);
     }
 
+    /** Cookie javobini o'zgartirish havolasi: temada <a href="#cookies"> ko'rinishida turadi. Rozilik so'ralmasa, kerak emas. */
+    public function asksConsent(): bool
+    {
+        return Tracking::asksConsent();
+    }
+
     public function option(string $key, mixed $default = null): mixed
     {
         return app(ThemeManager::class)->option($key, $this->locale) ?? $default;

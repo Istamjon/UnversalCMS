@@ -20,5 +20,6 @@
     <div class="wrap bottom-line">
         <span>© {{ now()->inSiteTime()->format('Y') }} {{ $site->title() }}</span>
         @if ($contacts['socials'])<ul>@foreach ($contacts['socials'] as $s)<li><a href="{{ $s['url'] }}" rel="noopener me" target="_blank">{{ $s['name'] }}</a></li>@endforeach</ul>@endif
+        @if ($site->asksConsent())<a href="#cookies">{{ __('site.cookie.settings') }}</a>@endif
     </div>
 </footer>

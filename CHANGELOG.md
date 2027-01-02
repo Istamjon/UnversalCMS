@@ -66,6 +66,8 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi
 - Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Hisoblagichlar kod yozmasdan: Google Analytics 4, Yandex Metrika va Google Tag Manager, faqat ID qo'yiladi
+- Cookie roziligi: tashrifchi ruxsat bermaguncha hisoblagich yuklanmaydi, statistika va reklama alohida tanlanadi, javobni sayt pastidagi havoladan o'zgartiradi. Har qanday temada ishlaydi, API'da `/site` ichidagi `tracking`. Standart tema 1.12.0
 - Ikki bosqichli kirish: telefondagi ilova kodi va zaxira kodlar, profilda yoqiladi. Sozlamalar, Xavfsizlik sahifasida hamma uchun majburiy qilinadi, telefoni yo'qolgan xodimnikini administrator bekor qiladi
 - Panel o'zbek, rus va ingliz tilida, tanlov har foydalanuvchi uchun eslab qolinadi
 - Bildirishnomalar: yangi arizalar, tekshiruv kutayotgan matnlar, yuborilmagan xat va webhook, hosting muammolari. Har kim o'z ruxsatiga mosini ko'radi

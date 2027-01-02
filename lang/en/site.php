@@ -69,6 +69,18 @@ return [
     'search_none' => 'Nothing found for ":value". Try another word.',
     'search_count' => 'Found: :value',
     'search_busy' => 'Too many searches. Try again in a minute.',
+    'cookie' => [
+        'title' => 'Cookies',
+        'text' => 'We use cookies to run the site and count visits. Optional ones are turned on only with your permission.',
+        'accept' => 'Accept',
+        'reject' => 'Reject',
+        'choose' => 'Choose',
+        'save' => 'Save choice',
+        'statistics' => 'Statistics',
+        'marketing' => 'Advertising',
+        'needed' => 'Necessary (always on)',
+        'settings' => 'Cookie settings',
+    ],
     'form' => [
         'contact_hint' => 'Phone or email is enough.',
         'name' => 'Your name',

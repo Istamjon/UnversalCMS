@@ -1165,5 +1165,20 @@
     "Telefoni yo'qolgan xodim uchun. Keyingi kirishda parolning o'zi yetadi, kodni profilida qayta yoqadi.": "For a user who lost their phone. The next sign-in needs only the password, and they turn the code on again in their profile.",
     "Bekor qilindi": "Reset",
     "Ikki bosqichli kirish yoqildi": "Two-step sign-in turned on",
-    "Ikki bosqichli kirish o'chirildi": "Two-step sign-in turned off"
+    "Ikki bosqichli kirish o'chirildi": "Two-step sign-in turned off",
+    "Google va Yandex hisoblagichlari hamda cookie roziligi.": "Google and Yandex counters and cookie consent.",
+    "ID topilmadi. Namuna: :value": "No ID found. Example: :value",
+    "Hisoblagichlar": "Counters",
+    "ID yoki hisoblagich bergan kodning o'zini qo'ying, ID undan ajratib olinadi.": "Paste the ID or the whole counter code, and the ID is taken from it.",
+    "HTML kodi sahifasida ham hisoblagich bor. Bittasini qoldiring, aks holda tashriflar ikki marta sanaladi.": "The HTML code page also has a counter. Keep only one, or visits are counted twice.",
+    "Yandex Metrika": "Yandex Metrica",
+    "Uni faqat \"Tizim\" ruxsati bor administrator o'zgartiradi.": "Only an administrator with the \"System\" permission can change it.",
+    "Metrika Webvisor": "Metrica Webvisor",
+    "Tashrifchi harakatlari yozib olinadi.": "Visitor actions are recorded.",
+    "Cookie roziligi": "Cookie consent",
+    "Rozilik so'ralsin": "Ask for consent",
+    "Tashrifchi ruxsat bermaguncha yuqoridagi hisoblagichlar yuklanmaydi. Javobi 180 kun eslab qolinadi, sayt pastidagi havoladan o'zgartiradi.": "The counters above do not load until the visitor allows them. The answer is kept for 180 days and can be changed from the link at the bottom of the site.",
+    "Maxfiylik siyosati sahifasi": "Privacy policy page",
+    "\"HTML kodi\" sahifasidagi skript rozilikdan keyin ishlashi uchun uning tegiga type=\"text/plain\" data-consent=\"statistics\" (yoki \"marketing\") qo'shing.": "To run a script from the HTML code page only after consent, add type=\"text/plain\" data-consent=\"statistics\" (or \"marketing\") to its tag.",
+    "Hisoblagich va cookie": "Counters and cookies"
 }
