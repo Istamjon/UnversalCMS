@@ -16,6 +16,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Telefonda jadvallar ustma-ust ko'rinadi, sozlamalarda "Saqlash" tugmasi doim ko'rinib turadi
 - O'rnatgich va yangilash sahifasi panel ranglarida, xato aynan o'z maydoni ostida chiqadi
 - O'rnatgich uch tilda: o'zbekcha, ruscha, inglizcha. Til brauzerdan olinadi va bayroq bilan almashtiriladi, yozilgan maydonlar saqlanadi. Panel ham shu tilda ochiladi
+- Yangilash sahifasi va uning xatolari admin panel tilida chiqadi
 - Yon menyu: Kontent va Boshqaruv guruhlari, pastda ochiladigan Sozlamalar va Tizim, ichki bandlar chiziq bilan ajratilgan, ochiq sahifaning bo'limi o'zi ochiladi
 - Standart tema 1.3.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
 - Kontent katta ekranda to'liq kenglikda, holat bo'limlaridagi ortiqcha scrollbar olib tashlandi

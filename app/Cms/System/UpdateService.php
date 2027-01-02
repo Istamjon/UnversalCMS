@@ -104,6 +104,6 @@ class UpdateService
         exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>503</title><p style="font:18px/1.5 system-ui;max-width:30em;margin:20vh auto;padding:0 20px">Sayt yangilanmoqda, bir necha daqiqadan keyin qayting.<br>Сайт обновляется, зайдите через несколько минут.<br>The site is being updated, please come back in a few minutes.</p>');
         PHP);
 
-        return request()->getBaseUrl().'/update.php#'.$token;
+        return request()->getBaseUrl().'/update.php?lang='.app()->getLocale().'#'.$token;
     }
 }
