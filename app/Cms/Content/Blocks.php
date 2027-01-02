@@ -28,10 +28,11 @@ class Blocks
     /** "entries" bloki uchun oxirgi yozuvlar. @return Collection<int, EntryTranslation> */
     public static function latest(string $type, string $locale, int $limit = 3, ?int $categoryId = null): Collection
     {
-        $type = EntryType::tryFrom($type) ?? EntryType::Post;
+        $type = EntryType::archived($type);
 
         return EntryTranslation::live()->with(['entry.media', 'entry.categories.translations', 'entry.author'])
             ->where(['type' => $type->value, 'locale' => $locale])
+            ->when($type === EntryType::Job, fn ($q) => $q->open())
             ->when($categoryId, fn ($q) => $q->whereHas('entry.categories', fn ($c) => $c->whereKey($categoryId)))
             ->latest('published_at')->latest('id')->limit(min(max($limit, 1), 24))->get();
     }

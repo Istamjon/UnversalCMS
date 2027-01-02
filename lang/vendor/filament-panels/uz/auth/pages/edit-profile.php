@@ -23,6 +23,9 @@ return [
             'validation_attribute' => 'joriy parol',
         ],
     ],
+    'multi_factor_authentication' => [
+        'label' => 'Ikki bosqichli kirish',
+    ],
     'actions' => [
         'cancel' => [
             'label' => 'Bekor qilish',

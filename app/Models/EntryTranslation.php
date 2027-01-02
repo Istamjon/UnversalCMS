@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Cms\Content\Search;
 use App\Enums\EntryType;
 use App\Enums\Status;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,8 +19,16 @@ class EntryTranslation extends Model
         'status' => Status::class,
         'blocks' => 'array',
         'seo' => 'array',
+        'fields' => 'array',
         'published_at' => 'datetime',
     ];
+
+    protected $hidden = ['search_title', 'search_text'];
+
+    protected static function booted(): void
+    {
+        static::saving(fn (self $t) => $t->forceFill(Search::index((string) $t->title, $t->excerpt, $t->blocks, $t->fields, $t->seo)));
+    }
 
     public function entry(): BelongsTo
     {
@@ -36,13 +45,21 @@ class EntryTranslation extends Model
     {
         $query->where('status', Status::Published->value)
             ->where('published_at', '<=', now())
+            ->whereIn('type', array_map(fn (EntryType $t) => $t->value, EntryType::active()))
             ->whereHas('entry', fn ($q) => $q->whereNull('deleted_at'));
+    }
+
+    /** Muddati o'tmagan vakansiyalar. Muddati yozilmagani doim ochiq. */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereHas('entry', fn ($q) => $q->where(fn ($w) => $w->whereNull('meta->deadline')->orWhere('meta->deadline', '>=', now()->inSiteTime()->toDateString())));
     }
 
     public function isLive(): bool
     {
         return $this->status === Status::Published
             && $this->published_at?->lte(now())
+            && $this->type?->enabled()
             && ! $this->entry?->trashed();
     }
 

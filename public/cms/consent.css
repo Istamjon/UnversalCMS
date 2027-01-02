@@ -1,0 +1,11 @@
+/* Cookie oynasi. Temaning ranglari bo'lsa, shularni oladi. */
+#cms-consent{--cc-bg:var(--bg,#fff);--cc-text:var(--text,#16202a);--cc-line:var(--line,#d5dce3);--cc-main:var(--primary,#1f2b49);--cc-on:var(--on-primary,#fff);position:fixed;z-index:90;left:20px;bottom:20px;width:min(420px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;padding:22px;background:var(--cc-bg);color:var(--cc-text);border:1px solid var(--cc-line);border-radius:min(var(--radius,8px),16px);box-shadow:0 12px 40px rgb(0 0 0/.2);font-size:.95rem;line-height:1.5;text-align:left}
+#cms-consent h2{margin:0 0 8px;font-size:1.1rem;line-height:1.3;outline:0}#cms-consent p{margin:0}#cms-consent a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#cms-consent fieldset{margin:14px 0 0;padding:0;border:0}#cms-consent label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}#cms-consent input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--cc-main)}
+#cms-consent [hidden]{display:none!important}#cms-consent .cc-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#cms-consent button{flex:1 1 130px;min-height:44px;padding:8px 14px;box-sizing:border-box;font:inherit;font-weight:600;cursor:pointer;color:var(--cc-on);background:var(--cc-main);border:1px solid transparent;border-radius:min(var(--radius,8px),22px)}#cms-consent button:hover{filter:brightness(1.12)}
+#cms-consent .cc-more{flex-basis:100%;min-height:36px;padding:4px;color:inherit;background:none;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#cms-consent :focus-visible{outline:3px solid var(--accent,#3e87e5);outline-offset:2px}.cc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cms-cookies{display:block;padding:12px 20px;font-size:.85rem;text-align:center;color:inherit}
+@media (max-width:560px){#cms-consent{left:0;right:0;bottom:0;width:100%;max-height:80vh;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}}
+@media print{#cms-consent,.cms-cookies{display:none}}

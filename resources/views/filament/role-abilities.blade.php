@@ -9,7 +9,7 @@
         __('Media va sayt') => [
             'media.upload' => [__('Fayl yuklash'), __('Media kutubxonasiga qo\'shadi va o\'z fayllarini tahrirlaydi')],
             'media.manage' => [__('Medianing hammasi'), __('Papkalar, boshqalarning fayllari va o\'chirish')],
-            'structure.manage' => [__('Menyu va kategoriyalar'), ''],
+            'structure.manage' => [__('Menyu, vidjet va kategoriyalar'), ''],
             'forms.manage' => [__('Formalar'), __('Formalarni tuzadi va ko\'rinishini sozlaydi')],
             'submissions.manage' => [__('Arizalar'), __('Mijozlarning ism va aloqa ma\'lumotini ko\'radi')],
             'seo.manage' => [__('Redirectlar'), ''],
@@ -17,7 +17,7 @@
         __('Boshqaruv') => [
             'users.manage' => [__('Foydalanuvchilar va rollar'), __('Faqat o\'zidagi ruxsatlarni bera oladi')],
             'settings.manage' => [__('Sozlamalar'), __('Sayt, pochta, tillar, temalar, API kalitlari va jurnal')],
-            'system.manage' => [__('Zaxira, yangilash va tema o\'rnatish'), __('Saytning hamma ma\'lumotiga kirish beradi')],
+            'system.manage' => [__('Zaxira, yangilash, tema o\'rnatish va HTML kodi'), __('Saytning hamma ma\'lumotiga kirish beradi')],
         ],
     ];
 @endphp
@@ -37,7 +37,7 @@
             <table class="cms-perm-table">
                 <thead><tr><th scope="col">{{ __('Kontent') }}</th>@foreach ($columns as $label)<th scope="col">{{ $label }}</th>@endforeach</tr></thead>
                 <tbody>
-                    @foreach (EntryType::cases() as $type)
+                    @foreach (EntryType::active() as $type)
                         <tr><th scope="row">{{ $type->plural() }}</th>
                             @foreach ($columns as $ability => $label)
                                 @php $key = $ability.':'.$type->value; @endphp

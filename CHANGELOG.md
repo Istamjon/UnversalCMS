@@ -43,9 +43,18 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Sayt ichida qidiruv: `/search`, har tilda o'z natijasi, topilgan so'z belgilanadi. Apostrof va qo'shimchalar farq qilmaydi. API: `GET /api/v1/search?q=`. Sozlamalarda o'chiriladi
+- Keys-stadilar va Vakansiyalar bo'limlari: odatda o'chiq, Sozlamalar, Kontent turlari sahifasida yoqiladi. Vakansiyada maosh, muddat, masofadan ishlash va ariza formasi bor, muddati o'tgani ro'yxatdan chiqadi, Google uchun JobPosting qo'yiladi
+- Qo'shimcha maydonlar: har kontent turiga o'z maydonlari (matn, raqam, sana, havola, tanlov, rasm), tilga bo'lib yoki umumiy. Saytda va API'da (`fields`) chiqadi
+- "Ko'rinish" bo'limi: temalar, menyular, vidjetlar, tema sozlamalari, CSS kodi, HTML kodi va robots.txt bir joyda. Eski manzillar va saqlangan sozlamalar o'zgarmagan, robots.txt Umumiy sozlamalardan shu yerga ko'chdi
+- Vidjetlar: matn, havolalar, oxirgi postlar, kategoriyalar, aloqa ma'lumotlari va rasm, har tilda. Joylarni tema `theme.json` dagi `widgets` bilan belgilaydi, API `/site` javobida ham bor. Standart tema 1.10.0: sayt oxiri hamda post va ro'yxatlar yonidagi ustun
+- CSS kodi butun saytga qo'shiladi, yopilmagan qavs yoki izoh qator raqami bilan aytiladi. HTML kodi `<head>`, sahifa boshi va oxiriga qo'yiladi, uni faqat tizim ruxsati borlar o'zgartiradi, ko'rib chiqishda ishlamaydi
+- "Lokalizatsiya" bo'limi: tilni JSON faylga yuklab olish va fayldan qo'shish yoki yangilash, saytning tayyor yozuvlarini har tilda o'zgartirish. O'zgartirilgani bazada turadi va CMS yangilansa ham saqlanadi
 - Formalar: har formaning o'z CSS kodi. Muharrir rangli, ko'rinishi shu zahoti yangilanadi, xato qator raqami bilan aytiladi. Kod faqat shu formaga ta'sir qiladi va tayyor uslubdan ustun turadi, yomon o'qiladigan rang to'g'rilanmaydi, faqat ogohlantiriladi
 - Formalar: arizalar Telegram botga boradi. Sozlamalarda umumiy bot, har formada o'z boti, chatlari, xabar matni va o'chirish. Sinov tugmasi, chatlarni topish, yetmagan xabarni cron'siz qayta yuborish, arizada yetkazish holati
-- Forma quruvchi: maydonlar formadagi ko'rinishida, qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), yangi maydon qaysi bosqichga tushishini tanlash, tor ustunda ham haqiqiy kompyuter ko'rinishi. Telefonda ochilgan maydon sarlavhasi berkilmaydi, saqlash paytida yozilgan matn yo'qolmaydi
+- Forma quruvchi bitta ekranda: chapda maydonlar, o'rtada saytdagidek jonli forma, o'ngda bosilgan elementning mazmuni va ko'rinishi. Maydon jonli formaga suriladi, matn ikki marta bosib joyida yoziladi
+- Har elementning o'z uslubi: rang, shrift, chegara, burchak, soya, oraliq va CSS kodi. Faqat shu maydonga yoki hammasiga, sichqoncha ustida, tanlanganda, telefonda va qorong'i mavzuda alohida. Formaning umumiy CSS kodi hammasidan ustun turadi
+- Forma quruvchi: qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), saqlash paytida yozilgan matn yo'qolmaydi
 - Migratsiya: `form_submissions` jadvaliga `telegram` va `telegram_next_at` ustunlari qo'shiladi, eski yozuvlar o'zgarmaydi
 - Formalar bo'limi: 12 turdagi maydon, surib yoki klaviatura bilan joylash, 1-4 ustun, 10 tagacha bosqich, hamma matn har tilda. Tayyor shablonlar: aloqa, qo'ng'iroq so'rash, uch bosqichli loyiha so'rovi
 - Forma uslubi: 6 ta tayyor uslub, rang, maydon turi, o'lcham, burchak, tugma va bosqichlar ko'rinishi, yonida jonli ko'rinish. O'qilmaydigan rang o'zi to'g'rilanadi
@@ -57,6 +66,12 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi
 - Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Jadval bo'yicha zaxira: har kuni, hafta yoki oy, nechta nusxa saqlanishi tanlanadi. Cron shart emas, bor bo'lsa `php artisan cms:backup`. Olinmasa, panelda ogohlantiradi. Fayllar bilan olingan nusxaga arizalardagi fayllar ham kiradi
+- Formada fayl maydoni: turi, hajmi va soni tanlanadi, fayl ochiq papkada turmaydi, uni faqat arizalarni ko'ra oladigan xodim yuklab oladi, emailga ham biriktiriladi. "Ishga ariza, rezyume bilan" shabloni
+- Formalar uchun captcha: Cloudflare Turnstile, Google reCAPTCHA v2 yoki hCaptcha. Xizmat ishlamay qolsa, arizalar yo'qolmaydi
+- Hisoblagichlar kod yozmasdan: Google Analytics 4, Yandex Metrika va Google Tag Manager, faqat ID qo'yiladi
+- Cookie roziligi: tashrifchi ruxsat bermaguncha hisoblagich yuklanmaydi, statistika va reklama alohida tanlanadi, javobni sayt pastidagi havoladan o'zgartiradi. Har qanday temada ishlaydi, API'da `/site` ichidagi `tracking`. Standart tema 1.12.0
+- Ikki bosqichli kirish: telefondagi ilova kodi va zaxira kodlar, profilda yoqiladi. Sozlamalar, Xavfsizlik sahifasida hamma uchun majburiy qilinadi, telefoni yo'qolgan xodimnikini administrator bekor qiladi
 - Panel o'zbek, rus va ingliz tilida, tanlov har foydalanuvchi uchun eslab qolinadi
 - Bildirishnomalar: yangi arizalar, tekshiruv kutayotgan matnlar, yuborilmagan xat va webhook, hosting muammolari. Har kim o'z ruxsatiga mosini ko'radi
 - Rollar sahifasi: rol yaratish, nusxalash va tahrirlash, ruxsatlar sahifa va postlar uchun alohida, tillar bo'yicha cheklov. O'zida yo'q ruxsatni hech kim bera olmaydi, oxirgi bosh administratorni olib tashlab bo'lmaydi
@@ -72,7 +87,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Olib tashlandi
 
-- Keys-stadilar va Vakansiyalar: panel bo'limlari, `/cases` va `/careers` sahifalari, API turlari, sitemap, title shablonlari va JobPosting
+- Keys-stadilar va Vakansiyalar endi odatda yo'q. Kerakli saytda Sozlamalar, Kontent turlari sahifasida yoqiladi
 
 ### Xavfsizlik
 
@@ -83,6 +98,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Tuzatildi
 
+- Panelda til, redirect yoki kategoriya o'chirilgach, kesh ham tozalanadi: ilgari o'chirilgani ro'yxatda va saytda ko'rinib turishi mumkin edi
 - Oxirida `/` bor manzil `/public/...` ga burilib, dublikat sahifa ochilardi. Endi toza manzilga o'tadi
 - Ota sahifa boshqa tilga tarjima qilinsa yoki butunlay o'chirilsa, ichki sahifalarning eski havolalari 404 bo'lmaydi, yangi manzilga buriladi
 - Bosh sahifa qilib tanlangan sahifaning eski manzili `/` ga buriladi

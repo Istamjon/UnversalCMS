@@ -2,8 +2,10 @@
 
 namespace App\Cms\Media;
 
+use App\Cms\Content\Fields;
 use App\Cms\Settings;
 use App\Cms\Theme\ThemeManager;
+use App\Cms\Theme\Widgets;
 use App\Models\Entry;
 use App\Models\EntryTranslation;
 use App\Models\Media;
@@ -17,6 +19,7 @@ class MediaUsage
     {
         $file = basename($media->path);
         $ids = Entry::withTrashed()->where('media_id', $media->id)->pluck('id')->all();
+        array_push($ids, ...Fields::entriesWithMedia($media->id));
 
         // LIKE faqat nomzodlarni saralaydi, aniq tekshiruv quyida.
         EntryTranslation::query()->select(['id', 'entry_id', 'blocks', 'seo'])
@@ -37,7 +40,8 @@ class MediaUsage
     {
         foreach (Settings::all() as $key => $value) {
             $isMedia = in_array($key, ['site.logo_id', 'site.logo_dark_id', 'site.favicon_id', 'seo.default_media_id'], true);
-            if (($isMedia && (int) $value === $media->id) || ($key === 'theme.'.app(ThemeManager::class)->active() && self::inTheme((array) $value, $media->id))) {
+            if (($isMedia && (int) $value === $media->id) || ($key === 'theme.'.app(ThemeManager::class)->active() && self::inTheme((array) $value, $media->id))
+                || ($key === Widgets::KEY && self::has($value, $media->id, basename($media->path)))) {
                 return true;
             }
         }

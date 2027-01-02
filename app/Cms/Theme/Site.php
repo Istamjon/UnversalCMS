@@ -3,6 +3,7 @@
 namespace App\Cms\Theme;
 
 use App\Cms\Content\Sanitizer;
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Languages;
@@ -116,7 +117,7 @@ class Site
                 case 'archive':
                     $type = EntryType::tryFrom($item['archive'] ?? '') ?? EntryType::Post;
                     $url = Urls::archive($type, $this->locale);
-                    $label = $label ?: __("site.types.{$type->value}", [], $this->locale);
+                    $label = $type->enabled() ? ($label ?: __("site.types.{$type->value}", [], $this->locale)) : ''; // bo'lim o'chirilgan
                     break;
                 default:
                     $url = Sanitizer::url($item['url'] ?? '');
@@ -141,6 +142,24 @@ class Site
         $form = Form::pick($id);
 
         return $form ? FormPresenter::html($form, $this, $page) : new HtmlString;
+    }
+
+    /** Panelda shu joyga qo'yilgan vidjetlar. Bo'sh bo'lsa, bo'sh satr. */
+    public function widgets(string $area): HtmlString
+    {
+        return Widgets::html($area, $this);
+    }
+
+    /** Qidiruv sahifasi. O'chirilgan bo'lsa, null: tema belgini ko'rsatmaydi. */
+    public function searchUrl(): ?string
+    {
+        return Search::url($this->locale);
+    }
+
+    /** Cookie javobini o'zgartirish havolasi: temada <a href="#cookies"> ko'rinishida turadi. Rozilik so'ralmasa, kerak emas. */
+    public function asksConsent(): bool
+    {
+        return Tracking::asksConsent();
     }
 
     public function option(string $key, mixed $default = null): mixed

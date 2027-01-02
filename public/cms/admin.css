@@ -55,10 +55,9 @@
 /* Yig'ilgan menyu: bo'lim tugmasi ham xuddi band kabi */
 .fi-sidebar-group-dropdown-trigger-btn{border-radius:.5rem}.fi-sidebar-group-dropdown-trigger-btn:hover{background:#ffffff12!important}.fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn{background:#0e4593!important}.fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon{color:#fff!important}
 .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-grouped-border>:not(:last-child){display:none}
-/* Sozlamalar va tizim pastda, chiziq bilan ajratilgan */
-.fi-sidebar-nav-groups>[data-group-label=Sozlamalar]{margin-top:auto;padding-top:1rem;border-top:1px solid #ffffff1f}
-.fi-sidebar-nav-groups>[data-group-label=Sozlamalar]+[data-group-label=Tizim]{margin-top:-1rem}
-.fi-sidebar-nav-groups>[data-group-label=Tizim]:not([data-group-label=Sozlamalar]+*){margin-top:auto}
+/* Ochiladigan bo'limlar (ko'rinish, lokalizatsiya, sozlamalar, tizim) pastda, chiziq bilan ajratilgan. Panel tiliga bog'liq emas */
+.fi-sidebar-nav-groups>.fi-sidebar-group:has(>.fi-sidebar-group-btn>.fi-icon){margin-top:auto;padding-top:1rem;border-top:1px solid #ffffff1f}
+.fi-sidebar-nav-groups>.fi-sidebar-group:has(>.fi-sidebar-group-btn>.fi-icon)~.fi-sidebar-group:has(>.fi-sidebar-group-btn>.fi-icon){margin-top:-1rem;padding-top:0;border-top:0}
 .fi-sidebar :is(a,button):focus-visible{outline:2px solid #8fbaf4;outline-offset:-2px}
 
 /* Yuzalar: soya o'rniga yupqa chiziq */
@@ -314,3 +313,14 @@ td .cms-flags,.cms-lang{vertical-align:middle}
 }
 @media(pointer:coarse){.fi-link:is(a,button){min-height:2.75rem;margin-block:-.65rem}.cms-menu-tabs button,.cms-node-actions button,.cms-seg button{min-height:2.75rem}}
 .fi-ta-header-cell-sort-btn{min-height:2rem;margin-block:-.4rem}.cms-role h2 a{display:inline-block;padding-block:.25rem;margin-block:-.25rem}
+/* O'z kodi: CSS va HTML muharriri */
+.cms-code .cm-editor{min-height:9rem;max-height:34rem;font-size:.9rem}.cms-code-tall .cm-editor{min-height:24rem}.cms-code :is(.cm-content,.cm-gutter){min-height:9rem}.cms-code-tall :is(.cm-content,.cm-gutter){min-height:24rem}.cms-code .cm-scroller{font-family:ui-monospace,Menlo,Consolas,monospace}.dark .cms-code .cm-gutterElement{color:#a9b4cc}.dark .cms-code .cm-editor{background:transparent!important}
+/* Tema tarjimalari: chapda asosiy tildagi matn, o'ngda tarjimasi */
+.cms-texts{display:grid;gap:1.25rem}.cms-texts-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem}.cms-texts-bar .cms-menu-search{width:min(20rem,100%)}.cms-texts .cms-check{justify-self:start;margin-block:-.5rem}
+.cms-texts .cms-menu-tabs{margin:0}.cms-texts .cms-menu-tabs a{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;padding:.3rem .75rem;border-radius:.5rem;font-size:.9rem;color:var(--c-mute)}.cms-texts .cms-menu-tabs a:hover{background:var(--c-soft);color:var(--c-ink)}.cms-texts .cms-menu-tabs [aria-current]{background:var(--c-card);box-shadow:0 0 0 1px var(--c-line);color:var(--c-accent);font-weight:600}
+.cms-texts-group{padding:.35rem 1.5rem;background:var(--c-card);border:1px solid var(--c-line);border-radius:.75rem}.cms-texts-group h2{padding:1rem 0;font-weight:600}.cms-texts-group:not(:has(.cms-text-row:not([style*="display: none"]))){display:none}
+.cms-text-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.35rem 2rem;align-items:start;padding:.75rem 0;border-top:1px solid var(--c-line)}.cms-text-row label{padding-top:.5rem;font-size:.925rem;overflow-wrap:anywhere}.cms-text-row small{display:block;font-size:.8rem;color:var(--c-mute)}
+.cms-text-row textarea{display:block;width:100%;min-height:2.5rem;padding:.5rem .75rem;border:1px solid var(--c-line);border-radius:.5rem;background:var(--c-card);color:var(--c-ink);font-size:.95rem;line-height:1.5;resize:vertical;field-sizing:content}.cms-text-row textarea::placeholder{color:#66738f;opacity:1}.dark .cms-text-row textarea::placeholder{color:#94a2c2}.cms-text-row textarea[aria-invalid]{border-color:var(--c-danger)}
+.cms-text-row .cms-node-error{margin:.35rem 0 0}.cms-text-reset{margin-top:.15rem;min-height:2rem;font-size:.85rem;color:var(--c-accent);cursor:pointer}.cms-text-reset:hover{text-decoration:underline;text-underline-offset:3px}.cms-texts :is(textarea,a,button,input):focus-visible{outline:2px solid var(--c-accent);outline-offset:1px}
+@media(max-width:700px){.cms-texts-group{padding-inline:1rem}.cms-text-row{grid-template-columns:minmax(0,1fr)}.cms-text-row label{padding-top:0}.cms-text-reset{min-height:2.75rem}}
+.cms-files{display:grid;gap:.4rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--c-line)}.cms-files a{display:inline-flex;align-items:center;gap:.5rem;min-height:2rem;color:var(--c-accent)}.cms-files a:hover span{text-decoration:underline;text-underline-offset:3px}.cms-files svg{flex:none;width:1.1rem;height:1.1rem}.cms-files span{overflow-wrap:anywhere}

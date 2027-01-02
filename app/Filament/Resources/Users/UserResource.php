@@ -8,6 +8,7 @@ use App\Filament\Support\TranslatedResource;
 use App\Models\User;
 use BackedEnum;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -79,9 +80,20 @@ class UserResource extends Resource
             TextColumn::make('email')->label(__('Email'))->searchable(),
             TextColumn::make('role')->label(__('Rol'))->badge()->formatStateUsing(fn (string $state) => Roles::label($state)),
             TextColumn::make('locales')->label(__('Tillar'))->html()->state(fn (User $r) => count($open = Roles::localesOf($r->role, $r->locales ?? [])) < Languages::all()->count() ? Languages::marks($open) : __('Hammasi'))->color('gray'),
+            IconColumn::make('two_factor')->label(__('Ikki bosqichli'))->boolean()->state(fn (User $r) => $r->hasTwoFactor())->falseColor('gray')->falseIcon(Heroicon::OutlinedMinusCircle),
             IconColumn::make('is_active')->label(__('Faol'))->boolean(),
         ])->filters([SelectFilter::make('role')->label(__('Rol'))->options(fn () => Roles::options())])
-            ->recordActions([EditAction::make(), DeleteAction::make()->modalDescription(__('Kontenti qoladi, muallifi ko\'rsatilmaydi. Tiklab bo\'lmaydi.'))]);
+            ->recordActions([EditAction::make(),
+                Action::make('resetTwoFactor')->label(__('Kodni bekor qilish'))->icon(Heroicon::OutlinedLockOpen)->color('gray')->requiresConfirmation()
+                    ->modalHeading(__('Ikki bosqichli kirish bekor qilinsinmi?'))->modalDescription(__('Telefoni yo\'qolgan xodim uchun. Keyingi kirishda parolning o\'zi yetadi, kodni profilida qayta yoqadi.'))
+                    ->visible(fn (User $record) => static::canResetTwoFactor($record))->action(fn (User $record) => $record->resetTwoFactor())->successNotificationTitle(__('Bekor qilindi')),
+                DeleteAction::make()->modalDescription(__('Kontenti qoladi, muallifi ko\'rsatilmaydi. Tiklab bo\'lmaydi.'))]);
+    }
+
+    /** O'zidan kuchliroq xodimning himoyasini hech kim ocholmaydi (UserPolicy). */
+    public static function canResetTwoFactor(User $record): bool
+    {
+        return $record->hasTwoFactor() && ! $record->is(auth()->user()) && static::canEdit($record);
     }
 
     public static function getPages(): array

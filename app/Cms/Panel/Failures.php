@@ -13,6 +13,10 @@ class Failures
 
     public const TELEGRAM = 'telegram';
 
+    public const CAPTCHA = 'captcha';
+
+    public const BACKUP = 'backup';
+
     public static function record(string $kind, string $message): void
     {
         Cache::forever('cms.failed.'.$kind, ['at' => now()->timestamp, 'message' => mb_strimwidth(mb_scrub($message), 0, 200, '...')]);

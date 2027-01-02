@@ -15,7 +15,7 @@ class Sitemap
     public function index(): string
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach (EntryType::cases() as $type) {
+        foreach (EntryType::active() as $type) {
             $query = $this->query($type);
             $pages = (int) ceil((clone $query)->count() / self::PER_FILE);
             $last = (clone $query)->max('updated_at');

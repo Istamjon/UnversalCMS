@@ -1,5 +1,7 @@
 <?php
 
+use App\Cms\Panel\Failures;
+use App\Cms\System\BackupSchedule;
 use App\Cms\System\ReleaseBuilder;
 use App\Cms\System\Signer;
 use App\Cms\Theme\ThemeManager;
@@ -25,6 +27,18 @@ Artisan::command('cms:release {private : Maxfiy kalit fayli} {out? : Natija ZIP 
     $count = $builder->build($out, (string) file_get_contents($private));
     $this->info("{$out}: {$count} fayl, ".round(filesize($out) / 1048576, 1).' MB');
 })->purpose('O\'rnatish va yangilash uchun imzolangan ZIP yig\'adi (toza nusxada, composer install --no-dev dan keyin)');
+
+Artisan::command('cms:backup', function () {
+    if (! BackupSchedule::every()) {
+        return $this->fail('Jadval o\'chiq. Uni panelda, Zaxira nusxalar sahifasida yoqing.');
+    }
+    while (! BackupSchedule::run()) {
+        usleep(200000); // boshqa jarayon shu nusxani davom ettirayotgan bo'lishi mumkin
+    }
+    $failed = Failures::last(Failures::BACKUP);
+
+    return $failed ? $this->fail($failed['message']) : $this->info('Tayyor.');
+})->purpose('Vaqti kelgan bo\'lsa, avtomatik zaxirani oxirigacha oladi. Cron bor hostingda soatiga bir marta qo\'yish mumkin');
 
 Artisan::command('cms:verify {zip : Yig\'ilgan paket}', function (string $zip) {
     $archive = new ZipArchive;

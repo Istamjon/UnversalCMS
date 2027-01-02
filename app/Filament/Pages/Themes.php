@@ -4,62 +4,43 @@ namespace App\Filament\Pages;
 
 use App\Cms\PageCache;
 use App\Cms\Settings;
-use App\Cms\Theme\ThemeForm;
 use App\Cms\Theme\ThemeInstaller;
 use App\Cms\Theme\ThemeManager;
-use App\Filament\Support\SettingsPage;
+use App\Filament\Support\Translated;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Schema;
+use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View;
 use RuntimeException;
 use UnitEnum;
 
-class Themes extends SettingsPage
+class Themes extends Page
 {
+    use Translated;
+
     protected static ?string $slug = 'themes';
 
     protected static ?string $title = 'Temalar';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
+    protected static string|UnitEnum|null $navigationGroup = 'Ko\'rinish';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 1;
 
     private function manager(): ThemeManager
     {
         return app(ThemeManager::class);
     }
 
-    protected function load(): array
+    public static function canAccess(): bool
     {
-        $slug = $this->manager()->active();
-        $data = Settings::get("theme.{$slug}", []);
-        foreach ($this->manager()->fields($slug) as $field) {
-            if (empty($field['translatable']) && array_key_exists('default', $field)) {
-                $data[$field['key']] ??= $field['default'];
-            }
-        }
-
-        return $data;
-    }
-
-    protected function store(array $data): void
-    {
-        $slug = $this->manager()->active();
-        // Shart bilan yashiringan maydonlar qiymati yo'qolmasin
-        Settings::put(["theme.{$slug}" => [...Settings::get("theme.{$slug}", []), ...$data]]);
-    }
-
-    public function form(Schema $schema): Schema
-    {
-        return $schema->statePath('data')->components(ThemeForm::components($this->manager()->manifest($this->manager()->active()) ?? []));
+        return auth()->user()?->allows('settings.manage') ?? false;
     }
 
     public function getHeader(): ?View

@@ -4,6 +4,8 @@ namespace App\Filament\Support;
 
 use App\Cms\Content\ContentText;
 use App\Cms\Content\EntryService;
+use App\Cms\Content\Fields;
+use App\Cms\Content\Sanitizer;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Menus;
@@ -12,6 +14,7 @@ use App\Enums\Status;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Models\Category;
 use App\Models\Entry;
+use App\Models\Form as FormModel;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -19,7 +22,9 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -159,6 +164,7 @@ abstract class EntryResource extends Resource
                         ])->extraAttributes(['class' => 'cms-blocks']),
                         View::make('filament.editor-footer'),
                     ]),
+                    ...static::ownFields($locked),
                     static::seoSection(),
                 ])->columnSpan(['lg' => 2]),
                 Group::make([
@@ -183,34 +189,78 @@ abstract class EntryResource extends Resource
                             ->belowContent(static::counter('excerpt', 500))
                             ->hintAction(static::fillAction('excerpt', __('Matndan olish'), $locked, fn (array $data) => ContentText::of($data['blocks'] ?? [])->summary(220))),
                     ]),
-                    Section::make(static::type() === EntryType::Post ? __('Rasm va kategoriya') : __('Rasm va joylashuv'))->description(__('Hamma til uchun umumiy'))->schema([
+                    Section::make(match (static::type()) {
+                        EntryType::Post => __('Rasm va kategoriya'), EntryType::Page => __('Rasm va joylashuv'), default => __('Rasm va muallif')
+                    })->description(__('Hamma til uchun umumiy'))->schema([
                         MediaSelect::make('media_id')->label(__('Asosiy rasm'))->disabled($locked)
                             ->hintAction(static::fillAction('media_id', __('Matndan olish'), $locked, fn (array $data) => ContentText::of($data['blocks'] ?? [])->firstImage()?->id, __('Matnda rasm yo\'q.'))),
-                        ...(static::type() === EntryType::Post ? [
-                            Select::make('categories')->label(__('Kategoriyalar'))->multiple()->disabled($locked)->placeholder(__('Tanlang'))
-                                ->options(fn () => Category::with('translations')->orderBy('sort')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()]))
-                                ->createOptionForm(fn () => $user->can('create', Category::class) ? [
-                                    TextInput::make('name')->label(__('Nomi'))->prefix(fn ($livewire) => Languages::mark($livewire->lang), isInline: true)->validationAttribute(__('nomi'))->required()->maxLength(160)->autofocus(),
-                                ] : null)
-                                ->createOptionUsing(fn (array $data, $livewire) => CategoryResource::persist(new Category, ['sort' => Category::max('sort') + 1, 't' => [$livewire->lang => ['name' => $data['name']]]])->id)
-                                ->createOptionAction(fn (Action $action) => $action->label(__('Yangi kategoriya'))->tooltip(__('Yangi kategoriya'))->modalHeading(__('Yangi kategoriya'))->modalSubmitActionLabel(__('Qo\'shish'))->modalWidth('md')),
-                        ] : [
-                            Select::make('parent_id')->label(__('Ota sahifa'))->searchable()->disabled($locked)->placeholder(__('Yo\'q'))
-                                ->options(fn (?Entry $record) => Entry::with('translations')->where('type', 'page')->when($record, fn ($q) => $q->whereKeyNot($record->id))->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
-                        ]),
+                        ...match (static::type()) {
+                            EntryType::Post => [
+                                Select::make('categories')->label(__('Kategoriyalar'))->multiple()->disabled($locked)->placeholder(__('Tanlang'))
+                                    ->options(fn () => Category::with('translations')->orderBy('sort')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()]))
+                                    ->createOptionForm(fn () => $user->can('create', Category::class) ? [
+                                        TextInput::make('name')->label(__('Nomi'))->prefix(fn ($livewire) => Languages::mark($livewire->lang), isInline: true)->validationAttribute(__('nomi'))->required()->maxLength(160)->autofocus(),
+                                    ] : null)
+                                    ->createOptionUsing(fn (array $data, $livewire) => CategoryResource::persist(new Category, ['sort' => Category::max('sort') + 1, 't' => [$livewire->lang => ['name' => $data['name']]]])->id)
+                                    ->createOptionAction(fn (Action $action) => $action->label(__('Yangi kategoriya'))->tooltip(__('Yangi kategoriya'))->modalHeading(__('Yangi kategoriya'))->modalSubmitActionLabel(__('Qo\'shish'))->modalWidth('md')),
+                            ], EntryType::Page => [
+                                Select::make('parent_id')->label(__('Ota sahifa'))->searchable()->disabled($locked)->placeholder(__('Yo\'q'))
+                                    ->options(fn (?Entry $record) => Entry::with('translations')->where('type', 'page')->when($record, fn ($q) => $q->whereKeyNot($record->id))->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
+                            ], default => []
+                        },
                         Select::make('user_id')->label(__('Muallif'))->searchable()->default(fn () => $user->id)->visible(fn () => $user->allows('content.edit', static::type()))
                             ->options(fn () => User::orderBy('name')->pluck('name', 'id')),
-                        ...static::metaFields($locked),
                     ]),
                 ])->columnSpan(['lg' => 1])->extraAttributes(['class' => 'cms-aside']),
             ]),
         ]);
     }
 
-    /** @return list<Component> */
-    protected static function metaFields(\Closure $locked): array
+    /** Turning o'z maydonlari va paneldan qo'shilganlari: umumiylari "meta", til bo'yichalari "fields" ichida. @return list<Component> */
+    private static function ownFields(\Closure $locked): array
     {
-        return [];
+        $own = array_map(fn (array $f) => static::fieldInput($f)->disabled($locked), Fields::builtin(static::type()));
+        $more = array_map(fn (array $f) => static::fieldInput($f)->disabled($locked), Fields::custom(static::type()));
+        $section = fn (string $title, array $fields) => $fields ? [Section::make($title)->description(__('Bayroqli maydon har tilda alohida yoziladi, qolgani hamma til uchun bitta.'))
+            ->columns(['default' => 1, 'md' => 2])->schema($fields)] : [];
+
+        return [...$section(static::type() === EntryType::Job ? __('Vakansiya shartlari') : __('Loyiha haqida'), $own), ...$section(__('Qo\'shimcha maydonlar'), $more)];
+    }
+
+    private static function fieldInput(array $f): Field
+    {
+        $name = (($f['translatable'] ?? false) ? 'fields.' : 'meta.').$f['key'];
+        $label = isset($f['label']) ? Fields::label($f, app()->getLocale()) : match ($f['key']) {
+            'client' => __('Mijoz'), 'industry' => __('Soha'), 'year' => __('Yil'), 'project_url' => __('Loyiha havolasi'), 'result' => __('Natija'),
+            'employment' => __('Bandlik turi'), 'location' => __('Ish joyi'), 'country' => __('Davlat'), 'remote' => __('Masofadan ishlash mumkin'),
+            'salary_min' => __('Maosh, dan'), 'salary_max' => __('Maosh, gacha'), 'currency' => __('Valyuta'), 'deadline' => __('Ariza muddati'), 'form_id' => __('Ariza formasi'),
+            default => $f['key'],
+        };
+        $input = match ($f['type']) {
+            'textarea' => Textarea::make($name)->rows(3)->maxLength(5000)->columnSpanFull(),
+            'number' => TextInput::make($name)->numeric()->minValue($f['min'] ?? null)->maxValue($f['max'] ?? null),
+            'date' => DatePicker::make($name),
+            'url' => TextInput::make($name)->maxLength(500)->placeholder(__('/sahifa yoki https://...'))
+                ->rule(fn () => fn (string $attribute, mixed $value, \Closure $fail) => Sanitizer::url((string) $value) !== '' ?: $fail(__('Havola noto\'g\'ri. Masalan: /aloqa yoki https://sayt.uz'))),
+            'toggle' => Toggle::make($name)->inline(false),
+            'select' => Select::make($name)->placeholder(__('Tanlang'))->options(match ($f['key']) {
+                'employment' => collect($f['options'])->mapWithKeys(fn ($o) => [$o => __("site.employment.{$o}")])->all(),
+                'country' => collect($f['options'])->mapWithKeys(fn ($o) => [$o => \Locale::getDisplayRegion('-'.$o, app()->getLocale())])->all(),
+                default => array_combine($f['options'] ?? [], $f['options'] ?? []),
+            }),
+            'media' => MediaSelect::make($name),
+            'form' => Select::make($name)->placeholder(__('Formasiz'))->options(fn () => FormModel::orderBy('id')->pluck('name', 'id'))->helperText(__('Vakansiya ostida chiqadi.')),
+            default => TextInput::make($name)->maxLength(255),
+        };
+        $input = match (isset($f['label']) ? '' : $f['key']) {
+            'country' => $input->default('UZ')->helperText(__('Google vakansiyalar qidiruvi uchun.')),
+            'currency' => $input->default('UZS'),
+            'salary_max' => $input->gte('meta.salary_min')->validationMessages(['gte' => __('Boshlang\'ich maoshdan kam bo\'lmasin.')]),
+            'deadline' => $input->helperText(__('Shu kundan keyin ro\'yxatdan chiqadi, sahifasida yopilgani yoziladi.')),
+            default => $input,
+        };
+
+        return $input->label($label)->hint(($f['translatable'] ?? false) ? fn ($livewire) => Languages::mark($livewire->lang) : null);
     }
 
     /** Belgilar soni brauzerda sanaladi, har harfda serverga so'rov ketmaydi. */

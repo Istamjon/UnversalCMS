@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\PageCache;
 use App\Cms\Settings;
@@ -19,9 +20,14 @@ class PageCacheMiddleware
             return $next($request);
         }
 
+        // Qidiruv natijasi keshlanmaydi: har so'z kesh jadvalini to'ldirib yuborardi
+        if (Urls::splitLocale($request->path())[1] === Search::SLUG) {
+            return $next($request);
+        }
+
         // Kalitga faqat ma'noli parametrlar kiradi: utm belgilari yoki ?page=abc keshni ko'paytirmaydi.
         $query = [];
-        if (in_array(Urls::splitLocale($request->path())[1], array_filter(array_map(fn (EntryType $t) => $t->prefix(), EntryType::cases())), true)) {
+        if (in_array(Urls::splitLocale($request->path())[1], array_filter(array_map(fn (EntryType $t) => $t->prefix(), EntryType::active())), true)) {
             $page = (int) filter_var($request->query('page'), FILTER_VALIDATE_INT);
             $category = $request->query('category');
             $query = array_filter(['page' => $page > 1 ? $page : null, 'category' => is_string($category) ? $category : null]);

@@ -59,7 +59,7 @@ trait SavesEntry
     {
         if ($draft = Autosave::get(...[...$this->draftKey(), true])) {
             $this->form->fill([...$this->form->getRawState(), ...Arr::only($draft['data'], [
-                'title', 'slug', 'excerpt', 'blocks', 'seo', 'media_id', 'categories', 'parent_id', 'published_at',
+                'title', 'slug', 'excerpt', 'blocks', 'seo', 'media_id', 'categories', 'parent_id', 'published_at', 'meta', 'fields',
             ])]);
             Notification::make()->success()->title(__('Matn tiklandi'))->body(__('Saqlashni unutmang.'))->send();
         }
@@ -123,7 +123,7 @@ trait SavesEntry
             $saved = app(EntryService::class)->save(
                 auth()->user(), static::getResource()::type(), $entry, $locale,
                 Arr::only($data, ['parent_id', 'media_id', 'sort', 'meta', 'categories', 'user_id']),
-                Arr::only($data, ['title', 'slug', 'excerpt', 'blocks', 'status', 'published_at', 'seo', 'redirect']),
+                Arr::only($data, ['title', 'slug', 'excerpt', 'blocks', 'status', 'published_at', 'seo', 'fields', 'redirect']),
             );
             Autosave::forget(...$key);
             $this->draftAt = null;

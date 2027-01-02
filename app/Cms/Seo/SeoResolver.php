@@ -2,6 +2,8 @@
 
 namespace App\Cms\Seo;
 
+use App\Cms\Content\ContentText;
+use App\Cms\Content\Fields;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Settings;
@@ -33,7 +35,7 @@ class SeoResolver
             'canonical' => $seo['canonical'] ?? $url,
             'og_title' => $seo['og_title'] ?? $title,
             'og_description' => $seo['og_description'] ?? $description,
-            'og_type' => $entry->type === EntryType::Post ? 'article' : 'website',
+            'og_type' => in_array($entry->type, [EntryType::Post, EntryType::CaseStudy], true) ? 'article' : 'website',
             'twitter_card' => $seo['twitter_card'] ?? ($image ? 'summary_large_image' : 'summary'),
             'image' => $image ? url($image->url()) : null,
             'url' => $url,
@@ -42,7 +44,8 @@ class SeoResolver
             'schema' => array_values(array_filter([
                 $isHome ? $this->organization($t->locale) : null,
                 $isHome ? null : $this->breadcrumb($t),
-                $entry->type === EntryType::Post ? $this->article($t, $url, $image, $description) : null,
+                in_array($entry->type, [EntryType::Post, EntryType::CaseStudy], true) ? $this->article($t, $url, $image, $description) : null,
+                $entry->type === EntryType::Job ? $this->job($t) : null,
                 $this->faq($t),
             ])),
         ]);
@@ -206,6 +209,37 @@ class SeoResolver
         array_unshift($crumbs, ['title' => __('site.home', [], $t->locale), 'path' => Urls::home($t->locale)]);
 
         return $crumbs;
+    }
+
+    /** Google vakansiya belgisi. Joyi yozilmagan yoki muddati o'tgan vakansiya uchun berilmaydi: Google uni xato deb ko'rsatadi. */
+    private function job(EntryTranslation $t): ?array
+    {
+        $get = fn (string $key) => Fields::value($t, $key);
+        $country = $get('country');
+        if (Fields::expired($t) || ! $country || ! ($get('location') || $get('remote'))) {
+            return null;
+        }
+        $min = $get('salary_min');
+        $max = $get('salary_max');
+        $logo = Media::find(Settings::get('site.logo_id'));
+        $html = ContentText::of($t->blocks ?? [])->html();
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'JobPosting',
+            'title' => $t->title,
+            'description' => $html !== '' ? $html : e($t->excerpt ?: $t->title),
+            'identifier' => ['@type' => 'PropertyValue', 'name' => Settings::text('site.title', $t->locale, 'CMS'), 'value' => (string) $t->entry_id],
+            'datePosted' => $t->published_at?->toDateString(),
+            'validThrough' => $get('deadline') ? $get('deadline').'T23:59:59'.now()->inSiteTime()->format('P') : null,
+            'employmentType' => $get('employment') ? strtoupper($get('employment')) : null,
+            'hiringOrganization' => array_filter(['@type' => 'Organization', 'name' => Settings::get('org.legal_name') ?: Settings::text('site.title', $t->locale, 'CMS'), 'sameAs' => Urls::absolute('/'), 'logo' => $logo ? url($logo->url()) : null]),
+            'jobLocation' => $get('location') ? ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $get('location'), 'addressCountry' => $country]] : null,
+            'jobLocationType' => $get('remote') ? 'TELECOMMUTE' : null,
+            'applicantLocationRequirements' => $get('remote') ? ['@type' => 'Country', 'name' => $country] : null,
+            'baseSalary' => $min || $max ? ['@type' => 'MonetaryAmount', 'currency' => $get('currency') ?? 'UZS',
+                'value' => array_filter(['@type' => 'QuantitativeValue', 'minValue' => $min, 'maxValue' => $max, 'unitText' => 'MONTH'])] : null,
+        ]);
     }
 
     private function article(EntryTranslation $t, string $url, ?Media $image, string $description): array

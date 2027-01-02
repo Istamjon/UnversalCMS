@@ -97,6 +97,12 @@ class ThemeInstaller
         if (! empty($manifest['requires']) && version_compare(config('cms.version'), (string) $manifest['requires'], '<')) {
             throw new RuntimeException(__('Bu tema CMS :value yoki yangisini talab qiladi, sizda :value2.', ['value' => $manifest['requires'], 'value2' => config('cms.version')]));
         }
+        $areas = $manifest['widgets'] ?? [];
+        foreach (is_array($areas) ? $areas : [null] as $area => $name) {
+            if (! preg_match('/^[a-z][a-z0-9_]{0,40}$/', (string) $area) || ! is_string($name)) {
+                throw new RuntimeException(__('theme.json dagi vidjet joyi noto\'g\'ri: :value', ['value' => json_encode($area)]));
+            }
+        }
         foreach ($manifest['settings'] ?? [] as $group) {
             foreach ($group['fields'] ?? [] as $field) {
                 if (! preg_match('/^[a-z][a-z0-9_]{0,60}$/', (string) ($field['key'] ?? '')) || ! in_array($field['type'] ?? '', ThemeForm::TYPES, true)) {

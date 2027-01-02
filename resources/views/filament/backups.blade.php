@@ -6,6 +6,8 @@
             <x-filament::button color="gray" size="sm" wire:click="cancel">{{ __('Bekor qilish') }}</x-filament::button>
         </x-filament::section>
     @endif
+    <p class="cms-note">@if ($every){{ __('Avtomatik: :every. Keyingisi :date dan keyin.', ['every' => mb_strtolower($every), 'date' => $next->inSiteTime()->format('d.m.Y H:i')]) }}@else{{ __('Avtomatik zaxira o\'chiq. Uni "Jadval" tugmasidan yoqing.') }}@endif
+        @if ($failed)<br><strong>{{ __('Avtomatik zaxira olinmadi') }}:</strong> {{ $failed['message'] }}@endif</p>
     <x-filament::section>
         @if ($backups)
             <table class="cms-table cms-table-actions"><tbody>

@@ -35,7 +35,7 @@ class FormResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Kontent';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $modelLabel = 'forma';
 

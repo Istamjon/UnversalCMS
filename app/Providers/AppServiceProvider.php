@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Cms\Install\Installation;
 use App\Cms\Languages;
 use App\Cms\Settings;
+use App\Cms\Theme\SiteTextLoader;
 use App\Cms\Theme\ThemeManager;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Crypt;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ThemeManager::class);
+        $this->app->extend('translation.loader', fn (Loader $files) => new SiteTextLoader($files));
     }
 
     public function boot(): void

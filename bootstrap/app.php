@@ -1,6 +1,7 @@
 <?php
 
 use App\Cms\Install\EnvFile;
+use App\Http\Middleware\AddSiteCode;
 use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\PageCacheMiddleware;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append([SecurityHeaders::class, EnsureInstalled::class]);
-        $middleware->alias(['cms.cache' => PageCacheMiddleware::class, 'cms.key' => ApiKeyAuth::class]);
+        $middleware->alias(['cms.code' => AddSiteCode::class, 'cms.cache' => PageCacheMiddleware::class, 'cms.key' => ApiKeyAuth::class]);
         $middleware->redirectGuestsTo('/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

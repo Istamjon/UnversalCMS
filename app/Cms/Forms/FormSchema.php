@@ -16,7 +16,7 @@ class FormSchema
 {
     public const STANDARD = 'contact';
 
-    public const TYPES = ['name', 'email', 'tel', 'text', 'textarea', 'number', 'date', 'select', 'radio', 'checks', 'consent', 'note'];
+    public const TYPES = ['name', 'email', 'tel', 'text', 'textarea', 'number', 'date', 'select', 'radio', 'checks', 'consent', 'file', 'note'];
 
     public const CHOICES = ['select', 'radio', 'checks'];
 
@@ -44,6 +44,7 @@ class FormSchema
         'radio' => ['Bittasini tanlang', 'Выберите один вариант', 'Choose one'],
         'checks' => ['Keraklilarini belgilang', 'Отметьте нужное', 'Choose all that apply'],
         'consent' => ['Shaxsiy ma\'lumotlarim qayta ishlanishiga roziman', 'Согласен на обработку персональных данных', 'I agree to the processing of my personal data'],
+        'file' => ['Fayl', 'Файл', 'File'],
         'note' => ['Izoh matni', 'Текст пояснения', 'Note text'],
     ];
 
@@ -52,14 +53,14 @@ class FormSchema
     {
         return [
             'name' => __('Ism'), 'email' => __('Email'), 'tel' => __('Telefon'), 'text' => __('Qisqa matn'), 'textarea' => __('Uzun matn'), 'number' => __('Raqam'),
-            'date' => __('Sana'), 'select' => __('Ro\'yxat'), 'radio' => __('Bitta tanlov'), 'checks' => __('Bir nechta tanlov'), 'consent' => __('Rozilik'), 'note' => __('Izoh'),
+            'date' => __('Sana'), 'select' => __('Ro\'yxat'), 'radio' => __('Bitta tanlov'), 'checks' => __('Bir nechta tanlov'), 'consent' => __('Rozilik'), 'file' => __('Fayl'), 'note' => __('Izoh'),
         ];
     }
 
     /** @return array<string, string> */
     public static function templates(): array
     {
-        return ['contact' => __('Aloqa'), 'callback' => __('Qo\'ng\'iroq so\'rash'), 'project' => __('Loyiha so\'rovi, 3 bosqich'), 'blank' => __('Bo\'sh')];
+        return ['contact' => __('Aloqa'), 'callback' => __('Qo\'ng\'iroq so\'rash'), 'project' => __('Loyiha so\'rovi, 3 bosqich'), 'resume' => __('Ishga ariza, rezyume bilan'), 'blank' => __('Bo\'sh')];
     }
 
     /** @return array{steps: list<array<string, mixed>>, settings: array<string, mixed>} */
@@ -86,6 +87,10 @@ class FormSchema
                 ]),
                 $step(['Aloqa', 'Контакты', 'Contacts'], [...$contacts, $f('consent', 'consent', 12, true)]),
             ], 'settings' => ['contact_any' => true]],
+            'resume' => ['steps' => [$step([], [
+                ...$contacts, [...$f('resume', 'file', 12, true, ['Rezyume', 'Резюме', 'Resume']), 'accept' => ['document']],
+                $f('message', 'textarea', 12, false, ['O\'zingiz haqingizda', 'О себе', 'About you']), $f('consent', 'consent', 12, true),
+            ])], 'settings' => ['contact_any' => true, 'button' => static::text(['Ariza yuborish', 'Отправить заявку', 'Apply'])]],
             default => ['steps' => [$step([], [])], 'settings' => []],
         };
     }
@@ -98,7 +103,7 @@ class FormSchema
         return [
             'key' => $key, 'type' => $type, 'span' => 12, 'required' => $type === 'consent', 'label' => static::text(self::TEXTS[$type]), 'placeholder' => [], 'help' => [], 'link' => [],
             'options' => $choices ? [['key' => 'o1', 'label' => static::text(['Birinchi', 'Первый', 'First'])], ['key' => 'o2', 'label' => static::text(['Ikkinchi', 'Второй', 'Second'])]] : [],
-            'min' => null, 'max' => null,
+            'min' => null, 'max' => null, ...($type === 'file' ? ['accept' => ['document', 'image'], 'size' => 10, 'count' => 1] : []),
         ];
     }
 
@@ -130,8 +135,17 @@ class FormSchema
                 ], $step['fields']),
             ], $form->steps ?? []) ?: [['title' => (object) [], 'fields' => []]],
             'settings' => $texts([...($form->settings ?? []) + ['contact_any' => false, 'recipients' => ''], 'telegram' => static::describeTelegram($form)], ['button', 'success', 'redirect']),
-            'style' => FormStyle::clean($form->style ?? []),
+            'style' => static::describeStyle($form),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function describeStyle(Form $form): array
+    {
+        $style = FormStyle::clean($form->style ?? []);
+        $style['parts'] = (object) array_map(fn (array $look) => (object) $look, $style['parts']);
+
+        return $style;
     }
 
     /** Token brauzerga bormaydi, faqat saqlangani aytiladi. */
@@ -174,6 +188,8 @@ class FormSchema
         if ($error = FormCss::compile($style['css'], $old->key ?? 'x')['error']) {
             $errors['css'] = $error;
         }
+        $style['parts'] = FormParts::clean($style['parts'], $used);
+        $errors += FormParts::compile($style['parts'], $old->key ?? 'x', $style['css'])['errors'];
 
         return [['steps' => $steps, 'settings' => static::cleanSettings((array) ($data['settings'] ?? []), $errors, $old), 'style' => $style], $errors];
     }
@@ -216,7 +232,18 @@ class FormSchema
             'required' => $type !== 'note' && ! empty($field['required']), 'label' => $label,
             'placeholder' => static::cleanText($field['placeholder'] ?? null, 200), 'help' => static::cleanText($field['help'] ?? null, 300),
             'link' => $type === 'consent' ? static::cleanLinks($field['link'] ?? null, $key, $errors) : [],
-            'options' => array_values($options), 'min' => $min, 'max' => $max,
+            'options' => array_values($options), 'min' => $min, 'max' => $max, ...($type === 'file' ? static::cleanFile($field) : []),
+        ];
+    }
+
+    /** @return array{accept: list<string>, size: int, count: int} */
+    private static function cleanFile(array $field): array
+    {
+        $kinds = array_values(array_intersect(array_keys(FormFiles::KINDS), (array) ($field['accept'] ?? [])));
+
+        return [
+            'accept' => $kinds ?: ['document'], 'size' => in_array((int) ($field['size'] ?? 10), FormFiles::SIZES, true) ? (int) ($field['size'] ?? 10) : 10,
+            'count' => min(FormFiles::MAX_COUNT, max(1, (int) ($field['count'] ?? 1))),
         ];
     }
 

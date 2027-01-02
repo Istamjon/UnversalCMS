@@ -2,14 +2,21 @@
 
 namespace App\Filament\Pages;
 
+use App\Cms\Forms\TelegramDelivery;
+use App\Cms\Panel\Failures;
+use App\Cms\Settings;
+use App\Cms\System\BackupSchedule;
 use App\Cms\System\BackupService;
 use App\Filament\Support\Translated;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -43,7 +50,8 @@ class Backups extends Page
         $backups = app(BackupService::class);
         $current = $backups->current();
 
-        return ['backups' => $backups->all(), 'current' => $current, 'percent' => $current ? $backups->percent($current) : 0];
+        return ['backups' => $backups->all(), 'current' => $current, 'percent' => $current ? $backups->percent($current) : 0,
+            'every' => static::periods()[BackupSchedule::every()] ?? null, 'next' => BackupSchedule::next(), 'failed' => Failures::last(Failures::BACKUP)];
     }
 
     /** Sahifa ochiq turganda har chaqiruv bitta bo'lakni bajaradi. */
@@ -55,8 +63,9 @@ class Backups extends Page
             return;
         }
         try {
-            if ($backups->step()['done']) {
-                AuditLog::record('backup.created');
+            $state = $backups->step();
+            if ($state['done']) {
+                BackupSchedule::isOwn($state['name']) ? BackupSchedule::finish() : AuditLog::record('backup.created', $state['name'].'.zip');
                 Notification::make()->success()->title(__('Zaxira nusxa tayyor'))->body(__('Kompyuteringizga ham yuklab oling.'))->send();
             }
         } catch (Throwable $e) {
@@ -69,12 +78,40 @@ class Backups extends Page
     public function cancel(): void
     {
         abort_unless(static::canAccess(), 403);
-        app(BackupService::class)->cancel();
+        $backups = app(BackupService::class);
+        if (BackupSchedule::isOwn($backups->current()['name'] ?? '')) {
+            BackupSchedule::pause();
+        }
+        $backups->cancel();
+    }
+
+    /** @return array<string, string> */
+    private static function periods(): array
+    {
+        return ['daily' => __('Har kuni'), 'weekly' => __('Har hafta'), 'monthly' => __('Har oy')];
     }
 
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('schedule')->label(__('Jadval'))->icon(Heroicon::OutlinedClock)->color('gray')->modalHeading(__('Avtomatik zaxira'))->modalWidth('md')->modalSubmitActionLabel(__('Saqlash'))
+                ->modalDescription(TelegramDelivery::detached() ? __('Cron kerak emas: tunda, soat 03:00 dan keyin saytga birinchi kirilganda olinadi.')
+                    : __('Soat 03:00 dan keyin panelga birinchi kirilganda olinadi. Hostingda cron bo\'lsa, soatiga bir marta shu buyruqni qo\'ying: :value', ['value' => 'php artisan cms:backup']))
+                ->fillForm(fn () => ['every' => BackupSchedule::every(), 'keep' => BackupSchedule::keep(), 'media' => (bool) Settings::get('backup.media')])
+                ->schema([
+                    Select::make('every')->label(__('Qachon'))->placeholder(__('O\'chiq'))->options(static::periods())->live(),
+                    TextInput::make('keep')->label(__('Nechta nusxa saqlansin'))->integer()->minValue(1)->maxValue(BackupSchedule::MAX_KEEP)->required()->helperText(__('Eskisi o\'chadi. Qo\'lda olingan nusxalarga tegilmaydi.'))->visible(fn (Get $get) => filled($get('every'))),
+                    Toggle::make('media')->label(__('Fayllar va temalar bilan'))->helperText(__('Ko\'p joy oladi: har nusxada hamma rasm takrorlanadi.'))->visible(fn (Get $get) => filled($get('every'))),
+                ])
+                ->action(function (array $data) {
+                    abort_unless(static::canAccess(), 403);
+                    Settings::putQuietly(['backup.every' => $data['every'] ?? null, ...(isset($data['keep']) ? ['backup.keep' => (int) $data['keep'], 'backup.media' => (bool) ($data['media'] ?? false)] : [])]);
+                    Cache::forget('cms.backup_next');
+                    Cache::forget('cms.backup_wait');
+                    Failures::clear(Failures::BACKUP);
+                    AuditLog::record('settings.updated', __('Avtomatik zaxira'));
+                    Notification::make()->success()->title(__('Saqlandi'))->send();
+                }),
             Action::make('create')->label(__('Zaxira olish'))->icon(Heroicon::OutlinedPlus)
                 ->disabled(fn () => (bool) app(BackupService::class)->current())
                 ->schema([Toggle::make('media')->label(__('Fayllar va temalar bilan'))->default(true)])

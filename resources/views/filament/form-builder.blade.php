@@ -4,7 +4,7 @@
     use App\Cms\Languages;
     use function Filament\Support\generate_icon_html;
     $asset = fn (string $file) => '/cms/'.$file.'?v='.config('cms.version').'-'.@filemtime(public_path('cms/'.$file));
-    $icons = ['name' => 'user', 'email' => 'envelope', 'tel' => 'phone', 'text' => 'pencil', 'textarea' => 'bars-3-bottom-left', 'number' => 'hashtag', 'date' => 'calendar-days', 'select' => 'chevron-up-down', 'radio' => 'check-circle', 'checks' => 'list-bullet', 'consent' => 'shield-check', 'note' => 'information-circle'];
+    $icons = ['name' => 'user', 'email' => 'envelope', 'tel' => 'phone', 'text' => 'pencil', 'textarea' => 'bars-3-bottom-left', 'number' => 'hashtag', 'date' => 'calendar-days', 'select' => 'chevron-up-down', 'radio' => 'check-circle', 'checks' => 'list-bullet', 'consent' => 'shield-check', 'file' => 'paper-clip', 'note' => 'information-circle'];
     $spans = [12 => __('To\'liq'), 8 => '2/3', 6 => '1/2', 4 => '1/3', 3 => '1/4'];
     $grip = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h2v2H5zm4 0h2v2H9zM5 7h2v2H5zm4 0h2v2H9zm-4 5h2v2H5zm4 0h2v2H9z"/></svg>';
     $choices = [
@@ -22,31 +22,112 @@
 <x-filament-panels::page>
     <link rel="stylesheet" href="{{ $asset('form-builder.css') }}">
     <script src="{{ $asset('form-builder.js') }}"></script>
-    <div class="cms-fb" wire:ignore x-data="cmsFormBuilder(@js($config))" x-on:keydown.ctrl.s.prevent="save()" x-on:keydown.meta.s.prevent="save()" x-on:keydown.window="keys($event)" x-bind:class="dragging && 'is-dragging'">
+    <div class="cms-fb" wire:ignore x-data="cmsFormBuilder(@js($config))" x-on:keydown.window="keys($event)" x-bind:class="{ 'is-dragging': drag, 'is-full': wideView }">
+        <div class="cms-fb-top">
         <div class="cms-menu-tabs cms-fb-tabs" role="group" aria-label="{{ __('Bo\'limlar') }}">
-            @foreach (['fields' => __('Maydonlar'), 'style' => __('Uslub'), 'settings' => __('Yuborish')] as $key => $text)
+            @foreach (['form' => __('Forma'), 'settings' => __('Yuborish')] as $key => $text)
                 <button type="button" x-on:click="tab = @js($key)" x-bind:aria-pressed="(tab === @js($key)).toString()">{{ $text }}<b x-show="bad(@js($key))" x-cloak title="{{ __('Xato bor') }}">!</b></button>
             @endforeach
         </div>
+            <div class="cms-fb-save">
+                <span class="cms-note" x-show="dirty" x-cloak>{{ __('Saqlanmagan o\'zgarish bor') }}</span>
+                <button type="button" class="cms-vb-wide" x-show="tab === 'form'" x-on:click="wideView = ! wideView" x-bind:aria-pressed="wideView.toString()" aria-label="{{ __('Butun ekran') }}" title="{{ __('Butun ekran') }}">{{ generate_icon_html('heroicon-o-arrows-pointing-out') }}</button>
+            <div class="cms-fb-undo">
+                <button type="button" x-on:click="travel(-1)" x-bind:disabled="! at" aria-label="{{ __('Ortga qaytarish') }}" title="{{ __('Ortga qaytarish') }} (Ctrl+Z)">{{ generate_icon_html('heroicon-m-arrow-uturn-left') }}</button>
+                <button type="button" x-on:click="travel(1)" x-bind:disabled="at >= top" aria-label="{{ __('Takrorlash') }}" title="{{ __('Takrorlash') }} (Ctrl+Y)">{{ generate_icon_html('heroicon-m-arrow-uturn-right') }}</button>
+            </div>
+            <x-filament::button color="gray" x-on:click="reset()" x-show="dirty" x-cloak>{{ __('Hammasini bekor qilish') }}</x-filament::button>
+            <x-filament::button x-on:click="save()" x-bind:disabled="saving || ! dirty">{{ __('Saqlash') }}</x-filament::button>
+            </div>
+        </div>
 
-        {{-- Maydonlar --}}
-        <div class="cms-fb-work" x-show="tab === 'fields'">
-            <section class="cms-fb-side" x-ref="side">
-                <div x-show="! current">
-                    <h2>{{ __('Maydon qo\'shish') }}</h2>
-                    <div class="cms-seg cms-fb-aim" role="group" aria-label="{{ __('Qaysi bosqichga') }}" x-show="steps.length > 1"><span>{{ __('Qaysi bosqichga') }}</span><div>
-                        <template x-for="(step, s) in steps" x-bind:key="step.id"><button type="button" x-on:click="aim = step.id" x-bind:aria-label="stepName(s)" x-bind:aria-pressed="(target === step).toString()" x-text="s + 1"></button></template>
-                    </div></div>
-                    <div class="cms-fb-palette" x-init="palette($el)">
+        {{-- Forma: chapda maydonlar, o'rtada jonli forma, o'ngda tanlangan elementniki --}}
+        <div class="cms-vb" x-show="tab === 'form'">
+            <section class="cms-vb-left" x-bind:class="adding && 'is-open'" x-ref="left">
+                <h2>{{ __('Maydon qo\'shish') }}<button type="button" class="cms-vb-x" x-on:click="adding = false" aria-label="{{ __('Yopish') }}">{{ generate_icon_html('heroicon-m-x-mark') }}</button></h2>
+                <div class="cms-fb-palette">
                         @foreach ($types as $type => $text)
-                            <button type="button" data-type="{{ $type }}" x-on:click="add(@js($type))" x-bind:disabled="full">{{ generate_icon_html('heroicon-o-'.$icons[$type]) }}<span>{{ $text }}</span></button>
+                            <button type="button" data-type="{{ $type }}" x-on:pointerdown="lift($event, { type: @js($type), text: types[@js($type)] })" x-on:click="tapAdd(@js($type))" x-bind:disabled="full">{{ generate_icon_html('heroicon-o-'.$icons[$type]) }}<span>{{ $text }}</span></button>
                         @endforeach
                     </div>
-                    <p class="cms-note">{{ __('Bosing yoki formaga suring.') }}</p>
+                <p class="cms-note">{{ __('Bosing yoki formaga suring.') }}</p>
+                <h2>{{ __('Tartibi') }}</h2>
+                <p class="fi-sr-only" id="cms-fb-keys">{{ __('Tutqichni tanlab, strelkalar bilan ko\'chiring.') }}</p>
+                <template x-for="(step, s) in steps" x-bind:key="step.id">
+                    <div class="cms-vb-step" x-bind:class="errors[step.id] && 'is-bad'">
+                        <button type="button" class="cms-vb-step-name" x-show="steps.length > 1" x-on:click="select(step.id)" x-bind:aria-pressed="(picked === step.id).toString()"><span x-text="s + 1"></span><b x-text="say(step.title) || stepName(s)"></b></button>
+                        <p class="cms-node-error" role="alert" x-show="errors[step.id]" x-text="errors[step.id]"></p>
+                        <ul class="cms-vb-list" x-bind:data-step="step.id" x-init="sortable($el)">
+                            <template x-for="field in step.fields" x-bind:key="field.id">
+                                <li x-bind:data-id="field.id" x-bind:class="{ 'is-picked': picked === field.id, 'is-bad': errors[field.id] }">
+                                    <button type="button" class="cms-node-grip" x-bind:data-grip="field.id" x-bind:aria-label="@js(__('Ko\'chirish')) + ': ' + (say(field.label) || types[field.type])" aria-describedby="cms-fb-keys" x-on:keydown="key($event, field.id)">{!! $grip !!}</button>
+                                    <button type="button" class="cms-fb-field" x-on:click="select(field.id)" x-bind:aria-pressed="(picked === field.id).toString()"><span><span x-text="say(field.label) || '...'"></span><i x-show="field.required" title="{{ __('To\'ldirish shart') }}">*</i></span>@foreach ($languages as $code => $name)<template x-if="! field.label[@js($code)]?.trim()"><span class="cms-node-miss" title="{{ __(':value: matni yozilmagan', ['value' => $name]) }}">{{ Languages::mark($code) }}</span></template>@endforeach</button>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+                <p class="fi-sr-only" role="status" x-text="said"></p>
+            </section>
+
+            <section class="cms-vb-mid" aria-label="{{ __('Forma') }}">
+                <div class="cms-vb-bar">
+                    <button type="button" class="cms-vb-add" x-on:click="adding = true; picked = null">{{ generate_icon_html('heroicon-m-plus') }}{{ __('Maydon') }}</button>
+                    <div class="cms-seg" role="group" aria-label="{{ __('Rejim') }}"><div><button type="button" x-on:click="attempt(false)" x-bind:aria-pressed="(! live).toString()">{{ __('Tahrirlash') }}</button><button type="button" x-on:click="attempt(true)" x-bind:aria-pressed="live.toString()">{{ __('Sinab ko\'rish') }}</button></div></div>
+                    <div class="cms-seg" role="group" aria-label="{{ __('Ekran') }}"><div>
+                        @foreach (['desktop' => [__('Kompyuter'), 'computer-desktop'], 'phone' => [__('Telefon'), 'device-phone-mobile']] as $key => [$text, $icon])<button type="button" x-on:click="screen = @js($key)" x-bind:aria-pressed="(screen === @js($key)).toString()" aria-label="{{ $text }}" title="{{ $text }}">{{ generate_icon_html('heroicon-o-'.$icon) }}</button>@endforeach
+                    </div></div>
+                    <div class="cms-seg" role="group" aria-label="{{ __('Mavzu') }}"><div>
+                        @foreach (['light' => [__('Yorug\''), 'sun'], 'dark' => [__('Qorong\'i'), 'moon']] as $key => [$text, $icon])<button type="button" x-on:click="scheme = @js($key)" x-bind:aria-pressed="(scheme === @js($key)).toString()" aria-label="{{ $text }}" title="{{ $text }}">{{ generate_icon_html('heroicon-o-'.$icon) }}</button>@endforeach
+                    </div></div>
+                    @if (count($languages) > 1)
+                        <div class="cms-seg" role="group" aria-label="{{ __('Til') }}"><div>@foreach ($languages as $code => $name)<button type="button" x-on:click="locale = @js($code)" x-bind:aria-pressed="(locale === @js($code)).toString()">{{ Languages::mark($code) }}</button>@endforeach</div></div>
+                    @endif
                 </div>
-                <template x-if="current?.field">
+                <div class="cms-vb-steps" role="group" aria-label="{{ __('Bosqichlar') }}">
+                    <template x-for="(step, s) in steps" x-bind:key="step.id"><button type="button" x-show="steps.length > 1" x-bind:data-tab="s" x-on:click="show(s); select(step.id)" x-bind:aria-pressed="(shown === s).toString()" x-bind:class="errors[step.id] && 'is-bad'"><span x-text="s + 1"></span> <span x-text="say(step.title) || stepName(s)"></span></button></template>
+                    <button type="button" class="is-new" x-on:click="addStep()" x-bind:disabled="steps.length >= limits.steps">{{ generate_icon_html('heroicon-m-plus') }}{{ __('Bosqich') }}</button>
+                    <div class="cms-seg" role="group" aria-label="{{ __('Ustunlar') }}" x-show="steps[shown]?.fields.length"><span>{{ __('Ustunlar') }}</span><div>
+                        @foreach ([1 => 12, 2 => 6, 3 => 4, 4 => 3] as $n => $span)<button type="button" x-on:click="columns(steps[shown], {{ $span }})" x-bind:aria-pressed="(steps[shown] && columnsOf(steps[shown]) === {{ $span }}).toString()">{{ $n }}</button>@endforeach
+                    </div></div>
+                </div>
+                <div class="cms-vb-scroll" x-ref="scroll">
+                    <div class="cms-vb-stage" x-ref="stage" x-bind:class="'is-' + screen">
+                        <iframe x-ref="frame" tabindex="-1" scrolling="no" title="{{ __('Ko\'rinishi') }}" data-src="{{ route('preview.form', ['form' => $form->getKey(), 'locale' => $default], false) }}"></iframe>
+                        <div class="cms-vb-over" x-ref="over" x-show="! live" x-on:pointerdown="press($event)" x-on:pointermove="peek($event)" x-on:pointerleave="marks.hover = null" x-on:dblclick="write($event)">
+                            <div class="cms-vb-mark is-hover" x-show="marks.hover" x-bind:style="marks.hover"></div>
+                            <div class="cms-vb-mark is-field" x-show="marks.field" x-bind:style="marks.field"></div>
+                            <div class="cms-vb-mark is-part" x-show="marks.part" x-bind:style="marks.part"><span x-text="picked && parts[part].text"></span></div>
+                            <div class="cms-vb-drop" x-show="marks.drop" x-bind:style="marks.drop"></div>
+                            <template x-if="current?.field && marks.field && ! drag">
+                                <div class="cms-vb-tools" x-bind:style="marks.tools" x-on:pointerdown.stop x-on:dblclick.stop>
+                                    <button type="button" class="is-grip" x-on:pointerdown="lift($event, { id: current.field.id, text: say(current.field.label) })" tabindex="-1" aria-label="{{ __('Ko\'chirish') }}" title="{{ __('Ko\'chirish') }}">{!! $grip !!}</button>
+                                    <button type="button" x-on:click="move(current.field.id, -1)" x-bind:disabled="! can(current.field.id, -1)" aria-label="{{ __('Oldinga') }}" title="{{ __('Oldinga') }}">{{ generate_icon_html('heroicon-m-arrow-up') }}</button>
+                                    <button type="button" x-on:click="move(current.field.id, 1)" x-bind:disabled="! can(current.field.id, 1)" aria-label="{{ __('Keyinga') }}" title="{{ __('Keyinga') }}">{{ generate_icon_html('heroicon-m-arrow-down') }}</button>
+                                    <button type="button" x-on:click="copy(current.field.id)" x-bind:disabled="full" aria-label="{{ __('Nusxa') }}" title="{{ __('Nusxa') }}">{{ generate_icon_html('heroicon-m-document-duplicate') }}</button>
+                                    <button type="button" x-on:click="remove(current.field.id)" aria-label="{{ __('O\'chirish') }}" title="{{ __('O\'chirish') }}">{{ generate_icon_html('heroicon-m-trash') }}</button>
+                                </div>
+                            </template>
+                            <template x-if="pen"><input type="text" class="cms-vb-pen" x-model="pen.text" x-bind:style="pen.style" x-bind:maxlength="pen.max" aria-label="{{ __('Matn') }}" x-init="$nextTick(() => $el.select())" x-on:pointerdown.stop x-on:dblclick.stop x-on:blur="written(true)" x-on:keydown.enter.prevent="written(true)" x-on:keydown.escape.stop="written(false)"></template>
+                        </div>
+                    </div>
+                </div>
+                <p class="cms-note" x-text="live ? @js(__('Bu yerda yuborilgan javob saqlanmaydi.')) : @js(__('Elementni bosing. Matnni o\'zgartirish uchun ikki marta bosing.'))"></p>
+            </section>
+
+            <section class="cms-vb-right" x-ref="side" x-bind:class="picked && 'is-open'" aria-label="{{ __('Sozlamalar') }}" x-on:keydown.escape="close()">
+                <h2><span tabindex="-1" data-focus x-text="heading"></span><button type="button" class="cms-vb-x" x-show="picked" x-on:click="close()" aria-label="{{ __('Yopish') }}">{{ generate_icon_html('heroicon-m-x-mark') }}</button></h2>
+                <div x-show="! picked">
+                    <p class="cms-note">{{ __('Formadagi istalgan joyni bosing yoki shu yerdan tanlang.') }}</p>
+                    <div class="cms-vb-pick">
+                        <template x-for="name in elements" x-bind:key="name"><button type="button" x-on:click="select(['form', 'button', 'back', 'progress', 'status'].includes(name) ? name : 'all', name)" x-text="parts[name].text"></button></template>
+                    </div>
+                </div>
+                <div class="cms-seg cms-vb-side" role="group" aria-label="{{ __('Bo\'limlar') }}" x-show="sides.length > 1"><div>
+                    @foreach (['text' => __('Mazmuni'), 'style' => __('Ko\'rinishi'), 'code' => __('CSS kodi')] as $key => $text)<button type="button" x-show="sides.includes(@js($key))" x-on:click="side = @js($key)" x-bind:aria-pressed="(side === @js($key)).toString()">{{ $text }}</button>@endforeach
+                </div></div>
+                <template x-if="side === 'text' && current?.field">
                     <div class="cms-fb-edit" x-bind:key="current.field.id" x-on:keydown.escape="close()">
-                        <h2><button type="button" x-on:click="close()" aria-label="{{ __('Orqaga') }}">{{ generate_icon_html('heroicon-m-chevron-left') }}</button><span tabindex="-1" data-focus x-text="types[current.field.type]"></span></h2>
                         <p class="cms-node-error" role="alert" x-show="errors[current.field.id]" x-text="errors[current.field.id]"></p>
                         <template x-if="current.field.type !== 'note'"><div>@include('filament.form-langs', ['model' => 'current.field.label', 'label' => __('Maydon nomi'), 'max' => 300, 'error' => 'current.field.id'])</div></template>
                         <template x-if="current.field.type === 'note'"><div>@include('filament.form-langs', ['model' => 'current.field.label', 'label' => __('Matn'), 'max' => 1000, 'area' => true, 'error' => 'current.field.id'])</div></template>
@@ -80,10 +161,25 @@
                                 <label class="cms-field"><span>{{ __('Eng katta') }}</span><input type="number" step="any" x-model="current.field.max" x-on:input="delete errors[current.field.id]"></label>
                             </div>
                         </template>
+                        <template x-if="current.field.type === 'file'">
+                            <div class="cms-fb-files">
+                                <h3>{{ __('Qanday fayl olinadi') }}</h3>
+                                @foreach (\App\Cms\Forms\FormFiles::kinds() as $kind => $text)
+                                    <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" value="{{ $kind }}" x-model="current.field.accept" x-bind:disabled="current.field.accept.length === 1 && current.field.accept[0] === @js($kind)"><span>{{ $text }}: {{ implode(', ', \App\Cms\Forms\FormFiles::KINDS[$kind]) }}</span></label>
+                                @endforeach
+                                <div class="cms-seg" role="group" aria-label="{{ __('Eng katta hajmi') }}"><span>{{ __('Eng katta hajmi') }}, MB</span><div>
+                                    @foreach (\App\Cms\Forms\FormFiles::SIZES as $size)<button type="button" x-on:click="current.field.size = {{ $size }}" x-bind:aria-pressed="(current.field.size === {{ $size }}).toString()">{{ $size }}</button>@endforeach
+                                </div></div>
+                                <div class="cms-seg" role="group" aria-label="{{ __('Nechta fayl') }}"><span>{{ __('Nechta fayl') }}</span><div>
+                                    @foreach (range(1, \App\Cms\Forms\FormFiles::MAX_COUNT) as $count)<button type="button" x-on:click="current.field.count = {{ $count }}" x-bind:aria-pressed="(current.field.count === {{ $count }}).toString()">{{ $count }}</button>@endforeach
+                                </div></div>
+                                <p class="cms-note">{{ __('Fayllar arizada turadi, ularni faqat arizalarni ko\'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.', ['value' => \App\Cms\Forms\FormFiles::megabytes(\App\Cms\Forms\FormFiles::serverLimit())]) }}</p>
+                            </div>
+                        </template>
                         <template x-if="current.field.type === 'consent'"><div>@include('filament.form-langs', ['model' => 'current.field.link', 'label' => __('Shartlar sahifasi havolasi'), 'max' => 500, 'hint' => __('/sahifa yoki https://...'), 'error' => 'current.field.id'])</div></template>
                         <template x-if="current.field.type !== 'note'">
                             <details class="cms-fb-more"><summary>{{ __('Qo\'shimcha') }}</summary>
-                                <template x-if="! ['radio', 'checks', 'consent', 'date'].includes(current.field.type)"><div>@include('filament.form-langs', ['model' => 'current.field.placeholder', 'label' => __('Maydon ichidagi namuna'), 'max' => 200])</div></template>
+                                <template x-if="! ['radio', 'checks', 'consent', 'date', 'file'].includes(current.field.type)"><div>@include('filament.form-langs', ['model' => 'current.field.placeholder', 'label' => __('Maydon ichidagi namuna'), 'max' => 200])</div></template>
                                 @include('filament.form-langs', ['model' => 'current.field.help', 'label' => __('Maydon ostidagi izoh'), 'max' => 300])
                                 <p class="cms-note">{{ __('API kodi') }}: <code x-text="current.field.key"></code></p>
                             </details>
@@ -96,9 +192,8 @@
                         </div>
                     </div>
                 </template>
-                <template x-if="current && ! current.field">
+                <template x-if="side === 'text' && current?.step">
                     <div class="cms-fb-edit" x-on:keydown.escape="close()">
-                        <h2><button type="button" x-on:click="close()" aria-label="{{ __('Orqaga') }}">{{ generate_icon_html('heroicon-m-chevron-left') }}</button><span tabindex="-1" data-focus x-text="stepName(current.index)"></span></h2>
                         @include('filament.form-langs', ['model' => 'current.step.title', 'label' => __('Bosqich nomi'), 'max' => 120])
                         <div class="cms-node-actions">
                             <button type="button" x-on:click="swap(steps, current.index, -1)" x-bind:disabled="current.index === 0">{{ __('Yuqoriga') }}</button>
@@ -108,67 +203,28 @@
                         <p class="cms-note">{{ __('Maydonlari qo\'shni bosqichga o\'tadi.') }}</p>
                     </div>
                 </template>
-            </section>
-
-            <section class="cms-fb-canvas" aria-label="{{ __('Forma') }}">
-                <p class="fi-sr-only" id="cms-fb-keys">{{ __('Tutqichni tanlab, strelkalar bilan ko\'chiring.') }}</p>
-                <template x-for="(step, s) in steps" x-bind:key="step.id">
-                    <div class="cms-fb-step" x-bind:class="errors[step.id] && 'is-bad'">
-                        <div class="cms-fb-step-head">
-                            <button type="button" x-show="steps.length > 1" x-on:click="select(step.id)" x-bind:aria-pressed="(picked === step.id).toString()"><small x-text="texts.step.replace(':value', s + 1)"></small><b x-text="say(step.title) || @js(__('Nom berish'))"></b></button>
-                            <div class="cms-seg" role="group" aria-label="{{ __('Ustunlar') }}" x-show="step.fields.length"><span>{{ __('Ustunlar') }}</span><div>
-                                @foreach ([1 => 12, 2 => 6, 3 => 4, 4 => 3] as $n => $span)<button type="button" x-on:click="columns(step, {{ $span }})" x-bind:aria-pressed="(columnsOf(step) === {{ $span }}).toString()">{{ $n }}</button>@endforeach
-                            </div></div>
-                        </div>
-                        <p class="cms-node-error" role="alert" x-show="errors[step.id]" x-text="errors[step.id]"></p>
-                        <ul class="cms-fb-grid" x-bind:data-step="step.id" data-hint="{{ __('Maydonni shu yerga suring yoki ro\'yxatdan bosing') }}" x-init="sortable($el)">
-                            <template x-for="field in step.fields" x-bind:key="field.id">
-                                <li x-bind:data-id="field.id" x-bind:style="`--span:${field.span}`" x-bind:class="{ 'is-picked': picked === field.id, 'is-bad': errors[field.id] }">
-                                    <button type="button" class="cms-node-grip" x-bind:data-grip="field.id" x-bind:aria-label="@js(__('Ko\'chirish')) + ': ' + (say(field.label) || types[field.type])" aria-describedby="cms-fb-keys" x-on:keydown="key($event, field.id)">{!! $grip !!}</button>
-                                    <button type="button" class="cms-fb-field" x-on:click="select(field.id)" x-bind:aria-pressed="(picked === field.id).toString()">
-                                        <span><span x-text="say(field.label) || '...'"></span><i x-show="field.required" title="{{ __('To\'ldirish shart') }}">*</i></span>
-                                        <small class="fi-sr-only" x-text="types[field.type]"></small>
-                                        @include('filament.form-mock')
-                                        <small class="cms-fb-miss">@foreach ($languages as $code => $name)<template x-if="! field.label[@js($code)]?.trim()"><span class="cms-node-miss" title="{{ __(':value: matni yozilmagan', ['value' => $name]) }}">{{ Languages::mark($code) }}</span></template>@endforeach</small>
-                                    </button>
-                                </li>
-                            </template>
-                        </ul>
-                    </div>
-                </template>
-                <button type="button" class="cms-fb-send" x-on:click="tab = 'settings'" title="{{ __('Yuborish sozlamalari') }}" x-text="say(settings.button) || @js(__('site.form.send', [], $default))"></button>
-                <x-filament::button color="gray" x-on:click="addStep()" x-bind:disabled="steps.length >= limits.steps">{{ __('Bosqich qo\'shish') }}</x-filament::button>
-                <p class="fi-sr-only" role="status" x-text="said"></p>
-            </section>
-        </div>
-
-        {{-- Uslub --}}
-        <div class="cms-fb-work" x-show="tab === 'style'" x-cloak x-bind:class="mode === 'code' && 'is-code'">
-            <section class="cms-fb-side cms-fb-style">
-                <div class="cms-seg cms-fb-mode" role="group" aria-label="{{ __('Uslub') }}"><div>
-                    @foreach (['code' => __('CSS kodi'), 'ready' => __('Tayyor uslublar')] as $key => $text)<button type="button" x-on:click="mode = @js($key)" x-bind:aria-pressed="(mode === @js($key)).toString()">{{ $text }}</button>@endforeach
-                </div></div>
-                <div x-show="mode === 'code'" class="cms-fb-code">
+                <div x-show="picked === 'button' && side === 'text'">@include('filament.form-langs', ['model' => 'settings.button', 'label' => __('Tugma matni'), 'max' => 60, 'hint' => 'site.form.send'])</div>
+                <div x-show="picked === 'status' && side === 'text'">@include('filament.form-langs', ['model' => 'settings.success', 'label' => __('Rahmat xabari'), 'max' => 500, 'area' => true, 'hint' => 'site.form.success'])</div>
+                <div x-show="picked === 'form' && side === 'code'" class="cms-fb-code">
                     <p class="cms-node-error" role="alert" x-show="errors.css" x-text="errors.css"></p>
                     <div class="fi-fo-code-editor cms-fb-editor" wire:ignore x-bind:class="errors.css && 'is-bad'">
                         <div x-load="visible" x-load-src="{{ \Filament\Support\Facades\FilamentAsset::getAlpineComponentSrc('code-editor', 'filament/forms') }}"
                             x-data="codeEditorFormComponent({ canWrap: true, isDisabled: false, isLive: false, isLiveDebounced: false, isLiveOnBlur: false, label: @js(__('CSS kodi')), liveDebounce: null, language: 'css', state: '' })"
                             x-modelable="state" x-model="style.css"><div x-ref="editor"></div></div>
                     </div>
-                    <template x-for="text in dim" x-bind:key="text"><p class="cms-note cms-fb-dim" role="status" x-text="text"></p></template>
                     <h2>{{ __('Nomlar') }}</h2>
                     <p class="cms-note">{{ __('Bosing, namunasi kod oxiriga qo\'shiladi.') }}</p>
                     <ul class="cms-fb-hooks"><template x-for="hook in hooks" x-bind:key="hook.name"><li><button type="button" x-on:click="insert(hook.code)"><span x-text="hook.text"></span><code x-text="hook.name"></code></button></li></template></ul>
                     <p class="cms-note">{{ __('Bitta maydon uchun') }}: <code>[data-field="<span x-text="steps[0]?.fields[0]?.key ?? 'name'"></span>"]</code></p>
                     <p class="cms-note">{{ __('Kod faqat shu formaga ta\'sir qiladi va tayyor uslubdan ustun turadi. Yorug\' va qorong\'i mavzu uchun: light-dark(#fff, #111).') }}</p>
                 </div>
-                <div x-show="mode === 'ready'">
+                <div x-show="picked === 'form' && side === 'style'" class="cms-fb-style">
                 <p class="cms-note cms-fb-over" x-show="style.css.trim()">{{ __('Bu formada CSS kodi bor. Ikkalasi bir joyni belgilasa, kod ustun turadi.') }}</p>
                 <h2>{{ __('Tayyor uslublar') }}</h2>
                 <div class="cms-fb-presets">
                     @foreach (FormStyle::presetNames() as $key => $text)
                         @php $p = FormStyle::clean(FormStyle::PRESETS[$key]); @endphp
-                        <button type="button" x-on:click="style = { ...JSON.parse(JSON.stringify(presets[@js($key)])), css: style.css }" x-bind:aria-pressed="same(@js($key)).toString()">
+                        <button type="button" x-on:click="style = { ...JSON.parse(JSON.stringify(presets[@js($key)])), css: style.css, parts: style.parts }" x-bind:aria-pressed="same(@js($key)).toString()">
                             <span @class(['cms-fb-mini', 'is-'.$p['fields'], 'is-frame' => $p['frame']]) style="--r:{{ min(6, (int) ($p['radius'] ?? 4) / 2) }}px;--b:{{ $p['background'] ?: 'var(--c-card)' }};--a:{{ $p['accent'] ?: 'var(--c-mute)' }};--l:{{ $key === 'dark' ? '#8fa6d6' : '#8f9dbb' }}" aria-hidden="true"><i></i><i></i><b></b></span>{{ $text }}
                         </button>
                     @endforeach
@@ -190,26 +246,14 @@
                 {{ $pick('padding') }}
                 <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" x-model="style.frame"><span>{{ __('Hoshiya') }}</span></label>
                 <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" x-model="style.shadow"><span>{{ __('Soya') }}</span></label>
-                <h2>{{ __('Tugma') }}</h2>
-                {{ $pick('button') }}<div x-show="style.button !== 'full'">{{ $pick('align') }}</div>
-                <div x-show="steps.length > 1"><h2>{{ __('Bosqichlar') }}</h2>{{ $pick('progress') }}</div>
                 </div>
+                <template x-if="picked && side === 'style'"><div>
+                    <div x-show="part === 'button'">{{ $pick('button') }}<div x-show="style.button !== 'full'">{{ $pick('align') }}</div></div>
+                    <div x-show="part === 'progress'">{{ $pick('progress') }}</div>
+                    @include('filament.form-look')
+                </div></template>
             </section>
-            <section class="cms-fb-show" aria-label="{{ __('Ko\'rinishi') }}">
-                <div class="cms-fb-show-bar">
-                    <div class="cms-seg" role="group" aria-label="{{ __('Ekran') }}"><div>
-                        @foreach (['desktop' => __('Kompyuter'), 'phone' => __('Telefon')] as $key => $text)<button type="button" x-on:click="screen = @js($key)" x-bind:aria-pressed="(screen === @js($key)).toString()">{{ $text }}</button>@endforeach
-                    </div></div>
-                    <div class="cms-seg" role="group" aria-label="{{ __('Mavzu') }}"><div>
-                        @foreach (['light' => __('Yorug\''), 'dark' => __('Qorong\'i')] as $key => $text)<button type="button" x-on:click="scheme = @js($key)" x-bind:aria-pressed="(scheme === @js($key)).toString()">{{ $text }}</button>@endforeach
-                    </div></div>
-                    @if (count($languages) > 1)
-                        <div class="cms-seg" role="group" aria-label="{{ __('Til') }}"><div>@foreach ($languages as $code => $name)<button type="button" x-on:click="locale = @js($code)" x-bind:aria-pressed="(locale === @js($code)).toString()">{{ Languages::mark($code) }}</button>@endforeach</div></div>
-                    @endif
-                </div>
-                <div class="cms-fb-frame" x-bind:class="'is-' + screen"><iframe x-ref="frame" title="{{ __('Ko\'rinishi') }}" data-src="{{ route('preview.form', ['form' => $form->getKey(), 'locale' => $default], false) }}"></iframe></div>
-                <p class="cms-note">{{ __('Bu yerda yuborilgan javob saqlanmaydi.') }}</p>
-            </section>
+            <div class="cms-vb-ghost" x-show="drag" x-cloak x-bind:style="drag && `left:${drag.x}px;top:${drag.y}px`" x-text="drag?.text"></div>
         </div>
 
         {{-- Yuborish --}}
@@ -257,16 +301,6 @@
                 <p>{{ __('Sahifa muharririda "Aloqa formasi" blokini qo\'shing va shu formani tanlang.') }}</p>
                 <p class="cms-note">API: <code>/api/v1/forms/{{ $form->key }}</code></p>
             </section>
-        </div>
-
-        <div class="cms-menu-save">
-            <x-filament::button x-on:click="save()" x-bind:disabled="saving || ! dirty">{{ __('Saqlash') }}</x-filament::button>
-            <x-filament::button color="gray" x-on:click="reset()" x-show="dirty" x-cloak>{{ __('Hammasini bekor qilish') }}</x-filament::button>
-            <div class="cms-fb-undo">
-                <button type="button" x-on:click="travel(-1)" x-bind:disabled="! at" aria-label="{{ __('Ortga qaytarish') }}" title="{{ __('Ortga qaytarish') }} (Ctrl+Z)">{{ generate_icon_html('heroicon-m-arrow-uturn-left') }}</button>
-                <button type="button" x-on:click="travel(1)" x-bind:disabled="at >= top" aria-label="{{ __('Takrorlash') }}" title="{{ __('Takrorlash') }} (Ctrl+Y)">{{ generate_icon_html('heroicon-m-arrow-uturn-right') }}</button>
-            </div>
-            <span class="cms-note" x-show="dirty" x-cloak>{{ __('Saqlanmagan o\'zgarish bor') }}</span>
         </div>
     </div>
 </x-filament-panels::page>

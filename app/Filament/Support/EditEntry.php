@@ -73,6 +73,7 @@ abstract class EditEntry extends EditRecord
             'title' => $t?->title, 'slug' => $t?->slug, 'excerpt' => $t?->excerpt,
             'blocks' => $t?->blocks ?? [], 'status' => $t?->status->value ?? 'draft',
             'published_at' => $t?->published_at, 'seo' => $t?->seo ?? [],
+            'meta' => $this->record->meta ?? [], 'fields' => $t?->fields ?? [],
         ];
     }
 
@@ -121,7 +122,7 @@ abstract class EditEntry extends EditRecord
                 ->visible(fn () => ! $this->hasTranslation && $existing->has(Languages::default()) && $this->lang !== Languages::default())
                 ->action(function () {
                     $source = EntryTranslation::where(['entry_id' => $this->record->id, 'locale' => Languages::default()])->firstOrFail();
-                    $this->form->fill([...$this->form->getRawState(), 'title' => $source->title, 'excerpt' => $source->excerpt, 'blocks' => $source->blocks ?? [], 'slug' => null, 'status' => 'draft']);
+                    $this->form->fill([...$this->form->getRawState(), 'title' => $source->title, 'excerpt' => $source->excerpt, 'blocks' => $source->blocks ?? [], 'fields' => $source->fields ?? [], 'slug' => null, 'status' => 'draft']);
                     Notification::make()->success()->title(__('Nusxa olindi'))->body(__('Tarjima qilib saqlang.'))->send();
                 }),
             $this->previewAction()->visible(Settings::get('site.mode') !== 'headless'),

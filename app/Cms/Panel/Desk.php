@@ -10,6 +10,8 @@ use App\Enums\Status;
 use App\Filament\Pages\Backups;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\Pages\SystemHealth;
+use App\Filament\Resources\CaseStudies\CaseStudyResource;
+use App\Filament\Resources\Jobs\JobResource;
 use App\Filament\Resources\Menus\MenuResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Posts\PostResource;
@@ -48,6 +50,8 @@ class Desk
         return match ($type) {
             EntryType::Page => PageResource::class,
             EntryType::Post => PostResource::class,
+            EntryType::CaseStudy => CaseStudyResource::class,
+            EntryType::Job => JobResource::class,
         };
     }
 
@@ -59,13 +63,13 @@ class Desk
     /** @return list<EntryType> */
     public function types(): array
     {
-        return array_values(array_filter(EntryType::cases(), fn (EntryType $t) => $this->user->allows('content.view', $t)));
+        return array_values(array_filter(EntryType::active(), fn (EntryType $t) => $this->user->allows('content.view', $t)));
     }
 
     /** Foydalanuvchi ocha oladigan yozuvlar. $write: matnni o'zi yozadiganlari, SEO roli kirmaydi. */
     private function entries(bool $write = false): Builder
     {
-        $types = fn (string $ability) => array_map(fn (EntryType $t) => $t->value, array_filter(EntryType::cases(), fn (EntryType $t) => $this->user->allows($ability, $t)));
+        $types = fn (string $ability) => array_map(fn (EntryType $t) => $t->value, array_filter(EntryType::active(), fn (EntryType $t) => $this->user->allows($ability, $t)));
         $all = array_unique([...$types('content.edit'), ...($write ? [] : $types('seo.edit'))]);
 
         return Entry::query()->where(fn (Builder $q) => $q->whereIn('type', $all)
@@ -198,8 +202,9 @@ class Desk
         if (Backups::canAccess()) {
             $last = app(BackupService::class)->all()[0]['time'] ?? null;
             $at = $last ? Carbon::createFromTimestamp($last) : null;
-            $rows[] = ['label' => __('Zaxira nusxa'), 'value' => $at ? $at->diffForHumans() : __('Hali olinmagan'),
-                'state' => $at?->gt(now()->subDays(self::BACKUP_DAYS)) ? 'ok' : 'warn', 'url' => Backups::getUrl()];
+            $failed = Failures::last(Failures::BACKUP);
+            $rows[] = ['label' => __('Zaxira nusxa'), 'value' => $failed ? __('Oxirgisi olinmadi') : ($at ? $at->diffForHumans() : __('Hali olinmagan')),
+                'state' => $failed ? 'bad' : ($at?->gt(now()->subDays(self::BACKUP_DAYS)) ? 'ok' : 'warn'), 'url' => Backups::getUrl()];
         }
         $failed = Failures::last(Failures::MAIL);
         $rows[] = ['label' => __('Pochta'), 'value' => $failed ? __('Oxirgi xat yuborilmadi') : ($this->mailWorks() ? __('Yoqilgan') : __('O\'chiq')),

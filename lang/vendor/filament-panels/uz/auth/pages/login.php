@@ -18,6 +18,14 @@ return [
             ],
         ],
     ],
+    'multi_factor' => [
+        'heading' => 'Kodni kiriting',
+        'subheading' => 'Parol to\'g\'ri. Endi ilovadagi kodni yozing.',
+        'form' => [
+            'provider' => ['label' => 'Tasdiqlash usuli'],
+            'actions' => ['authenticate' => ['label' => 'Tasdiqlash']],
+        ],
+    ],
     'messages' => [
         'failed' => 'Email yoki parol noto\'g\'ri.',
     ],

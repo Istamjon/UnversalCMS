@@ -7,6 +7,8 @@ use App\Cms\Languages;
 use App\Cms\System\Health;
 use App\Enums\EntryType;
 use App\Enums\Status;
+use App\Filament\Pages\Backups;
+use App\Filament\Pages\Security;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\Pages\SystemHealth;
 use App\Filament\Resources\Submissions\SubmissionResource;
@@ -58,7 +60,7 @@ class Notices
 
     private static function reviews(User $user): array
     {
-        $types = array_filter(EntryType::cases(), fn (EntryType $t) => $user->allows('content.publish', $t));
+        $types = array_filter(EntryType::active(), fn (EntryType $t) => $user->allows('content.publish', $t));
         $locales = array_filter(Languages::codes(), fn (string $c) => $user->canUseLocale($c));
 
         return EntryTranslation::with('entry')->whereHas('entry', fn ($q) => $q->whereNull('deleted_at'))->where('status', Status::Review->value)
@@ -76,9 +78,11 @@ class Notices
             return [];
         }
         $items = [];
-        foreach ([Failures::MAIL => __('Ariza xati emailga yuborilmadi'), Failures::WEBHOOK => __('Webhook yetib bormadi'), Failures::TELEGRAM => __('Ariza Telegramga yetib bormadi')] as $kind => $title) {
-            if ($failed = Failures::last($kind)) {
-                $items[] = ['id' => $kind.$failed['at'], 'kind' => 'problem', 'title' => $title, 'text' => $kind === Failures::TELEGRAM ? TelegramBot::explain($failed['message']) : $failed['message'], 'url' => SiteSettings::getUrl($kind === Failures::TELEGRAM ? ['tab' => 'telegram'] : []), 'at' => Carbon::createFromTimestamp($failed['at'])];
+        foreach ([Failures::MAIL => __('Ariza xati emailga yuborilmadi'), Failures::WEBHOOK => __('Webhook yetib bormadi'), Failures::TELEGRAM => __('Ariza Telegramga yetib bormadi'), Failures::CAPTCHA => __('Captcha tekshirilmayapti, arizalar usiz qabul qilinyapti'), Failures::BACKUP => __('Avtomatik zaxira olinmadi')] as $kind => $title) {
+            if (($kind !== Failures::BACKUP || Backups::canAccess()) && $failed = Failures::last($kind)) {
+                $items[] = ['id' => $kind.$failed['at'], 'kind' => 'problem', 'title' => $title, 'text' => $kind === Failures::TELEGRAM ? TelegramBot::explain($failed['message']) : $failed['message'], 'url' => match ($kind) {
+                    Failures::CAPTCHA => Security::getUrl(), Failures::BACKUP => Backups::getUrl(), default => SiteSettings::getUrl($kind === Failures::TELEGRAM ? ['tab' => 'telegram'] : []),
+                }, 'at' => Carbon::createFromTimestamp($failed['at'])];
             }
         }
         foreach (static::badChecks() as $label) {

@@ -13,7 +13,10 @@ Korporativ saytlar uchun ko'p tilli CMS. Laravel 13 va Filament 5 asosida. Oddiy
 - Beshta rol: super administrator, administrator, muharrir, muallif, SEO mutaxassisi
 - ZIP orqali o'rnatiladigan temalar va tema sozlamalari
 - Blade sayt yoki faqat o'qish uchun API (Next.js, React)
-- Brauzerdagi o'rnatgich, bosqichli zaxira nusxa, hosting tekshiruvi
+- Kerakli saytda yoqiladigan "Keys-stadi" va "Vakansiya" bo'limlari, har turga o'z maydonlari
+- Sayt ichida qidiruv, ikki bosqichli kirish, formalarda fayl va captcha
+- Google Analytics, Yandex Metrika va Tag Manager ID orqali, cookie roziligi
+- Brauzerdagi o'rnatgich, qo'lda yoki jadval bo'yicha zaxira nusxa, hosting tekshiruvi
 - Admin paneldan imzolangan ZIP bilan yangilash; xato chiqsa, fayllar va baza eski holatga o'zi qaytadi
 
 ## Talablar
@@ -54,11 +57,11 @@ Tema PHP kod ishga tushira oladi, faqat ishonchli manbadan o'rnating.
 
 ## API
 
-`/api/v1/site`, `/entries`, `/entries/{type}/{slug}`, `/resolve?path=`, `/redirects`. Kalit admin paneldagi "API kalitlari" bo'limida beriladi va `Authorization: Bearer ...` sarlavhasida yuboriladi. Faqat nashr qilingan kontent chiqadi.
+`/api/v1/site`, `/entries`, `/entries/{type}/{slug}`, `/search?q=`, `/resolve?path=`, `/redirects`. `/site` ichidagi `tracking` hisoblagich IDlari va cookie roziligi matnini beradi. Kalit admin paneldagi "API kalitlari" bo'limida beriladi va `Authorization: Bearer ...` sarlavhasida yuboriladi. Faqat nashr qilingan kontent chiqadi.
 
 Next.js yoki React uchun:
 
-- **Formalar.** `GET /api/v1/forms/{kod}?locale=uz` bosqichlar, maydonlar va uslubni beradi. Javob `POST /api/v1/forms/{kod}` ga `{"locale":"uz","page":"https://...","values":{"name":"Ali"}}` ko'rinishida yuboriladi. `"step":0` qo'shilsa, faqat shu bosqich tekshiriladi, hech narsa saqlanmaydi. Xato bo'lsa 422 va `errors` qaytadi. So'rovni tashqi sayt serveri yuborsin, kalit brauzerga chiqmasin. Robotlardan himoya uchun formaga yashirin `website` maydonini qo'shing va `values` ichida yuboring, so'rovlar sonini ham o'zingiz cheklang.
+- **Formalar.** `GET /api/v1/forms/{kod}?locale=uz` bosqichlar, maydonlar va uslubni beradi. Javob `POST /api/v1/forms/{kod}` ga `{"locale":"uz","page":"https://...","values":{"name":"Ali"}}` ko'rinishida yuboriladi. `"step":0` qo'shilsa, faqat shu bosqich tekshiriladi, hech narsa saqlanmaydi. Xato bo'lsa 422 va `errors` qaytadi. So'rovni tashqi sayt serveri yuborsin, kalit brauzerga chiqmasin. Fayl maydoni bor forma JSON emas, `multipart/form-data` bilan yuboriladi: `values[resume]`. Captcha API orqali kelgan javobdan so'ralmaydi. Robotlardan himoya uchun formaga yashirin `website` maydonini qo'shing va `values` ichida yuboring, so'rovlar sonini ham o'zingiz cheklang.
 - **Formaning CSS kodi.** API javobidagi `style.css` formaning o'z kodi, hamma selektori `#form-{kod}` ichiga bog'langan. U ishlashi uchun forma elementiga `id="form-{kod}"` bering va `style.variables` ni `style` atributiga emas, shu koddan oldingi CSS qoidasiga yozing.
 - **Telegram.** API orqali kelgan ariza ham Telegramga boradi. Xabar javobdan keyin yuboriladi, yetmasa 1 daqiqadan 1 kungacha oraliq bilan 7 marta qayta uriniladi. Cron kerak emas: navbatni saytga yoki panelga kelgan so'rovlar yurgizadi, PHP-FPM va LiteSpeed'dan boshqa serverda esa faqat panel va yangi arizalar.
 - **Qoralamani ko'rish.** Sozlamalarda headless rejim yoqilsa, paneldagi "Ko'rib chiqish" tugmasi tashqi saytni `/api/preview?token=...` manzilida ochadi. Tashqi server `GET /api/v1/preview?token=...` so'rovini API kaliti bilan yuboradi. Token 2 soat ishlaydi.

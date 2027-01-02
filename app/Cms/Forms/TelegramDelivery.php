@@ -202,7 +202,7 @@ class TelegramDelivery
         foreach ($form->fields() as $f) {
             if ($f['type'] !== 'note') {
                 $value = match ($f['type']) {
-                    'tel' => '+998 90 123 45 67', 'email' => 'ali@example.com', 'name' => 'Ali Valiyev', 'number' => '1', 'date' => now()->format('Y-m-d'), 'consent' => 'Ha',
+                    'tel' => '+998 90 123 45 67', 'email' => 'ali@example.com', 'name' => 'Ali Valiyev', 'number' => '1', 'date' => now()->format('Y-m-d'), 'consent' => 'Ha', 'file' => 'rezyume.pdf (1 MB)',
                     'select', 'radio', 'checks' => FormSchema::say($f['options'][0]['label'] ?? [], Languages::default()), default => __('Sinov xabari'),
                 };
                 $data[] = ['key' => $f['key'], 'type' => $f['type'], 'label' => FormSchema::say($f['label'], Languages::default()), 'value' => $value];

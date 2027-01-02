@@ -11,7 +11,7 @@
             @php
                 $has = fn (string $ability) => in_array($ability, $role['abilities'], true);
                 $lines = [];
-                foreach (EntryType::cases() as $type) {
+                foreach (EntryType::active() as $type) {
                     $t = ':'.$type->value;
                     $lines[$type->plural()] = match (true) {
                         $has('content.edit'.$t) && $has('content.publish'.$t) => __('Yozadi va nashr qiladi'),
@@ -24,7 +24,7 @@
                     };
                 }
                 $rest = array_filter([
-                    __('Media') => $has('media.upload'), __('Menyu va kategoriyalar') => $has('structure.manage'), __('Formalar') => $has('forms.manage'), __('Arizalar') => $has('submissions.manage'), __('Redirectlar') => $has('seo.manage'),
+                    __('Media') => $has('media.upload'), __('Menyu, vidjet va kategoriyalar') => $has('structure.manage'), __('Formalar') => $has('forms.manage'), __('Arizalar') => $has('submissions.manage'), __('Redirectlar') => $has('seo.manage'),
                     __('Foydalanuvchilar') => $has('users.manage'), __('Sozlamalar') => $has('settings.manage'), __('Tizim') => $has('system.manage'),
                 ]);
                 $n = (int) ($counts[$slug] ?? 0);

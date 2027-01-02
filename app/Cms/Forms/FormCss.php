@@ -38,23 +38,48 @@ class FormCss
                 throw new CssError(__('Kodda noto\'g\'ri belgi bor.'));
             }
             $self = new self($css, $key);
+            $self->learn($css);
 
-            return ['css' => $self->sheet(), 'error' => ''];
+            return ['css' => $self->rules(false), 'error' => ''];
         } catch (CssError $e) {
             return ['css' => '', 'error' => $e->getMessage()];
         }
     }
 
-    private function sheet(): string
+    /**
+     * Bitta elementning kodi: qavslarsiz xossalar va & bilan boshlanadigan ichki qoidalar.
+     *
+     * @return array{css: string, error: string}
+     */
+    public static function body(string $css, string $selector, string $key, string $sheet = ''): array
     {
-        $bare = (string) preg_replace('~/\*.*?\*/~s', ' ', $this->css);
+        $css = str_replace(["\r\n", "\r", "\f"], "\n", $css);
+        try {
+            if (strlen($css) > self::MAX || ! mb_check_encoding($css, 'UTF-8') || str_contains($css, "\0")) {
+                throw new CssError(__('Kodda noto\'g\'ri belgi bor.'));
+            }
+            $self = new self($css."\n}", $key);
+            $self->learn($sheet);
+            $self->depth = 1;
+            $out = $self->rules(true, true);
+            if ($self->at < strlen($self->css)) {
+                $self->fail(__('Ortiqcha } belgisi.'), $self->at - 1);
+            }
+
+            return ['css' => $out === '' ? '' : $selector.'{'.$out.'}', 'error' => ''];
+        } catch (CssError $e) {
+            return ['css' => '', 'error' => $e->getMessage()];
+        }
+    }
+
+    private function learn(string $css): void
+    {
+        $bare = (string) preg_replace('~/\*.*?\*/~s', ' ', $css);
         preg_match_all('/@(?:-webkit-)?keyframes\s+([\w-]+)/i', $bare, $frames);
         preg_match_all('/@font-face\s*\{[^}]*?font-family\s*:\s*(["\']?)([^"\';}]+)\1/i', $bare, $fonts);
         foreach ([...$frames[1], ...array_map('trim', $fonts[2])] as $name) {
             $this->names[$name] = 'form-'.$this->key.'-'.preg_replace('/[^\w-]+/', '-', $name);
         }
-
-        return $this->rules(false);
     }
 
     /** Qoidalar ro'yxati: butun kod yoki @media ichi. $nested: boshqa qoida ichida turibdi. */

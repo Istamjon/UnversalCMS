@@ -7,6 +7,7 @@ use App\Cms\Media\MediaService;
 use App\Cms\PageCache;
 use App\Cms\Panel\Failures;
 use App\Cms\Settings;
+use App\Enums\EntryType;
 use App\Filament\Support\InLanguage;
 use App\Filament\Support\MediaSelect;
 use App\Filament\Support\SettingsPage;
@@ -17,7 +18,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -55,9 +55,9 @@ class SiteSettings extends SettingsPage
 
     /** Formadagi "__" bazadagi "." ga mos: Filament nuqtani ichma-ich massiv deb o'qiydi. */
     private const KEYS = [
-        'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id',
+        'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id', 'search.enabled',
         'org.legal_name', 'org.email', 'org.phone', 'org.address', 'org.socials', 'contact.recipient',
-        'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
+        'seo.discourage', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.case', 'seo.template.vacancy', 'seo.template.archive',
         'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from', 'telegram.token', 'telegram.chats', 'telegram.api',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
         'media.optimize', 'media.quality', 'media.max_width', 'media.small', 'media.medium', 'media.large', 'media.lazy', 'perf.lazy_iframes',
@@ -77,7 +77,7 @@ class SiteSettings extends SettingsPage
         $data['mail__password'] = null;
         $data['webhook__secret'] = null;
         $data['telegram__token'] = null;
-        foreach (['cache__pages', 'media__optimize', 'media__lazy', 'perf__lazy_iframes'] as $on) {
+        foreach (['search__enabled', 'cache__pages', 'media__optimize', 'media__lazy', 'perf__lazy_iframes'] as $on) {
             $data[$on] ??= true;
         }
         [$data['media__small'], $data['media__medium'], $data['media__large']] = [...MediaService::widths(), null, null];
@@ -85,7 +85,6 @@ class SiteSettings extends SettingsPage
         $data['media__max_width'] ??= 2560;
         $data['site__mode'] ??= 'blade';
         $data['mail__mailer'] ??= 'log';
-        $data['seo__robots'] ??= "User-agent: *\nDisallow: /admin\nDisallow: /preview";
 
         return $data;
     }
@@ -129,6 +128,7 @@ class SiteSettings extends SettingsPage
                     MediaSelect::make($f('site.logo_id'))->label(__('Logotip')),
                     MediaSelect::make($f('site.logo_dark_id'))->label(__('Logotip, qorong\'i mavzu')),
                     MediaSelect::make($f('site.favicon_id'))->label(__('Favicon')),
+                    Toggle::make($f('search.enabled'))->label(__('Saytda qidiruv'))->helperText(__('Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.')),
                 ]),
                 Tab::make(__('Aloqa'))->id('contact')->columns(2)->schema([
                     TextInput::make($f('org.legal_name'))->label(__('Yuridik nomi'))->maxLength(200),
@@ -144,9 +144,10 @@ class SiteSettings extends SettingsPage
                     Toggle::make($f('seo.discourage'))->label(__('Saytni qidiruvdan yopish'))->helperText(__('Yoqilsa, butun sayt noindex bo\'ladi.'))->columnSpanFull(),
                     $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), '{title} | {site}'),
                     $each('seo.template.post', __('Title: postlar'), '{title} | {site}'),
+                    $each('seo.template.case', __('Title: keys-stadilar'), '{title} | {site}')->visible(EntryType::CaseStudy->enabled()),
+                    $each('seo.template.vacancy', __('Title: vakansiyalar'), '{title} | {site}')->visible(EntryType::Job->enabled()),
                     $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), '{title} | {site}'),
                     MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
-                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText(__('Sitemap avtomatik qo\'shiladi.'))->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
                 Tab::make(__('Pochta'))->id('mail')->columns(2)->schema([
                     Select::make($f('mail.mailer'))->label(__('Yuborish usuli'))->live()->selectablePlaceholder(false)->options(['log' => __('O\'chiq (faqat jurnal)'), 'smtp' => __('SMTP'), 'sendmail' => __('Hosting pochtasi (sendmail)')]),

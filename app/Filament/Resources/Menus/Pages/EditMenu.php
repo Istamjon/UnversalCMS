@@ -81,7 +81,7 @@ class EditMenu extends Page
 
             return Menus::describe($ids->map(fn ($id) => ['kind' => 'category', 'category_id' => $id])->all());
         }
-        $type = EntryType::tryFrom($kind) ?? EntryType::Page;
+        $type = ($type = EntryType::tryFrom($kind))?->enabled() ? $type : EntryType::Page;
         $items = Entry::where('type', $type->value)->whereHas('translations', fn ($q) => $q->where('title', 'like', $like))->latest('updated_at')->limit(self::LIMIT)->pluck('id')
             ->map(fn ($id) => ['kind' => 'entry', 'entry_id' => $id])->all();
         if ($type->hasArchive() && trim($search) === '') {

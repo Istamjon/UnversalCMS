@@ -7,6 +7,10 @@ use App\Cms\Panel\Preferences;
 use App\Enums\EntryType;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,10 +18,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Validation\ValidationException;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
     protected $fillable = ['name', 'email', 'password', 'role', 'locales', 'is_active'];
 
@@ -28,7 +32,10 @@ class User extends Authenticatable implements FilamentUser
         static::updating(fn (self $user) => $user->keepLastSuperAdmin($user->isSuperAdmin()));
         static::deleting(fn (self $user) => $user->keepLastSuperAdmin(false));
         static::saved(function (self $user) {
-            $changed = array_diff(array_keys($user->getChanges()), ['updated_at', 'remember_token']);
+            if (! $user->wasRecentlyCreated && $user->wasChanged('app_authentication_secret')) {
+                AuditLog::record($user->hasTwoFactor() ? 'user.twofactor_on' : 'user.twofactor_off', $user->email);
+            }
+            $changed = array_diff(array_keys($user->getChanges()), ['updated_at', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes']);
             if (auth()->check() && ($user->wasRecentlyCreated || $changed)) {
                 AuditLog::record($user->wasRecentlyCreated ? 'user.created' : 'user.updated', $user->email.($changed ? ': '.implode(', ', $changed) : ''));
             }
@@ -68,12 +75,23 @@ class User extends Authenticatable implements FilamentUser
             return in_array($ability, $mine, true);
         }
 
-        return array_intersect(array_map(fn (EntryType $t) => $ability.':'.$t->value, $type ? [$type] : EntryType::cases()), $mine) !== [];
+        return array_intersect(array_map(fn (EntryType $t) => $ability.':'.$t->value, $type ? array_filter([$type], fn (EntryType $t) => $t->enabled()) : EntryType::active()), $mine) !== [];
     }
 
     public function isSuperAdmin(): bool
     {
         return $this->is_active && $this->role === Role::SuperAdmin->value;
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return filled($this->getAppAuthenticationSecret());
+    }
+
+    /** Telefoni ham, zaxira kodlari ham yo'qolgan xodim uchun: keyingi kirishda parolning o'zi yetadi. */
+    public function resetTwoFactor(): void
+    {
+        $this->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null])->save();
     }
 
     public function roleLabel(): string

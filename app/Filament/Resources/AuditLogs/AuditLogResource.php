@@ -34,13 +34,14 @@ class AuditLogResource extends Resource
     private const ACTIONS = [
         'entry.created' => 'Yozuv yaratildi', 'entry.updated' => 'Yozuv o\'zgardi', 'entry.deleted' => 'Yozuv o\'chirildi', 'entry.restored' => 'Yozuv tiklandi', 'entry.purged' => 'Yozuv butunlay o\'chirildi',
         'user.created' => 'Foydalanuvchi yaratildi', 'user.updated' => 'Foydalanuvchi o\'zgardi', 'user.deleted' => 'Foydalanuvchi o\'chirildi',
+        'user.twofactor_on' => 'Ikki bosqichli kirish yoqildi', 'user.twofactor_off' => 'Ikki bosqichli kirish o\'chirildi',
         'role.created' => 'Rol yaratildi', 'role.updated' => 'Rol o\'zgardi', 'role.reset' => 'Rol asliga qaytdi', 'role.deleted' => 'Rol o\'chirildi',
         'form.created' => 'Forma yaratildi', 'form.updated' => 'Forma o\'zgardi', 'form.deleted' => 'Forma o\'chirildi',
         'menu.created' => 'Menyu yaratildi', 'menu.updated' => 'Menyu o\'zgardi', 'menu.deleted' => 'Menyu o\'chirildi',
         'backup.created' => 'Zaxira olindi', 'backup.deleted' => 'Zaxira o\'chirildi', 'backup.downloaded' => 'Zaxira yuklab olindi', 'backup.restored' => 'Baza zaxiradan qaytarildi',
         'theme.installed' => 'Tema o\'rnatildi', 'theme.activated' => 'Tema yoqildi', 'theme.deleted' => 'Tema o\'chirildi',
         'apikey.created' => 'API kalit yaratildi', 'apikey.deleted' => 'API kalit o\'chirildi',
-        'language.created' => 'Til qo\'shildi', 'language.updated' => 'Til o\'zgardi', 'language.deleted' => 'Til o\'chirildi',
+        'language.created' => 'Til qo\'shildi', 'language.updated' => 'Til o\'zgardi', 'language.deleted' => 'Til o\'chirildi', 'language.imported' => 'Til fayldan yuklandi', 'texts.updated' => 'Tema tarjimasi o\'zgardi',
         'redirect.created' => 'Redirect yaratildi', 'redirect.updated' => 'Redirect o\'zgardi', 'redirect.deleted' => 'Redirect o\'chirildi',
         'settings.updated' => 'Sozlama o\'zgardi', 'cache.cleared' => 'Kesh tozalandi', 'update.started' => 'Yangilash boshlandi',
     ];
