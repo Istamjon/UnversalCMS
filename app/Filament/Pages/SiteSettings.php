@@ -17,7 +17,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -57,7 +56,7 @@ class SiteSettings extends SettingsPage
     private const KEYS = [
         'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id',
         'org.legal_name', 'org.email', 'org.phone', 'org.address', 'org.socials', 'contact.recipient',
-        'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
+        'seo.discourage', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
         'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from', 'telegram.token', 'telegram.chats', 'telegram.api',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
         'media.optimize', 'media.quality', 'media.max_width', 'media.small', 'media.medium', 'media.large', 'media.lazy', 'perf.lazy_iframes',
@@ -85,7 +84,6 @@ class SiteSettings extends SettingsPage
         $data['media__max_width'] ??= 2560;
         $data['site__mode'] ??= 'blade';
         $data['mail__mailer'] ??= 'log';
-        $data['seo__robots'] ??= "User-agent: *\nDisallow: /admin\nDisallow: /preview";
 
         return $data;
     }
@@ -146,7 +144,6 @@ class SiteSettings extends SettingsPage
                     $each('seo.template.post', __('Title: postlar'), '{title} | {site}'),
                     $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), '{title} | {site}'),
                     MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
-                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText(__('Sitemap avtomatik qo\'shiladi.'))->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
                 Tab::make(__('Pochta'))->id('mail')->columns(2)->schema([
                     Select::make($f('mail.mailer'))->label(__('Yuborish usuli'))->live()->selectablePlaceholder(false)->options(['log' => __('O\'chiq (faqat jurnal)'), 'smtp' => __('SMTP'), 'sendmail' => __('Hosting pochtasi (sendmail)')]),

@@ -93,6 +93,7 @@ class PanelHeaderTest extends TestCase
             $texts = [...$texts, ...$calls[1], ...$labels[1]];
         }
         $theme = json_decode(File::get(base_path('themes/default/theme.json')), true);
+        $texts = [...$texts, ...array_values($theme['widgets'])];
         foreach ($theme['settings'] as $group) {
             $texts = [...$texts, $group['title'], ...array_column($group['fields'], 'label')];
         }

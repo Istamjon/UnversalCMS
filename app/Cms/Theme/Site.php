@@ -143,6 +143,12 @@ class Site
         return $form ? FormPresenter::html($form, $this, $page) : new HtmlString;
     }
 
+    /** Panelda shu joyga qo'yilgan vidjetlar. Bo'sh bo'lsa, bo'sh satr. */
+    public function widgets(string $area): HtmlString
+    {
+        return Widgets::html($area, $this);
+    }
+
     public function option(string $key, mixed $default = null): mixed
     {
         return app(ThemeManager::class)->option($key, $this->locale) ?? $default;

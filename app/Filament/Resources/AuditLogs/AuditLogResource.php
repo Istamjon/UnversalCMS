@@ -40,7 +40,7 @@ class AuditLogResource extends Resource
         'backup.created' => 'Zaxira olindi', 'backup.deleted' => 'Zaxira o\'chirildi', 'backup.downloaded' => 'Zaxira yuklab olindi', 'backup.restored' => 'Baza zaxiradan qaytarildi',
         'theme.installed' => 'Tema o\'rnatildi', 'theme.activated' => 'Tema yoqildi', 'theme.deleted' => 'Tema o\'chirildi',
         'apikey.created' => 'API kalit yaratildi', 'apikey.deleted' => 'API kalit o\'chirildi',
-        'language.created' => 'Til qo\'shildi', 'language.updated' => 'Til o\'zgardi', 'language.deleted' => 'Til o\'chirildi',
+        'language.created' => 'Til qo\'shildi', 'language.updated' => 'Til o\'zgardi', 'language.deleted' => 'Til o\'chirildi', 'language.imported' => 'Til fayldan yuklandi', 'texts.updated' => 'Tema tarjimasi o\'zgardi',
         'redirect.created' => 'Redirect yaratildi', 'redirect.updated' => 'Redirect o\'zgardi', 'redirect.deleted' => 'Redirect o\'chirildi',
         'settings.updated' => 'Sozlama o\'zgardi', 'cache.cleared' => 'Kesh tozalandi', 'update.started' => 'Yangilash boshlandi',
     ];

@@ -20,7 +20,12 @@ class AuditLog extends Model
     public static function watch(string $model, string $name, string $label, bool $updates = true): void
     {
         foreach (['created', 'deleted', ...($updates ? ['updated'] : [])] as $event) {
-            $model::$event(fn (Model $record) => auth()->check() && ! $record->getAttribute('is_auto') && static::record($name.'.'.$event, (string) $record->getAttribute($label)));
+            // Hech narsa qaytarmaydi: false qaytsa, Laravel shu hodisaning qolgan tinglovchilarini (kesh tozalash) ishlatmaydi
+            $model::$event(function (Model $record) use ($name, $event, $label): void {
+                if (auth()->check() && ! $record->getAttribute('is_auto')) {
+                    static::record($name.'.'.$event, (string) $record->getAttribute($label));
+                }
+            });
         }
     }
 

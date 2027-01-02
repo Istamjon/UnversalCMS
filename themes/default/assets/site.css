@@ -67,3 +67,8 @@ blockquote{margin:0;padding-left:24px;border-left:3px solid var(--accent)}blockq
 .pager{align-items:center;gap:16px}.pager a{min-width:44px;padding:8px 20px;border:1px solid color-mix(in srgb,var(--muted) 45%,var(--bg));border-radius:var(--radius);font-weight:600;text-decoration:none}.pager a:hover{border-color:currentColor}.pager span{color:var(--muted);font-variant-numeric:tabular-nums}
 .crumbs li{display:flex;align-items:center}.crumbs a{display:inline-flex;align-items:center;min-height:28px}
 .bottom-line{width:calc(100% - 48px);max-width:1120px;padding-inline:0}
+/* Vidjetlar: sayt oxiri va yon ustun */
+.widgets{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding-block:48px 0}.widget{min-width:0;overflow-wrap:break-word}.widget h2{font-size:1.15rem;letter-spacing:-.01em;color:var(--text);margin-bottom:12px}
+.widget li+li{margin-top:10px}.widget .rich li+li{margin-top:.35em}.widget time{display:block;font-size:.88rem;color:var(--muted)}.widget address{font-style:normal;display:grid;gap:8px;justify-items:start}.widget img{border-radius:var(--radius)}.widget .rich{font-size:1rem}
+.side{display:grid;align-content:start;gap:36px;padding-block:20px}.with-side .wrap{padding-inline:0;max-width:none}.with-side-main{min-width:0}
+@media (min-width:1000px){.with-side{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:56px}.side{position:sticky;top:96px;align-self:start;padding-block:36px 20px}}

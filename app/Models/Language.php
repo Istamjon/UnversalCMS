@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Cms\Languages;
+use App\Cms\Theme\SiteTexts;
 use Illuminate\Database\Eloquent\Model;
 
 class Language extends Model
@@ -25,6 +26,9 @@ class Language extends Model
             }
             Languages::flush();
         });
-        static::deleted(fn () => Languages::flush());
+        static::deleted(function (self $language) {
+            SiteTexts::forget($language->code);
+            Languages::flush();
+        });
     }
 }

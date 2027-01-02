@@ -17,6 +17,8 @@ return [
     'empty' => 'Hozircha hech narsa yo\'q.',
     'preview' => 'Ko\'rib chiqish rejimi. Bu sahifa saytda shu holatda ko\'rinmasligi mumkin.',
     'contacts' => 'Aloqa',
+    'categories' => 'Kategoriyalar',
+    'more' => 'Qo\'shimcha',
     'welcome' => 'Sayt tayyor',
     'welcome_text' => 'Admin panelda sahifa yarating va uni bosh sahifa qilib tanlang.',
     'open_admin' => 'Admin panelni ochish',

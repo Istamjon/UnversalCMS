@@ -1,0 +1,1 @@
+@if ($w['url'] !== '')<a href="{{ $w['url'] }}">@include('theme::partials.img', ['m' => $w['image'], 'sizes' => '(min-width: 900px) 320px, 100vw'])</a>@else @include('theme::partials.img', ['m' => $w['image'], 'sizes' => '(min-width: 900px) 320px, 100vw']) @endif
