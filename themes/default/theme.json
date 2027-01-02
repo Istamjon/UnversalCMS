@@ -1,0 +1,34 @@
+{
+    "name": "Standart",
+    "version": "1.0.0",
+    "author": "Universal CMS",
+    "description": "Korporativ saytlar uchun asosiy tema: och va to'q ko'rinish, o'n ikki turdagi blok.",
+    "requires": "0.1.0",
+    "menus": { "header": "Yuqori menyu", "footer": "Pastki menyu" },
+    "settings": [
+        {
+            "title": "Ko'rinish",
+            "fields": [
+                { "key": "primary", "label": "Asosiy rang", "type": "color", "default": "#0D535F" },
+                { "key": "accent", "label": "Urg'u rangi", "type": "color", "default": "#E4A23C" },
+                { "key": "radius", "label": "Burchaklar", "type": "select", "options": { "0px": "To'g'ri", "8px": "Yengil", "16px": "Yumaloq" }, "default": "8px" },
+                { "key": "scheme", "label": "Rang rejimi", "type": "select", "options": { "auto": "Qurilmaga qarab", "light": "Doim och", "dark": "Doim to'q" }, "default": "auto" }
+            ]
+        },
+        {
+            "title": "Sayt boshi",
+            "fields": [
+                { "key": "header_cta", "label": "Tugma ko'rsatilsin", "type": "toggle", "default": false },
+                { "key": "header_cta_label", "label": "Tugma matni", "type": "text", "translatable": true, "default": { "uz": "Bog'lanish", "ru": "Связаться", "en": "Contact us" }, "showIf": { "header_cta": true } },
+                { "key": "header_cta_url", "label": "Tugma havolasi", "type": "url", "translatable": true, "default": "#contact", "showIf": { "header_cta": true } }
+            ]
+        },
+        {
+            "title": "Sayt oxiri",
+            "fields": [
+                { "key": "footer_text", "label": "Qisqa matn", "type": "textarea", "translatable": true },
+                { "key": "footer_contacts", "label": "Aloqa ma'lumotlari ko'rsatilsin", "type": "toggle", "default": true }
+            ]
+        }
+    ]
+}

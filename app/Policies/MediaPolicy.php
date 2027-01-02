@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Media;
+use App\Models\User;
+
+class MediaPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->allows('media.manage') || $user->allows('media.upload') || $user->allows('seo.edit');
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->allows('media.manage') || $user->allows('media.upload');
+    }
+
+    public function update(User $user, Media $media): bool
+    {
+        return $user->allows('media.manage') || $user->allows('seo.edit') || $media->user_id === $user->id;
+    }
+
+    public function delete(User $user, Media $media): bool
+    {
+        return $user->allows('media.manage');
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->allows('media.manage');
+    }
+}

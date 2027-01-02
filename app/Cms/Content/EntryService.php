@@ -1,0 +1,241 @@
+<?php
+
+namespace App\Cms\Content;
+
+use App\Cms\Languages;
+use App\Cms\PageCache;
+use App\Cms\Seo\RedirectService;
+use App\Enums\EntryType;
+use App\Enums\Status;
+use App\Models\AuditLog;
+use App\Models\Entry;
+use App\Models\EntryTranslation;
+use App\Models\Revision;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Kontentni saqlashning yagona yo'li. Ruxsat, slug, holat, versiya va redirect qoidalari shu yerda,
+ * shuning uchun admin panel ham, kelajakdagi boshqa interfeys ham bir xil ishlaydi.
+ */
+class EntryService
+{
+    private const REVISIONED = ['title', 'slug', 'excerpt', 'blocks', 'status', 'published_at', 'seo'];
+
+    /**
+     * @param  array<string, mixed>  $shared  parent_id, media_id, sort, meta, categories, user_id
+     * @param  array<string, mixed>  $data  title, slug, excerpt, blocks, status, published_at, seo, redirect
+     */
+    public function save(User $user, EntryType $type, ?Entry $entry, string $locale, array $shared, array $data): EntryTranslation
+    {
+        $this->authorize($user, $entry, $locale);
+
+        return DB::transaction(function () use ($user, $type, $entry, $locale, $shared, $data) {
+            $seoOnly = ! $user->allows('content.edit') && ! $user->allows('content.own');
+            $translation = $entry ? EntryTranslation::where(['entry_id' => $entry->id, 'locale' => $locale])->first() : null;
+            $before = $translation && $entry ? $this->livePaths($entry) : [];
+            $snapshot = $translation ? $this->snapshot($translation) : null;
+
+            if ($seoOnly) {
+                if (! $translation) {
+                    throw new AuthorizationException('SEO mutaxassisi yangi kontent yarata olmaydi.');
+                }
+                $translation->seo = $this->cleanSeo($data['seo'] ?? []);
+            } else {
+                $entry = $this->saveShared($user, $type, $entry, $shared);
+                $translation ??= new EntryTranslation(['entry_id' => $entry->id, 'locale' => $locale, 'type' => $type->value]);
+                $this->fill($user, $translation, $data);
+            }
+
+            $translation->setRelation('entry', $entry);
+            $translation->save();
+
+            if ($this->snapshot($translation) !== $snapshot) {
+                $this->storeRevision($translation, $user);
+            }
+
+            $this->handleMoves($entry, $before, (bool) ($data['redirect'] ?? true));
+            AuditLog::record($snapshot ? 'entry.updated' : 'entry.created', "{$type->label()} [{$locale}]: {$translation->title}");
+            DB::afterCommit(fn () => PageCache::flush(array_values(array_unique([...array_values($before), Urls::path($translation)]))));
+
+            return $translation;
+        });
+    }
+
+    public function restore(User $user, Revision $revision): EntryTranslation
+    {
+        $translation = $revision->translation;
+        $entry = $translation->entry;
+        $this->authorize($user, $entry, $translation->locale);
+        if (! $user->allows('content.edit') && ! $user->allows('content.own')) {
+            throw new AuthorizationException;
+        }
+
+        // Versiya kontentni qaytaradi, lekin hozirgi nashr holatini o'zgartirmaydi.
+        $data = Arr::except($revision->data, ['status', 'published_at']);
+        $data['status'] = $translation->status->value;
+        $data['published_at'] = $translation->published_at;
+
+        return $this->save($user, $entry->type, $entry, $translation->locale, [], $data);
+    }
+
+    public function delete(User $user, Entry $entry): void
+    {
+        $own = $user->allows('content.own') && $entry->user_id === $user->id && ! $this->hasPublished($entry);
+        if (! $user->allows('content.delete') && ! $own) {
+            throw new AuthorizationException;
+        }
+        $label = $entry->label();
+        $entry->delete();
+        AuditLog::record('entry.deleted', $label);
+        PageCache::flush();
+    }
+
+    public function hasPublished(Entry $entry): bool
+    {
+        return $entry->translations()->where('status', Status::Published->value)->exists();
+    }
+
+    private function authorize(User $user, ?Entry $entry, string $locale): void
+    {
+        if (! in_array($locale, Languages::codes(), true) || ! $user->canUseLocale($locale)) {
+            throw new AuthorizationException('Bu tilda ishlashga ruxsat yo\'q.');
+        }
+        if ($user->allows('content.edit') || ($entry && $user->allows('seo.edit'))) {
+            return;
+        }
+        if ($user->allows('content.own') && (! $entry || $entry->user_id === $user->id)) {
+            return;
+        }
+        throw new AuthorizationException;
+    }
+
+    /** @param array<string, mixed> $shared */
+    private function saveShared(User $user, EntryType $type, ?Entry $entry, array $shared): Entry
+    {
+        $entry ??= new Entry(['type' => $type->value, 'user_id' => $user->id]);
+
+        // Nashrdagi yozuvning umumiy maydonlarini (ota sahifa, rasm) muallif o'zgartira olmaydi.
+        if ($entry->exists && ! $user->allows('content.publish') && $this->hasPublished($entry)) {
+            return $entry;
+        }
+
+        $entry->fill(Arr::only($shared, ['parent_id', 'media_id', 'sort']));
+        $entry->sort ??= 0;
+        if (array_key_exists('meta', $shared)) {
+            $entry->meta = Sanitizer::blocks($shared['meta'] ?? []);
+        }
+        if ($user->allows('content.edit') && ! empty($shared['user_id'])) {
+            $entry->user_id = $shared['user_id'];
+        }
+        if ($entry->exists && $entry->parent_id && in_array((int) $entry->parent_id, [$entry->id, ...Urls::descendantIds($entry)], true)) {
+            throw ValidationException::withMessages(['data.parent_id' => 'Sahifa o\'ziga yoki ichki sahifasiga bo\'ysuna olmaydi.']);
+        }
+        $entry->save();
+        if (array_key_exists('categories', $shared)) {
+            $entry->categories()->sync($shared['categories'] ?? []);
+        }
+
+        return $entry->unsetRelation('parent');
+    }
+
+    /** @param array<string, mixed> $data */
+    private function fill(User $user, EntryTranslation $t, array $data): void
+    {
+        $canPublish = $user->allows('content.publish');
+        $status = Status::from($data['status'] instanceof Status ? $data['status']->value : ($data['status'] ?? 'draft'));
+
+        if (! $canPublish && ($status === Status::Published || $t->status === Status::Published)) {
+            throw new AuthorizationException('Nashr qilish va nashrdagi matnni o\'zgartirish muharrir ishi. Matnni tekshiruvga yuboring.');
+        }
+
+        $t->title = trim((string) $data['title']);
+        $t->slug = $this->uniqueSlug($t, (string) ($data['slug'] ?? ''), $t->title);
+        $t->excerpt = $data['excerpt'] ?? null;
+        $t->blocks = array_values(Sanitizer::blocks($data['blocks'] ?? []));
+        $t->seo = $this->cleanSeo($data['seo'] ?? []);
+        $t->status = $status;
+        $published = $data['published_at'] ?? null;
+        $t->published_at = $published ? Carbon::parse($published) : ($status === Status::Published ? ($t->published_at ?? now()) : null);
+    }
+
+    public function uniqueSlug(EntryTranslation $t, string $wanted, string $title): string
+    {
+        $base = static::slugify($wanted !== '' ? $wanted : $title) ?: 'sahifa';
+        $base = trim(Str::limit($base, 140, ''), '-');
+        $blocked = $t->type === EntryType::Page
+            ? [...config('cms.reserved'), ...array_filter(array_map(fn (EntryType $c) => $c->prefix(), EntryType::cases())), ...Languages::codes()]
+            : [];
+        $slug = in_array($base, $blocked, true) ? $base.'-2' : $base;
+        for ($i = 2; EntryTranslation::where(['type' => $t->type->value, 'locale' => $t->locale, 'slug' => $slug])
+            ->when($t->exists, fn ($q) => $q->whereKeyNot($t->id))->exists(); $i++) {
+            if ($wanted !== '' && $wanted === $slug) {
+                throw ValidationException::withMessages(['data.slug' => 'Bu slug shu tilda band. Boshqasini yozing.']);
+            }
+            $slug = "{$base}-{$i}";
+        }
+
+        return $slug;
+    }
+
+    /** O'zbek apostroflari tushib qoladi: "O'zbekiston" => "ozbekiston". */
+    public static function slugify(string $text): string
+    {
+        return Str::slug(str_replace(["'", '`', '’', '‘', 'ʻ', 'ʼ'], '', $text));
+    }
+
+    /** @param array<string, mixed> $seo @return array<string, mixed> */
+    private function cleanSeo(array $seo): array
+    {
+        $seo = Arr::only($seo, ['title', 'description', 'robots', 'canonical', 'og_title', 'og_description', 'og_media_id', 'twitter_card']);
+        if (! empty($seo['canonical']) && ! preg_match('~^https?://~i', $seo['canonical'])) {
+            throw ValidationException::withMessages(['data.seo.canonical' => 'Canonical to\'liq manzil bo\'lishi kerak (https://...).']);
+        }
+
+        return array_filter($seo, fn ($v) => $v !== null && $v !== '');
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(EntryTranslation $t): array
+    {
+        return [
+            ...Arr::only($t->attributesToArray(), ['title', 'slug', 'excerpt']),
+            'blocks' => $t->blocks, 'status' => $t->status->value,
+            'published_at' => $t->published_at?->toIso8601String(), 'seo' => $t->seo,
+        ];
+    }
+
+    private function storeRevision(EntryTranslation $t, User $user): void
+    {
+        $t->revisions()->create(['user_id' => $user->id, 'data' => $this->snapshot($t)]);
+        $keep = (int) config('cms.revisions_keep');
+        $old = Revision::where('entry_translation_id', $t->id)->latest('id')->skip($keep)->take(100)->pluck('id');
+        Revision::whereIn('id', $old)->delete();
+    }
+
+    /** @return array<int, string> nashrdagi tarjima id => yo'l (ichki sahifalar bilan) */
+    private function livePaths(Entry $entry): array
+    {
+        $ids = [$entry->id, ...($entry->type === EntryType::Page ? Urls::descendantIds($entry) : [])];
+
+        return EntryTranslation::live()->with('entry')->whereIn('entry_id', $ids)->get()
+            ->mapWithKeys(fn (EntryTranslation $t) => [$t->id => Urls::path($t)])->all();
+    }
+
+    /** @param array<int, string> $before */
+    private function handleMoves(Entry $entry, array $before, bool $redirect): void
+    {
+        $after = $this->livePaths($entry);
+        foreach ($after as $id => $path) {
+            RedirectService::release($path);
+            if ($redirect && isset($before[$id]) && $before[$id] !== $path) {
+                RedirectService::moved($before[$id], $path);
+            }
+        }
+    }
+}

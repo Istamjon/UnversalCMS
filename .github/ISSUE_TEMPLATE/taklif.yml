@@ -1,0 +1,9 @@
+name: Taklif
+description: Yangi imkoniyat yoki yaxshilash
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: Qanday muammoni hal qiladi }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Qanday ishlashi kerak }

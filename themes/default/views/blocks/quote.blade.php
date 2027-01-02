@@ -1,0 +1,1 @@
+<section class="wrap narrow section"><blockquote><p>{{ $b['text'] ?? '' }}</p>@if (!empty($b['author']))<footer><strong>{{ $b['author'] }}</strong>@if (!empty($b['role'])) <span>{{ $b['role'] }}</span>@endif</footer>@endif</blockquote></section>

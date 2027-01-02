@@ -1,0 +1,1 @@
+<section class="wrap narrow section">@if (!empty($b['title']))<h2>{{ $b['title'] }}</h2>@endif<div class="faq">@foreach ($b['items'] ?? [] as $item)<details><summary>{{ $item['question'] ?? '' }}</summary><div class="rich">{!! $item['html'] ?? '' !!}</div></details>@endforeach</div></section>

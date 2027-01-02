@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Filament\Resources\Languages;
+
+use App\Models\EntryTranslation;
+use App\Models\Language;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class LanguageResource extends Resource
+{
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $model = Language::class;
+
+    protected static ?string $slug = 'languages';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $modelLabel = 'Til';
+
+    protected static ?string $pluralModelLabel = 'Tillar';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')->label('Nomi')->required()->maxLength(60),
+            TextInput::make('code')->label('Manzildagi belgi')->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
+                ->helperText('Masalan: uz, ru, en. Keyin o\'zgarmaydi.'),
+            TextInput::make('hreflang')->label('Hreflang')->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('Masalan: uz-Latn, uz-Cyrl, ru, en-US'),
+            TextInput::make('sort')->label('Tartib')->numeric()->default(0),
+            Toggle::make('is_active')->label('Saytda ko\'rinsin')->default(true),
+            Toggle::make('is_default')->label('Asosiy til')->disabled(fn (?Language $record) => (bool) $record?->is_default)
+                ->helperText('Asosiy til almashsa, hamma sahifa manzili o\'zgaradi. Ishlab turgan saytda almashtirmang.'),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->defaultSort('sort')->reorderable('sort')->columns([
+            TextColumn::make('name')->label('Nomi')->weight('medium'),
+            TextColumn::make('code')->label('Belgi')->badge(),
+            TextColumn::make('hreflang')->label('Hreflang'),
+            IconColumn::make('is_default')->label('Asosiy')->boolean(),
+            IconColumn::make('is_active')->label('Faol')->boolean(),
+        ])->recordActions([
+            EditAction::make(),
+            DeleteAction::make()->hidden(fn (Language $record) => $record->is_default || EntryTranslation::where('locale', $record->code)->exists()),
+        ]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ManageLanguages::route('/')];
+    }
+}
