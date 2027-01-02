@@ -9,7 +9,7 @@ use App\Models\MediaFolder;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
@@ -24,23 +24,18 @@ class ManageMedia extends ManageRecords
         return [
             Action::make('folders')->label('Papkalar')->color('gray')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
                 ->fillForm(fn () => ['folders' => MediaFolder::orderBy('name')->get(['id', 'name'])->toArray()])
-                ->schema([Repeater::make('folders')->hiddenLabel()->reorderable(false)->addActionLabel('Papka qo\'shish')->schema([Hidden::make('id'), TextInput::make('name')->label('Nomi')->required()->maxLength(120)])])
-                ->modalDescription('Papka o\'chsa, fayllari papkasiz qoladi.')->modalSubmitActionLabel('Saqlash')->modalWidth('lg')
+                ->schema([Repeater::make('folders')->hiddenLabel()->reorderable(false)->addActionLabel('Papka qo\'shish')->addActionAlignment('start')->defaultItems(0)->compact()->table([TableColumn::make('Nomi')])->schema([Hidden::make('id'), TextInput::make('name')->label('Nomi')->required()->maxLength(120)])])
+                ->modalDescription('Papka o\'chsa, fayllari papkasiz qoladi.')->modalSubmitActionLabel('Saqlash')->modalWidth('2xl')
                 ->action(function (array $data) {
                     $rows = collect($data['folders']);
                     MediaFolder::whereNotIn('id', $rows->pluck('id')->filter())->get()->each->delete();
                     $rows->each(fn ($r) => ! empty($r['id']) ? MediaFolder::whereKey($r['id'])->update(['name' => $r['name']]) : MediaFolder::create(['name' => $r['name']]));
+                    Notification::make()->success()->title('Saqlandi')->send();
                 }),
             Action::make('upload')->label('Fayl yuklash')->icon(Heroicon::OutlinedArrowUpTray)->visible(fn () => auth()->user()->can('create', Media::class))
                 ->modalSubmitActionLabel('Yuklash')
-                ->schema([
-                    MediaSelect::upload('files')->label('Fayllar')->multiple()->maxFiles(20)->required(),
-                    Select::make('folder_id')->label('Papka')->options(fn () => MediaResource::folders())->placeholder('Papkasiz'),
-                ])
-                ->action(function (array $data) {
-                    $saved = array_filter(array_map(fn ($file) => MediaSelect::save($file, $data['folder_id'] ? (int) $data['folder_id'] : null), $data['files']));
-                    $saved && Notification::make()->success()->title(count($saved).' ta fayl yuklandi')->body('Alt matnlarini yozing.')->send();
-                }),
+                ->schema(MediaSelect::uploadForm())->modalWidth('lg')
+                ->action(fn (array $data) => MediaSelect::saveAll($data)),
         ];
     }
 }

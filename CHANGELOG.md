@@ -17,8 +17,17 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - O'rnatgich va yangilash sahifasi panel ranglarida, xato aynan o'z maydoni ostida chiqadi
 - Yon menyu: Kontent va Boshqaruv guruhlari, pastda ochiladigan Sozlamalar va Tizim, ichki bandlar chiziq bilan ajratilgan, ochiq sahifaning bo'limi o'zi ochiladi
 - Standart tema 1.3.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
+- Kontent katta ekranda to'liq kenglikda, holat bo'limlaridagi ortiqcha scrollbar olib tashlandi
+- Profil: kartalarga ajratildi, rol va tillar ko'rinadi, parol hamma joyda kamida 10 belgi
+- Media: kartalar ixcham, fayl turi belgisi, yuklash oynasi o'zbekcha
+- SMTP xatosi nima qilish kerakligini o'zbekcha aytadi, port tekshiriladi, "O'chiq" tanlovi `.env` dagi pochtani ham o'chiradi
+- Parolni tiklash xati o'zbekcha, ariza xatida bo'sh satrlar chiqmaydi
 
 ### Qo'shildi
+
+- Media kutubxonasi oynasi: rasm tanlanadigan hamma joyda ko'rish, qidirish, filtr, yuklash va tanlash
+- Media va arizalarni bir yo'la o'chirish, arizani telefon va email bo'yicha qidirish, foydalanuvchilarda rol filtri
+- Faylni o'chirishda ogohlantirish galereya, matn ichidagi rasm, SEO rasmi va sozlamalarni ham hisobga oladi
 
 - Bo'sh qator yonidagi "+" tugmasi: matn orasiga istalgan blokni qo'yadi
 - Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish

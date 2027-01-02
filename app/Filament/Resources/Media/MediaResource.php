@@ -3,13 +3,14 @@
 namespace App\Filament\Resources\Media;
 
 use App\Cms\Languages;
-use App\Models\Entry;
+use App\Cms\Media\MediaUsage;
 use App\Models\Media;
 use App\Models\MediaFolder;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -65,13 +66,13 @@ class MediaResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('id', 'desc')->contentGrid(['md' => 2, 'xl' => 3])->paginated([24, 48, 96])
+        return $table->extraAttributes(['class' => 'cms-gallery'])->defaultSort('id', 'desc')->contentGrid(['md' => 2, 'xl' => 4, '2xl' => 5])->paginated([24, 48, 96])
             ->columns([
                 Stack::make([
-                    ImageColumn::make('preview')->state(fn (Media $r) => $r->isImage() ? url($r->thumb()) : null)->height(150)->width('100%')->checkFileExistence(false)
+                    ImageColumn::make('preview')->state(fn (Media $r) => url($r->isImage() ? $r->thumb() : '/cms/file.svg'))->height(150)->width('100%')->checkFileExistence(false)
                         ->extraImgAttributes(['class' => 'cms-thumb', 'loading' => 'lazy']),
                     TextColumn::make('name')->searchable()->limit(36)->weight('medium'),
-                    TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION)).', '.Number::fileSize($r->size).($r->width ? ", {$r->width}x{$r->height}" : '')),
+                    TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => static::info($r)),
                     TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">Alt yo\'q: '.Languages::marks($m).'</span>') : null),
                 ])->space(2),
             ])
@@ -86,20 +87,22 @@ class MediaResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('open')->label('Ochish')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->url(fn (Media $r) => $r->url(), true),
-                DeleteAction::make()->modalDescription(fn (Media $record) => ($n = static::usage($record)) ? "{$n} ta sahifada ishlatilgan, u yerda ko'rinmay qoladi. Tiklab bo'lmaydi." : 'Tiklab bo\'lmaydi.'),
+                Action::make('open')->label('Ochish')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->iconButton()->tooltip('Ochish')->url(fn (Media $r) => $r->url(), true),
+                DeleteAction::make()->iconButton()->tooltip('O\'chirish')->modalDescription(fn (Media $record) => MediaUsage::warning($record)),
             ])
             ->toolbarActions([
                 BulkAction::make('move')->label('Papkaga ko\'chirish')->modalSubmitActionLabel('Ko\'chirish')->modalWidth('md')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
                     ->schema([Select::make('folder_id')->label('Papka')->options(fn () => static::folders())->placeholder('Papkasiz')])
-                    ->action(fn ($records, array $data) => Media::whereKey($records->modelKeys())->update(['folder_id' => $data['folder_id']])),
+                    ->action(fn ($records, array $data) => Media::whereKey($records->modelKeys())->update(['folder_id' => $data['folder_id']]))
+                    ->successNotificationTitle('Ko\'chirildi')->after(fn (BulkAction $action) => $action->success())->deselectRecordsAfterCompletion(),
+                DeleteBulkAction::make()->modalDescription(fn ($records) => ($n = $records->filter(fn (Media $r) => MediaUsage::isUsed($r))->count())
+                    ? "{$n} ta fayl saytda ishlatilgan, u yerda ko'rinmay qoladi. Tiklab bo'lmaydi." : 'Tiklab bo\'lmaydi.'),
             ]);
     }
 
-    private static function usage(Media $media): int
+    public static function info(Media $media): string
     {
-        return Entry::where('media_id', $media->id)->orWhereHas('translations', fn ($q) => $q->where('blocks', 'like', '%"media_id":'.$media->id.'%')
-            ->orWhere('blocks', 'like', '%"media_id": '.$media->id.'%')->orWhere('blocks', 'like', '%"media_id":"'.$media->id.'"%')->orWhere('blocks', 'like', '%"media_id": "'.$media->id.'"%'))->count();
+        return strtoupper(pathinfo($media->path, PATHINFO_EXTENSION)).', '.Number::fileSize($media->size).($media->width ? ", {$media->width}x{$media->height}" : '');
     }
 
     public static function getPages(): array

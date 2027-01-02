@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+        Password::defaults(fn () => Password::min(10));
         Date::macro('inSiteTime', fn () => $this->copy()->setTimezone(config('cms.timezone', 'UTC')));
         // Carbon'da 'uz' kirillcha. Livewire har so'rovda tilni qayta o'rnatadi, shuning uchun hodisani ham tinglaymiz.
         $dates = fn () => Date::setLocale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale());
@@ -78,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
             ]);
         } elseif (Settings::get('mail.mailer') === 'sendmail') {
             config(['mail.default' => 'sendmail']);
+        } elseif (Settings::get('mail.mailer') === 'log') {
+            config(['mail.default' => 'log']);
         }
         if ($from = Settings::get('mail.from') ?: Settings::get('org.email')) {
             config(['mail.from' => ['address' => $from, 'name' => Settings::text('site.title', Languages::default(), 'CMS')]]);

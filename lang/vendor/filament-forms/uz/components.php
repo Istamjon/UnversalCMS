@@ -190,6 +190,8 @@ return [
         'tools' => [
             'clear_formatting' => 'Formatni tozalash',
             'paragraph' => 'Oddiy matn',
+            'grid' => 'Ustunlar',
+            'grid_delete' => 'Ustunlarni o\'chirish',
             'table' => 'Jadval',
             'table_delete' => 'Jadvalni o\'chirish',
             'table_add_column_before' => 'Chapga ustun',

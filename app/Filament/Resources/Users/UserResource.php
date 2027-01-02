@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -71,7 +72,8 @@ class UserResource extends Resource
             TextColumn::make('role')->label('Rol')->badge()->formatStateUsing(fn (Role $state) => $state->label()),
             TextColumn::make('locales')->label('Tillar')->html()->state(fn (User $r) => $r->locales ? Languages::marks($r->locales) : 'Hammasi')->color('gray'),
             IconColumn::make('is_active')->label('Faol')->boolean(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Kontenti qoladi, muallifi ko\'rsatilmaydi. Tiklab bo\'lmaydi.')]);
+        ])->filters([SelectFilter::make('role')->label('Rol')->options(Role::options())])
+            ->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Kontenti qoladi, muallifi ko\'rsatilmaydi. Tiklab bo\'lmaydi.')]);
     }
 
     public static function getPages(): array

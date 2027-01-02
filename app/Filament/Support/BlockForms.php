@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Cms\Languages;
 use App\Models\Media;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
@@ -111,16 +112,16 @@ class BlockForms
                     ->jsHandler('cmsEditor.fullscreen($el)')->activeStyling(false),
             ])
             ->registerActions([
-                Action::make('media')->modalHeading('Rasm qo\'yish')->modalWidth('lg')->modalSubmitActionLabel('Qo\'yish')
+                MediaSelect::window(Action::make('media'))->modalSubmitActionLabel('Qo\'yish')
                     ->schema([
-                        MediaSelect::make('media_id')->label('Rasm')->required(),
-                        TextInput::make('alt')->label('Rasm tavsifi (alt)')->maxLength(255)->helperText('Rasmda nima borligini yozing.'),
+                        ...MediaSelect::browser('media_id', required: true),
+                        TextInput::make('alt')->label('Rasm tavsifi (alt)')->maxLength(255)->helperText('Bo\'sh bo\'lsa, Media bo\'limidagi matn olinadi.'),
                     ])
-                    ->action(function (array $arguments, array $data, RichEditor $component) {
-                        $media = Media::find($data['media_id']);
+                    ->action(function (array $arguments, array $data, RichEditor $component, $livewire) {
+                        $media = Media::find($data['media_id'] ?? null);
                         if ($media?->isImage()) {
                             $component->runCommands([EditorCommand::make('insertContent', [[
-                                'type' => 'image', 'attrs' => ['src' => $media->url(), 'alt' => (string) ($data['alt'] ?? '')],
+                                'type' => 'image', 'attrs' => ['src' => $media->url(), 'alt' => trim((string) ($data['alt'] ?? '')) ?: $media->altFor($livewire->lang ?? Languages::default())],
                             ]])], $arguments['editorSelection'] ?? null);
                         }
                     }),

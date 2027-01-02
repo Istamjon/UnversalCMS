@@ -71,7 +71,8 @@ class FormController extends Controller
             return;
         }
         try {
-            $text = "Saytdan yangi ariza\n\nIsm: {$s->name}\nEmail: {$s->email}\nTelefon: {$s->phone}\nSahifa: {$s->page_url}\n\n{$s->message}";
+            $rows = array_filter(['Ism' => $s->name, 'Email' => $s->email, 'Telefon' => $s->phone, 'Sahifa' => $s->page_url]);
+            $text = "Saytdan yangi ariza\n\n".implode("\n", array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($rows), $rows))."\n\n{$s->message}";
             Mail::raw($text, function ($mail) use ($to, $s) {
                 $mail->to($to)->subject('Yangi ariza: '.$s->name);
                 if ($s->email) {

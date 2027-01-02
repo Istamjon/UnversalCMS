@@ -1,6 +1,16 @@
 /* Majburiy maydon xabari brauzer tilida emas, panel tilida chiqsin: tekshiruvni server qiladi. */
 document.addEventListener('focusin', (e) => e.target.form && (e.target.form.noValidate = true));
 
+/* Fayl yuklash oynasining yozuvlari: kutubxonada o'zbekcha tarjima yo'q. */
+document.addEventListener('FilePond:init', (e) => e.detail.pond.setOptions({
+    labelFileLoading: 'Ochilmoqda', labelFileLoadError: 'Ochib bo\'lmadi', labelFileProcessing: 'Yuklanmoqda', labelFileProcessingComplete: 'Tayyor',
+    labelFileProcessingAborted: 'To\'xtatildi', labelFileProcessingError: 'Yuklab bo\'lmadi', labelTapToCancel: 'bekor qilish', labelTapToRetry: 'qayta urinish', labelTapToUndo: 'olib tashlash',
+    labelButtonRemoveItem: 'Olib tashlash', labelButtonAbortItemLoad: 'To\'xtatish', labelButtonAbortItemProcessing: 'To\'xtatish', labelButtonUndoItemProcessing: 'Olib tashlash',
+    labelButtonRetryItemLoad: 'Qayta urinish', labelButtonRetryItemProcessing: 'Qayta urinish', labelButtonProcessItem: 'Yuklash',
+    labelFileSizeBytes: 'B', labelMaxFileSizeExceeded: 'Fayl juda katta', labelMaxFileSize: 'Ko\'pi bilan {filesize}',
+    labelFileTypeNotAllowed: 'Bu fayl turi qabul qilinmaydi', fileValidateTypeLabelExpectedTypes: 'Mumkin turlar pastda yozilgan',
+}));
+
 /* Ochiq sahifa yig'ilgan bo'lim ichida bo'lsa, o'sha bo'lim ochiladi. */
 document.addEventListener('alpine:initialized', () => {
     const label = document.querySelector('.fi-sidebar-group.fi-active.fi-collapsible')?.dataset.groupLabel;

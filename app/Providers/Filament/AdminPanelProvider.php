@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\MyProfile;
 use App\Filament\Support\LocalAvatar;
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Widgets\Overview;
@@ -38,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->passwordReset()
-            ->profile(isSimple: false)
+            ->profile(MyProfile::class, isSimple: false)
             ->breadcrumbs(false)
             ->defaultAvatarProvider(LocalAvatar::class)
             ->brandName('CMS')
@@ -61,7 +62,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->sidebarWidth('16rem')
             ->sidebarCollapsibleOnDesktop()
-            ->maxContentWidth(Width::SevenExtraLarge)
+            ->maxContentWidth(Width::Full)
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
             ->unsavedChangesAlerts()

@@ -129,9 +129,10 @@ class SiteSettings extends SettingsPage
                 ]),
                 Tab::make('Pochta')->columns(2)->schema([
                     Select::make($f('mail.mailer'))->label('Yuborish usuli')->live()->selectablePlaceholder(false)->options(['log' => 'O\'chiq (faqat jurnal)', 'smtp' => 'SMTP', 'sendmail' => 'Hosting pochtasi (sendmail)']),
-                    TextInput::make($f('mail.from'))->label('Kimdan (email)')->email(),
+                    TextInput::make($f('mail.from'))->label('Kimdan (email)')->email()->required(fn (Get $get) => $get($f('mail.mailer')) !== 'log' && blank($get($f('org.email'))))
+                        ->helperText('Bo\'sh bo\'lsa, Aloqa bo\'limidagi ochiq email ishlatiladi'),
                     TextInput::make($f('mail.host'))->label('SMTP host')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required(),
-                    TextInput::make($f('mail.port'))->label('Port')->numeric()->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
+                    TextInput::make($f('mail.port'))->label('Port')->integer()->minValue(1)->maxValue(65535)->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
                     TextInput::make($f('mail.username'))->label('Foydalanuvchi')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->autocomplete('off'),
                     TextInput::make($f('mail.password'))->label('Parol')->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
                         ->placeholder(fn () => Settings::get('mail.password') ? 'Saqlangan' : ''),
@@ -153,6 +154,19 @@ class SiteSettings extends SettingsPage
         ]);
     }
 
+    /** Pochta serverining inglizcha javobi oldiga nima qilish kerakligini yozadi. */
+    public static function mailHint(string $error): string
+    {
+        $hint = match (true) {
+            (bool) preg_match('/authenticat|\b535\b|credentials/i', $error) => 'Foydalanuvchi nomi yoki parol noto\'g\'ri.',
+            (bool) preg_match('/getaddrinfo|could not be established|refused|timed out|No such host/i', $error) => 'Serverga ulanib bo\'lmadi. Host va portni tekshiring.',
+            (bool) preg_match('/certificate|\bSSL\b|\bTLS\b/i', $error) => 'Xavfsiz ulanish o\'rnatilmadi. Portni tekshiring.',
+            default => 'Pochta serveri xatni qabul qilmadi.',
+        };
+
+        return $hint.' '.Str::limit(mb_scrub($error), 220);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -165,7 +179,7 @@ class SiteSettings extends SettingsPage
                         Mail::raw('Pochta sozlamalari ishlayapti.', fn ($m) => $m->to($data['to'])->subject('CMS: sinov xati'));
                         Notification::make()->success()->title(config('mail.default') === 'log' ? 'Pochta o\'chiq, xat jurnalga yozildi' : 'Xat yuborildi')->send();
                     } catch (Throwable $e) {
-                        Notification::make()->danger()->title('Yuborilmadi')->body(Str::limit(mb_scrub($e->getMessage()), 300))->persistent()->send();
+                        Notification::make()->danger()->title('Yuborilmadi')->body(self::mailHint($e->getMessage()))->persistent()->send();
                     }
                 }),
         ];
