@@ -2,9 +2,11 @@
 
 namespace App\Cms\System;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use ZipArchive;
 
@@ -15,6 +17,8 @@ use ZipArchive;
 class BackupService
 {
     private const ROWS = 200;
+
+    private const PRIVATE = 'storage/app/private/';
 
     /** Zaxiraga kirmaydigan vaqtinchalik jadvallar */
     private const SKIP = ['cache', 'cache_locks', 'sessions', 'jobs', 'failed_jobs', 'job_batches'];
@@ -36,9 +40,30 @@ class BackupService
         return $out;
     }
 
+    /**
+     * Panel, jadval va yangilash bir vaqtda yozmasin: bitta fayl ustida bitta jarayon ishlaydi.
+     *
+     * @return mixed $work natijasi, band bo'lsa va kutilmasa null
+     */
+    private function alone(Closure $work, bool $wait = true): mixed
+    {
+        $lock = fopen($this->dir().'/lock', 'c');
+        try {
+            return flock($lock, LOCK_EX | ($wait ? 0 : LOCK_NB)) ? $work() : null;
+        } finally {
+            fclose($lock);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function start(bool $withMedia, string $label = 'zaxira'): array
     {
+        return $this->alone(fn () => $this->begin($withMedia, $label));
+    }
+
+    private function begin(bool $withMedia, string $label): array
+    {
+        $this->cancel(); // tashlab ketilgan nusxaning chala fayllari qolmasin
         $name = $label.'-'.now()->inSiteTime()->format('Y-m-d-His').'-'.bin2hex(random_bytes(3));
         $tables = $this->tables();
         $state = [
@@ -66,8 +91,22 @@ class BackupService
         }
     }
 
-    /** @return array<string, mixed> */
+    /** Boshlangan nusxa necha soniyadan beri qimirlamagan. */
+    public function idle(): int
+    {
+        $file = $this->dir().'/current.json';
+        clearstatcache(true, $file);
+
+        return is_file($file) ? time() - (int) filemtime($file) : 0;
+    }
+
+    /** Boshqa so'rov shu paytda ishlayotgan bo'lsa, holatni o'zgartirmay qaytaradi. @return array<string, mixed> */
     public function step(): array
+    {
+        return $this->alone(fn () => $this->advance(), wait: false) ?? $this->current() ?? throw new RuntimeException(__('Boshlangan zaxira yo\'q.'));
+    }
+
+    private function advance(): array
     {
         $state = $this->current() ?? throw new RuntimeException(__('Boshlangan zaxira yo\'q.'));
         $until = microtime(true) + (int) config('cms.step_seconds');
@@ -135,6 +174,10 @@ class BackupService
                         $state['files'][] = "themes/{$theme}/".str_replace('\\', '/', $file->getRelativePathname());
                     }
                 }
+                // Arizalarga biriktirilgan fayllar
+                foreach (Storage::disk('local')->allFiles('forms') as $file) {
+                    $state['files'][] = self::PRIVATE.$file;
+                }
             }
         }
 
@@ -152,7 +195,11 @@ class BackupService
         $count = 0;
         while ($state['file'] < count($state['files']) && $bytes < 40 * 1024 * 1024 && $count < 1000 && microtime(true) < $until) {
             $name = $state['files'][$state['file']++];
-            $path = $name === '@database' ? $this->dump($state) : base_path($name);
+            $path = match (true) {
+                $name === '@database' => $this->dump($state),
+                str_starts_with($name, self::PRIVATE) => Storage::disk('local')->path(substr($name, strlen(self::PRIVATE))),
+                default => base_path($name),
+            };
             if (! is_file($path)) {
                 continue;
             }
@@ -188,6 +235,11 @@ class BackupService
 
     /** Bazani zaxira holatiga to'liq qaytaradi. */
     public function restoreDatabase(string $zipPath): void
+    {
+        $this->alone(fn () => $this->restore($zipPath));
+    }
+
+    private function restore(string $zipPath): void
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true || ! ($in = $zip->getStream('database.jsonl'))) {

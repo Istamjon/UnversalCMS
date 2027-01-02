@@ -1197,5 +1197,21 @@
     "Qanday fayl olinadi": "Accepted files",
     "Eng katta hajmi": "Largest size",
     "Nechta fayl": "How many files",
-    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Files are kept in the submission and only staff who can see submissions may download them. On this hosting one file can be up to :value MB."
+    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Files are kept in the submission and only staff who can see submissions may download them. On this hosting one file can be up to :value MB.",
+    "Oxirgisi olinmadi": "The last one failed",
+    "Avtomatik zaxira olinmadi": "Automatic backup failed",
+    "Diskda joy yetmaydi: :value MB bo'sh.": "Not enough disk space: :value MB free.",
+    "Har kuni": "Every day",
+    "Har hafta": "Every week",
+    "Har oy": "Every month",
+    "Jadval": "Schedule",
+    "Avtomatik zaxira": "Automatic backup",
+    "Cron kerak emas: tunda, soat 03:00 dan keyin saytga birinchi kirilganda olinadi.": "No cron needed: it is made on the first visit to the site after 03:00.",
+    "Soat 03:00 dan keyin panelga birinchi kirilganda olinadi. Hostingda cron bo'lsa, soatiga bir marta shu buyruqni qo'ying: :value": "Made on the first visit to the panel after 03:00. If the hosting has cron, run this command once an hour: :value",
+    "Qachon": "When",
+    "Nechta nusxa saqlansin": "How many copies to keep",
+    "Eskisi o'chadi. Qo'lda olingan nusxalarga tegilmaydi.": "Older ones are deleted. Copies made by hand are not touched.",
+    "Ko'p joy oladi: har nusxada hamma rasm takrorlanadi.": "Takes a lot of space: every copy repeats all images.",
+    "Avtomatik: :every. Keyingisi :date dan keyin.": "Automatic: :every. The next one is after :date.",
+    "Avtomatik zaxira o'chiq. Uni \"Jadval\" tugmasidan yoqing.": "Automatic backup is off. Turn it on with the Schedule button."
 }

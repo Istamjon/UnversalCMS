@@ -66,6 +66,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi
 - Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Jadval bo'yicha zaxira: har kuni, hafta yoki oy, nechta nusxa saqlanishi tanlanadi. Cron shart emas, bor bo'lsa `php artisan cms:backup`. Olinmasa, panelda ogohlantiradi. Fayllar bilan olingan nusxaga arizalardagi fayllar ham kiradi
 - Formada fayl maydoni: turi, hajmi va soni tanlanadi, fayl ochiq papkada turmaydi, uni faqat arizalarni ko'ra oladigan xodim yuklab oladi, emailga ham biriktiriladi. "Ishga ariza, rezyume bilan" shabloni
 - Formalar uchun captcha: Cloudflare Turnstile, Google reCAPTCHA v2 yoki hCaptcha. Xizmat ishlamay qolsa, arizalar yo'qolmaydi
 - Hisoblagichlar kod yozmasdan: Google Analytics 4, Yandex Metrika va Google Tag Manager, faqat ID qo'yiladi

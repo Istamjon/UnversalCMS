@@ -202,8 +202,9 @@ class Desk
         if (Backups::canAccess()) {
             $last = app(BackupService::class)->all()[0]['time'] ?? null;
             $at = $last ? Carbon::createFromTimestamp($last) : null;
-            $rows[] = ['label' => __('Zaxira nusxa'), 'value' => $at ? $at->diffForHumans() : __('Hali olinmagan'),
-                'state' => $at?->gt(now()->subDays(self::BACKUP_DAYS)) ? 'ok' : 'warn', 'url' => Backups::getUrl()];
+            $failed = Failures::last(Failures::BACKUP);
+            $rows[] = ['label' => __('Zaxira nusxa'), 'value' => $failed ? __('Oxirgisi olinmadi') : ($at ? $at->diffForHumans() : __('Hali olinmagan')),
+                'state' => $failed ? 'bad' : ($at?->gt(now()->subDays(self::BACKUP_DAYS)) ? 'ok' : 'warn'), 'url' => Backups::getUrl()];
         }
         $failed = Failures::last(Failures::MAIL);
         $rows[] = ['label' => __('Pochta'), 'value' => $failed ? __('Oxirgi xat yuborilmadi') : ($this->mailWorks() ? __('Yoqilgan') : __('O\'chiq')),

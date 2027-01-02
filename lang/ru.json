@@ -1207,5 +1207,21 @@
     "Qanday fayl olinadi": "Какие файлы принимать",
     "Eng katta hajmi": "Максимальный размер",
     "Nechta fayl": "Сколько файлов",
-    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Файлы хранятся в заявке, скачать их может только сотрудник с доступом к заявкам. На этом хостинге один файл до :value МБ."
+    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Файлы хранятся в заявке, скачать их может только сотрудник с доступом к заявкам. На этом хостинге один файл до :value МБ.",
+    "Oxirgisi olinmadi": "Последняя не создана",
+    "Avtomatik zaxira olinmadi": "Автоматическая копия не создана",
+    "Diskda joy yetmaydi: :value MB bo'sh.": "Не хватает места на диске: свободно :value МБ.",
+    "Har kuni": "Каждый день",
+    "Har hafta": "Каждую неделю",
+    "Har oy": "Каждый месяц",
+    "Jadval": "Расписание",
+    "Avtomatik zaxira": "Автоматическая копия",
+    "Cron kerak emas: tunda, soat 03:00 dan keyin saytga birinchi kirilganda olinadi.": "Cron не нужен: копия создаётся при первом посещении сайта после 03:00.",
+    "Soat 03:00 dan keyin panelga birinchi kirilganda olinadi. Hostingda cron bo'lsa, soatiga bir marta shu buyruqni qo'ying: :value": "Создаётся при первом входе в панель после 03:00. Если на хостинге есть cron, запускайте раз в час команду: :value",
+    "Qachon": "Когда",
+    "Nechta nusxa saqlansin": "Сколько копий хранить",
+    "Eskisi o'chadi. Qo'lda olingan nusxalarga tegilmaydi.": "Старые удаляются. Копии, созданные вручную, не затрагиваются.",
+    "Ko'p joy oladi: har nusxada hamma rasm takrorlanadi.": "Занимает много места: в каждой копии повторяются все изображения.",
+    "Avtomatik: :every. Keyingisi :date dan keyin.": "Автоматически: :every. Следующая после :date.",
+    "Avtomatik zaxira o'chiq. Uni \"Jadval\" tugmasidan yoqing.": "Автоматическая копия выключена. Включите её кнопкой «Расписание»."
 }

@@ -13,7 +13,10 @@ Korporativ saytlar uchun ko'p tilli CMS. Laravel 13 va Filament 5 asosida. Oddiy
 - Beshta rol: super administrator, administrator, muharrir, muallif, SEO mutaxassisi
 - ZIP orqali o'rnatiladigan temalar va tema sozlamalari
 - Blade sayt yoki faqat o'qish uchun API (Next.js, React)
-- Brauzerdagi o'rnatgich, bosqichli zaxira nusxa, hosting tekshiruvi
+- Kerakli saytda yoqiladigan "Keys-stadi" va "Vakansiya" bo'limlari, har turga o'z maydonlari
+- Sayt ichida qidiruv, ikki bosqichli kirish, formalarda fayl va captcha
+- Google Analytics, Yandex Metrika va Tag Manager ID orqali, cookie roziligi
+- Brauzerdagi o'rnatgich, qo'lda yoki jadval bo'yicha zaxira nusxa, hosting tekshiruvi
 - Admin paneldan imzolangan ZIP bilan yangilash; xato chiqsa, fayllar va baza eski holatga o'zi qaytadi
 
 ## Talablar
