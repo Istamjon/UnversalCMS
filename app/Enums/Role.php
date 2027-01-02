@@ -25,9 +25,9 @@ enum Role: string
     public function abilities(): array
     {
         return match ($this) {
-            self::SuperAdmin => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'seo.manage', 'media.manage', 'structure.manage', 'submissions.manage', 'users.manage', 'settings.manage', 'system.manage'],
-            self::Admin => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'seo.manage', 'media.manage', 'structure.manage', 'submissions.manage', 'users.manage', 'settings.manage'],
-            self::Editor => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'media.manage', 'structure.manage', 'submissions.manage'],
+            self::SuperAdmin => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'seo.manage', 'media.manage', 'structure.manage', 'forms.manage', 'submissions.manage', 'users.manage', 'settings.manage', 'system.manage'],
+            self::Admin => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'seo.manage', 'media.manage', 'structure.manage', 'forms.manage', 'submissions.manage', 'users.manage', 'settings.manage'],
+            self::Editor => ['content.view', 'content.edit', 'content.publish', 'content.delete', 'seo.edit', 'media.manage', 'structure.manage', 'forms.manage', 'submissions.manage'],
             self::Author => ['content.view', 'content.own', 'media.upload'],
             self::Seo => ['content.view', 'seo.edit', 'seo.manage'],
         };

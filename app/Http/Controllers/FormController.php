@@ -2,53 +2,90 @@
 
 namespace App\Http\Controllers;
 
+use App\Cms\Forms\FormSchema;
+use App\Cms\Forms\FormSubmitter;
 use App\Cms\Languages;
-use App\Cms\Panel\Failures;
 use App\Cms\Seo\SeoResolver;
-use App\Cms\Settings;
 use App\Cms\Theme\Site;
+use App\Models\Form;
 use App\Models\FormSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 /**
- * Aloqa formasi. Sahifa keshlangani uchun sessiya va CSRF ishlatilmaydi:
+ * Sayt formalari. Sahifa keshlangani uchun sessiya va CSRF ishlatilmaydi:
  * himoya yashirin maydon, shifrlangan vaqt belgisi va so'rovlar limiti orqali.
  */
 class FormController extends Controller
 {
+    /** Formalar bo'limida tuzilgan forma. */
+    public function submit(Request $request, Form $form)
+    {
+        $locale = $this->locale($request);
+        $result = FormSubmitter::check($form, $request->all(), $locale);
+        if ($result['errors']) {
+            // JS'siz xatolar alohida sahifada chiqadi, qaysi maydonniki ekani ko'rinsin
+            $labels = array_column($form->fields(), 'label', 'key');
+            $errors = $request->expectsJson() ? $result['errors'] : array_map(fn (array $list, string $key) => FormSchema::say($labels[$key] ?? [], $locale).': '.$list[0], $result['errors'], array_keys($result['errors']));
+
+            return $this->reply($request, $locale, false, __('site.form.error'), $errors, ['step' => $result['step']]);
+        }
+        $success = FormSchema::say($form->settings['success'] ?? [], $locale) ?: __('site.form.success');
+        $redirect = FormSchema::say($form->settings['redirect'] ?? [], $locale);
+        // Robotga ham "yuborildi" deyiladi, lekin hech narsa saqlanmaydi.
+        if (! $this->looksLikeBot($request)) {
+            FormSubmitter::store($form, $result['values'], $locale, $this->page($request));
+        }
+        if ($redirect !== '' && ! $request->expectsJson()) {
+            return redirect()->away($redirect, 303);
+        }
+
+        return $this->reply($request, $locale, true, $success, [], ['redirect' => $redirect ?: null]);
+    }
+
+    /** Keyingi bosqichga o'tishdan oldingi tekshiruv, hech narsa saqlanmaydi. */
+    public function step(Request $request, Form $form)
+    {
+        $locale = $this->locale($request);
+        $result = FormSubmitter::check($form, $request->all(), $locale, max(0, (int) $request->input('step')));
+
+        return response()->json(['ok' => ! $result['errors'], 'message' => $result['errors'] ? __('site.form.error') : '', 'errors' => (object) $result['errors']], $result['errors'] ? 422 : 200);
+    }
+
+    /** O'z aloqa formasi bor temalar uchun eski manzil: maydonlari doim ism, telefon, email va xabar. */
     public function __invoke(Request $request)
     {
-        $locale = in_array($request->input('locale'), Languages::codes(), true) ? $request->input('locale') : Languages::default();
-        app()->setLocale($locale);
-
+        $locale = $this->locale($request);
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'required_without:phone', 'email', 'max:190'],
             'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+()\-\s]{5,}$/'],
             'message' => ['required', 'string', 'max:5000'],
-            'page' => ['nullable', 'string', 'max:500'],
         ], ['required' => __('site.form.required'), 'required_without' => __('site.form.contact_required'), 'email' => __('site.form.bad_email'), 'regex' => __('site.form.bad_phone'), 'max' => __('site.form.too_long')]);
 
         if ($validator->fails()) {
             return $this->reply($request, $locale, false, __('site.form.error'), $validator->errors()->toArray());
         }
-        // Robotga ham "yuborildi" deyiladi, lekin hech narsa saqlanmaydi.
-        if ($this->looksLikeBot($request)) {
-            return $this->reply($request, $locale, true, __('site.form.success'));
+        if (! $this->looksLikeBot($request)) {
+            FormSubmitter::notify(FormSubmission::create([...$validator->validated(), 'form_id' => Form::pick(null)?->id, 'locale' => $locale, 'page_url' => $this->page($request)]));
         }
 
-        $submission = FormSubmission::create([
-            ...collect($validator->validated())->except('page')->all(),
-            'locale' => $locale, 'page_url' => $validator->validated()['page'] ?? null,
-        ]);
-        $this->notify($submission);
-
         return $this->reply($request, $locale, true, __('site.form.success'));
+    }
+
+    private function locale(Request $request): string
+    {
+        $locale = in_array($request->input('locale'), Languages::codes(), true) ? $request->input('locale') : Languages::default();
+        app()->setLocale($locale);
+
+        return $locale;
+    }
+
+    private function page(Request $request): ?string
+    {
+        return is_string($page = $request->input('page')) && $page !== '' ? mb_substr($page, 0, 500) : null;
     }
 
     private function looksLikeBot(Request $request): bool
@@ -57,7 +94,7 @@ class FormController extends Controller
             return true;
         }
         try {
-            $age = time() - (int) Crypt::decryptString((string) $request->input('_t'));
+            $age = time() - (int) Crypt::decryptString(is_string($token = $request->input('_t')) ? $token : '');
         } catch (Throwable) {
             return true;
         }
@@ -65,33 +102,10 @@ class FormController extends Controller
         return $age < 2 || $age > 172800;
     }
 
-    private function notify(FormSubmission $s): void
-    {
-        $to = Settings::get('contact.recipient') ?: Settings::get('org.email');
-        if (! $to) {
-            return;
-        }
-        try {
-            $rows = array_filter(['Ism' => $s->name, 'Email' => $s->email, 'Telefon' => $s->phone, 'Sahifa' => $s->page_url]);
-            $text = "Saytdan yangi ariza\n\n".implode("\n", array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($rows), $rows))."\n\n{$s->message}";
-            Mail::raw($text, function ($mail) use ($to, $s) {
-                $mail->to($to)->subject('Yangi ariza: '.$s->name);
-                if ($s->email) {
-                    $mail->replyTo($s->email, $s->name);
-                }
-            });
-            Failures::clear(Failures::MAIL);
-        } catch (Throwable $e) {
-            // Ariza bazada saqlangan, pochta xatosi mijozga ko'rinmaydi.
-            Failures::record(Failures::MAIL, $e->getMessage());
-            Log::error('Ariza xabari yuborilmadi: '.$e->getMessage());
-        }
-    }
-
-    private function reply(Request $request, string $locale, bool $ok, string $message, array $errors = [])
+    private function reply(Request $request, string $locale, bool $ok, string $message, array $errors = [], array $extra = [])
     {
         if ($request->expectsJson()) {
-            return response()->json(['ok' => $ok, 'message' => $message, 'errors' => $errors], $ok ? 200 : 422);
+            return response()->json(['ok' => $ok, 'message' => $message, 'errors' => $errors, ...$extra], $ok ? 200 : 422);
         }
 
         return response()->view('theme::form-result', [

@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Cms\Content\EntryPresenter;
 use App\Cms\Content\PreviewToken;
 use App\Cms\Content\Urls;
+use App\Cms\Forms\FormPresenter;
+use App\Cms\Forms\FormSchema;
+use App\Cms\Forms\FormSubmitter;
 use App\Cms\Languages;
 use App\Cms\Seo\RedirectService;
 use App\Cms\Theme\Site;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
+use App\Models\Form;
 use App\Models\Menu;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Faqat o'qish uchun API. Har bir so'rov live() orqali o'tadi, qoralama hech qachon chiqmaydi. */
+/** API: kontent faqat o'qiladi va live() orqali o'tadi, qoralama hech qachon chiqmaydi. Yozadigan yagona so'rov forma javobi. */
 class ApiController extends Controller
 {
     private function locale(Request $request): string
@@ -89,6 +93,44 @@ class ApiController extends Controller
         abort_unless((bool) $t, 404);
 
         return response()->json(['data' => EntryPresenter::full($t), 'preview' => true])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function forms(Request $request)
+    {
+        $locale = $this->locale($request);
+
+        return response()->json(['data' => Form::orderBy('id')->get()->map(fn (Form $f) => FormPresenter::toApi($f, $locale))->all()]);
+    }
+
+    public function form(Request $request, Form $form)
+    {
+        return response()->json(['data' => FormPresenter::toApi($form, $this->locale($request))]);
+    }
+
+    /**
+     * Tashqi sayt serveri javoblarni shu yerga yuboradi: {locale, page, values: {...}, step?}.
+     * step berilsa, faqat shu bosqich tekshiriladi va hech narsa saqlanmaydi. Robotlar uchun values.website bo'sh kelishi kerak.
+     */
+    public function submitForm(Request $request, Form $form)
+    {
+        $data = $request->validate(['locale' => ['nullable', Rule::in(Languages::codes())], 'page' => ['nullable', 'string', 'max:500'], 'step' => ['nullable', 'integer', 'min:0'], 'values' => ['present', 'array']]);
+        $locale = $data['locale'] ?? Languages::default();
+        $step = isset($data['step']) ? (int) $data['step'] : null;
+        $result = FormSubmitter::check($form, $data['values'], $locale, $step);
+        if ($result['errors']) {
+            return response()->json(['ok' => false, 'message' => __('site.form.error', [], $locale), 'errors' => $result['errors'], 'step' => $result['step']], 422);
+        }
+        if ($step !== null) {
+            return response()->json(['ok' => true]);
+        }
+        if (empty($data['values']['website'])) {
+            FormSubmitter::store($form, $result['values'], $locale, $data['page'] ?? null);
+        }
+
+        return response()->json([
+            'ok' => true, 'message' => FormSchema::say($form->settings['success'] ?? [], $locale) ?: __('site.form.success', [], $locale),
+            'redirect' => FormSchema::say($form->settings['redirect'] ?? [], $locale) ?: null,
+        ]);
     }
 
     public function redirects()

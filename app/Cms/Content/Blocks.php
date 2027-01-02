@@ -2,9 +2,11 @@
 
 namespace App\Cms\Content;
 
+use App\Cms\Forms\FormPresenter;
 use App\Cms\Theme\LazyLoad;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
+use App\Models\Form;
 use App\Models\Media;
 use Illuminate\Support\Collection;
 
@@ -44,6 +46,9 @@ class Blocks
             if (($block['type'] ?? '') === 'entries') {
                 $data['items'] = static::latest($data['type'] ?? 'post', $locale, (int) ($data['limit'] ?? 3))
                     ->map(fn (EntryTranslation $t) => EntryPresenter::summary($t))->all();
+            }
+            if (($block['type'] ?? '') === 'contact_form' && ($form = Form::pick($data['form_id'] ?? null))) {
+                $data['form'] = FormPresenter::toApi($form, $locale);
             }
 
             return ['type' => $block['type'] ?? '', 'data' => $data];

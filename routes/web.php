@@ -18,6 +18,7 @@ Route::middleware('web')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/preview/{translation}', PreviewController::class)->name('preview')->whereNumber('translation');
         Route::get('/preview/draft/{type}/{locale}/{entry?}', [PreviewController::class, 'draft'])->name('preview.draft')->whereNumber('entry');
+        Route::get('/preview/form/{form}/{locale}', [PreviewController::class, 'form'])->name('preview.form')->whereNumber('form');
         Route::get('/system/backups/{file}', [SystemController::class, 'backup'])->name('backup.download')->where('file', '[A-Za-z0-9_\-]+\.zip');
     });
 });
@@ -29,10 +30,17 @@ Route::prefix('api/v1')->middleware(['cms.key', SubstituteBindings::class])->gro
     Route::get('resolve', [ApiController::class, 'resolve']);
     Route::get('preview', [ApiController::class, 'preview']);
     Route::get('redirects', [ApiController::class, 'redirects']);
+    Route::get('forms', [ApiController::class, 'forms']);
+    Route::get('forms/{form:key}', [ApiController::class, 'form']);
+    Route::post('forms/{form:key}', [ApiController::class, 'submitForm']);
 });
 
 // Ochiq sayt sessiya ochmaydi: sahifalar to'liq keshlanadi.
 Route::post('/forms/contact', FormController::class)->middleware('throttle:10,1')->name('forms.contact');
+Route::middleware(SubstituteBindings::class)->group(function () {
+    Route::post('/forms/{form:key}/submit', [FormController::class, 'submit'])->middleware('throttle:10,1,form-submit')->name('forms.submit');
+    Route::post('/forms/{form:key}/step', [FormController::class, 'step'])->middleware('throttle:60,1,form-step')->name('forms.step');
+});
 Route::get('/robots.txt', [SiteController::class, 'robots']);
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->middleware('cms.cache');
 Route::get('/sitemap-{type}-{page}.xml', [SiteController::class, 'sitemapFile'])->middleware('cms.cache')->whereNumber('page');

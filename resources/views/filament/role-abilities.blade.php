@@ -10,6 +10,7 @@
             'media.upload' => [__('Fayl yuklash'), __('Media kutubxonasiga qo\'shadi va o\'z fayllarini tahrirlaydi')],
             'media.manage' => [__('Medianing hammasi'), __('Papkalar, boshqalarning fayllari va o\'chirish')],
             'structure.manage' => [__('Menyu va kategoriyalar'), ''],
+            'forms.manage' => [__('Formalar'), __('Formalarni tuzadi va ko\'rinishini sozlaydi')],
             'submissions.manage' => [__('Arizalar'), __('Mijozlarning ism va aloqa ma\'lumotini ko\'radi')],
             'seo.manage' => [__('Redirectlar'), ''],
         ],
