@@ -29,7 +29,7 @@
             <template x-if="{{ $v }}.info.path"><p class="cms-node-path"><a x-bind:href="{{ $v }}.info.path" target="_blank" rel="noopener" x-text="{{ $v }}.info.path"></a></p></template>
             <div class="cms-node-labels">
                 @foreach ($languages as $code => $name)
-                    <label class="cms-field"><span>{{ Languages::mark($code) }} {{ $name }}</span><input type="text" maxlength="120" x-model="{{ $v }}.label[@js($code)]" x-bind:placeholder="hint({{ $v }}, @js($code))" x-on:input="delete errors[{{ $v }}.id]"></label>
+                    <label class="cms-field cms-field-lang"><span class="fi-sr-only">{{ $name }}</span>{{ Languages::mark($code) }}<input type="text" maxlength="120" x-model="{{ $v }}.label[@js($code)]" x-bind:placeholder="hint({{ $v }}, @js($code))" x-on:input="delete errors[{{ $v }}.id]"></label>
                 @endforeach
             </div>
             <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" x-model="{{ $v }}.new_tab"><span>{{ __('Yangi oynada ochilsin') }}</span></label>

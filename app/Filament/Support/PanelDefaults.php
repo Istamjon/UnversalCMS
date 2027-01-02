@@ -8,6 +8,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Table;
@@ -27,6 +28,8 @@ class PanelDefaults
         DeleteAction::configureUsing(fn (DeleteAction $action) => $action->modalDescription(__('Tiklab bo\'lmaydi.')));
         ForceDeleteAction::configureUsing(fn (ForceDeleteAction $action) => $action->modalDescription(__('Tiklab bo\'lmaydi.')));
         FileUpload::configureUsing(fn (FileUpload $field) => $field->placeholder(__('Faylni shu yerga tashlang yoki :choose', ['choose' => '<span class="filepond--label-action">'.__('tanlang').'</span>'])));
+        // Brauzer saqlangan login yoki manzilni begona maydonga yozib qo'ymasin. Kirish va parol maydonlari o'zinikini belgilaydi.
+        TextInput::configureUsing(fn (TextInput $input) => $input->autocomplete(false));
         // "Yo'q" xato emas: qizil belgi o'rniga kulrang chiziqcha.
         IconColumn::configureUsing(fn (IconColumn $column) => $column->falseIcon(Heroicon::Minus)->falseColor('gray'));
     }

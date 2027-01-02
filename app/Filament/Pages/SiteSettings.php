@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages;
 
-use App\Cms\Languages;
 use App\Cms\Media\MediaService;
 use App\Cms\PageCache;
 use App\Cms\Panel\Failures;
 use App\Cms\Settings;
+use App\Filament\Support\InLanguage;
 use App\Filament\Support\MediaSelect;
 use App\Filament\Support\SettingsPage;
 use App\Models\Entry;
@@ -20,7 +20,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -107,8 +106,8 @@ class SiteSettings extends SettingsPage
 
     public function form(Schema $schema): Schema
     {
-        $each = fn (string $key, string $label, ?\Closure $make = null) => Fieldset::make($label)->columnSpanFull()->columns(3)->schema(
-            collect(Languages::options())->map(fn ($name, $code) => ($make ? $make(self::k($key).'.'.$code) : TextInput::make(self::k($key).'.'.$code)->maxLength(200))->label(Languages::mark($code))->validationAttribute($name))->values()->all());
+        $each = fn (string $key, string $label, string $placeholder = '') => InLanguage::fieldset($label,
+            fn (string $code) => TextInput::make(self::k($key).'.'.$code)->maxLength(200)->placeholder($placeholder))->columns(3);
         $f = fn (string $key) => self::k($key);
         $optimize = fn (Get $get) => (bool) $get($f('media.optimize'));
         $size = fn (string $key, string $label) => TextInput::make($f($key))->label($label)->integer()->minValue(160)->maxValue(4000)->required()->suffix('px')
@@ -138,9 +137,9 @@ class SiteSettings extends SettingsPage
                 ]),
                 Tab::make(__('SEO'))->columns(2)->schema([
                     Toggle::make($f('seo.discourage'))->label(__('Saytni qidiruvdan yopish'))->helperText(__('Yoqilsa, butun sayt noindex bo\'ladi.'))->columnSpanFull(),
-                    $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.post', __('Title: postlar'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), '{title} | {site}'),
+                    $each('seo.template.post', __('Title: postlar'), '{title} | {site}'),
+                    $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), '{title} | {site}'),
                     MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
                     Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText(__('Sitemap avtomatik qo\'shiladi.'))->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
@@ -150,7 +149,7 @@ class SiteSettings extends SettingsPage
                         ->helperText(__('Bo\'sh bo\'lsa, Aloqa bo\'limidagi ochiq email ishlatiladi')),
                     TextInput::make($f('mail.host'))->label(__('SMTP host'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required(),
                     TextInput::make($f('mail.port'))->label(__('Port'))->integer()->minValue(1)->maxValue(65535)->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
-                    TextInput::make($f('mail.username'))->label(__('Foydalanuvchi'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->autocomplete('off'),
+                    TextInput::make($f('mail.username'))->label(__('Foydalanuvchi'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp'),
                     TextInput::make($f('mail.password'))->label(__('Parol'))->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
                         ->placeholder(fn () => Settings::get('mail.password') ? __('Saqlangan') : ''),
                 ]),
@@ -161,7 +160,7 @@ class SiteSettings extends SettingsPage
                     TextInput::make($f('site.preview_path'))->label(__('Preview yo\'li'))->placeholder('/api/preview')->startsWith('/')
                         ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless')->helperText(__('?token= avtomatik qo\'shiladi')),
                     TextInput::make($f('webhook.url'))->label(__('Webhook URL'))->url()->helperText(__('Kontent o\'zgarganda POST yuboriladi')),
-                    TextInput::make($f('webhook.secret'))->label(__('Webhook kaliti'))->password()->revealable()->minLength(16)->autocomplete('off')
+                    TextInput::make($f('webhook.secret'))->label(__('Webhook kaliti'))->password()->revealable()->minLength(16)->autocomplete('new-password')
                         ->placeholder(fn () => Settings::get('webhook.secret') ? __('Saqlangan') : '')->helperText(__('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi')),
                 ]),
                 Tab::make(__('Media'))->schema([

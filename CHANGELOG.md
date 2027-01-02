@@ -29,6 +29,8 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Sozlamalar: rasmlarni siqish, sifati, nusxa o'lchamlari, saqlash joyi, eski rasmlarni qayta ishlash, rasm, video va xaritalarni kechiktirib yuklash
 - Matn ichidagi rasmlar ham kichik nusxalardan foydalanadi. Standart tema 1.4.0
 - Parolni tiklash xati o'zbekcha, ariza xatida bo'sh satrlar chiqmaydi
+- Bayroqlar: ro'yxatlarda rangli nuqtasiz (nashr qilinmagani xira), har til maydonida o'z qatorida, "Holat" yonida yo'q
+- Brauzer saqlangan login yoki emailni panel maydonlariga o'zi yozmaydi
 - Menyu havolasi tekshiriladi: `sayt.uz` ga `https://` qo'shiladi, noto'g'ri manzil saqlanmaydi
 - Saytda ota band ko'rinmasa, ichki bandlari yo'qolmaydi. Tarjimasiz havola asosiy tildagi matni bilan chiqadi
 - Standart tema 1.6.0: yuqori va pastki menyuda uch daraja, pastki menyuda yangi oynada ochish, ichki menyu ekrandan chiqib ketmaydi, Escape yopadi

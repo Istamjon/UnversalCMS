@@ -165,7 +165,7 @@ abstract class EntryResource extends Resource
                 Group::make([
                     Section::make(__('Nashr'))->schema([
                         View::make('filament.entry-state')->viewData(['type' => static::type()]),
-                        ToggleButtons::make('status')->label(fn ($livewire) => new HtmlString(__('Holat :value', ['value' => Languages::mark($livewire->lang)])))->validationAttribute(__('holat'))->required()->default('draft')
+                        ToggleButtons::make('status')->label(__('Holat'))->validationAttribute(__('holat'))->required()->default('draft')
                             ->grouped()->disabled($locked)
                             ->options(fn ($state) => $user->allows('content.publish', static::type()) || in_array($state, ['published', Status::Published], true)
                                 ? Status::class : ['draft' => __('Qoralama'), 'review' => __('Tekshiruvda')]),
@@ -191,7 +191,7 @@ abstract class EntryResource extends Resource
                             Select::make('categories')->label(__('Kategoriyalar'))->multiple()->disabled($locked)->placeholder(__('Tanlang'))
                                 ->options(fn () => Category::with('translations')->orderBy('sort')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()]))
                                 ->createOptionForm(fn () => $user->can('create', Category::class) ? [
-                                    TextInput::make('name')->label(fn ($livewire) => new HtmlString(__('Nomi :value', ['value' => Languages::mark($livewire->lang)])))->validationAttribute(__('nomi'))->required()->maxLength(160)->autofocus(),
+                                    TextInput::make('name')->label(__('Nomi'))->prefix(fn ($livewire) => Languages::mark($livewire->lang), isInline: true)->validationAttribute(__('nomi'))->required()->maxLength(160)->autofocus(),
                                 ] : null)
                                 ->createOptionUsing(fn (array $data, $livewire) => CategoryResource::persist(new Category, ['sort' => Category::max('sort') + 1, 't' => [$livewire->lang => ['name' => $data['name']]]])->id)
                                 ->createOptionAction(fn (Action $action) => $action->label(__('Yangi kategoriya'))->tooltip(__('Yangi kategoriya'))->modalHeading(__('Yangi kategoriya'))->modalSubmitActionLabel(__('Qo\'shish'))->modalWidth('md')),

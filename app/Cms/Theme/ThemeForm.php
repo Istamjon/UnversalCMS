@@ -2,14 +2,13 @@
 
 namespace App\Cms\Theme;
 
-use App\Cms\Languages;
+use App\Filament\Support\InLanguage;
 use App\Filament\Support\MediaSelect;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 
@@ -30,8 +29,11 @@ class ThemeForm
         $label = __($f['label'] ?? $f['key']);
         if (! empty($f['translatable'])) {
             $default = $f['default'] ?? null;
-            $field = Fieldset::make($label)->columnSpanFull()->schema(collect(Languages::options())
-                ->map(fn ($name, $code) => static::input($f, $f['key'].'.'.$code, $name)->placeholder(is_array($default) ? ($default[$code] ?? null) : $default))->values()->all());
+            $field = InLanguage::fieldset($label, function (string $code) use ($f, $default, $label) {
+                $input = static::input($f, $f['key'].'.'.$code, $label);
+
+                return method_exists($input, 'placeholder') ? $input->placeholder(is_array($default) ? ($default[$code] ?? null) : $default) : $input;
+            });
         } else {
             $field = static::input($f, $f['key'], $label);
             if (array_key_exists('default', $f)) {

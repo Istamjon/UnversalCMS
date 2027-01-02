@@ -101,4 +101,15 @@ class PanelHeaderTest extends TestCase
             $this->assertSame([], array_values(array_diff($texts, array_keys($have))), $locale);
         }
     }
+
+    public function test_flags_share_the_line_of_their_field_and_browsers_do_not_fill_settings(): void
+    {
+        $this->actingAs($this->user());
+        $html = $this->get('/admin/settings')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~fi-sr-only[^>]*>\s*UZ\b.{0,1500}fi-input-wrp-label[^>]*>\s*<img class="cms-flag".{0,900}autocomplete="off"~s', $html);
+        $this->assertStringContainsString('autocomplete="new-password"', $html);
+
+        $page = $this->write($this->user());
+        $this->get("/admin/pages/{$page->entry_id}/edit")->assertOk()->assertDontSee('Holat <img', false);
+    }
 }

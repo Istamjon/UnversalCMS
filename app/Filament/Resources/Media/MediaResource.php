@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Media;
 
 use App\Cms\Languages;
 use App\Cms\Media\MediaUsage;
+use App\Filament\Support\InLanguage;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Media;
 use App\Models\MediaFolder;
@@ -16,7 +17,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -56,8 +56,7 @@ class MediaResource extends Resource
             TextInput::make('name')->label(__('Nomi'))->required()->maxLength(240),
             Select::make('folder_id')->label(__('Papka'))->options(fn () => static::folders())->placeholder(__('Papkasiz'))
                 ->visible(fn () => auth()->user()->allows('media.manage')),
-            Fieldset::make(__('Alt matn'))->columns(1)->visible(fn (?Media $record) => (bool) $record?->isImage())->schema(
-                collect(Languages::options())->map(fn ($name, $code) => TextInput::make('alt.'.$code)->label(Languages::mark($code))->validationAttribute($name)->maxLength(250))->values()->all()),
+            InLanguage::fieldset(__('Alt matn'), fn (string $code) => TextInput::make('alt.'.$code)->maxLength(250))->columns(1)->visible(fn (?Media $record) => (bool) $record?->isImage()),
         ]);
     }
 

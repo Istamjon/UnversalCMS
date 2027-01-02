@@ -6,6 +6,7 @@ use App\Cms\Content\EntryService;
 use App\Cms\Languages;
 use App\Cms\Menus;
 use App\Cms\PageCache;
+use App\Filament\Support\InLanguage;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Category;
 use App\Models\CategoryTranslation;
@@ -14,7 +15,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -44,10 +44,8 @@ class CategoryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            ...collect(Languages::options())->map(fn ($name, $code) => Fieldset::make(Languages::mark($code))->schema([
-                TextInput::make("t.{$code}.name")->label(__('Nomi'))->maxLength(160)->required($code === Languages::default()),
-                TextInput::make("t.{$code}.slug")->label(__('Slug'))->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->helperText(__('Bo\'sh bo\'lsa, nomidan olinadi')),
-            ]))->values()->all(),
+            InLanguage::fieldset(__('Nomi'), fn (string $code) => TextInput::make("t.{$code}.name")->maxLength(160)->required($code === Languages::default()))->columns(1),
+            InLanguage::fieldset(__('Slug'), fn (string $code) => TextInput::make("t.{$code}.slug")->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->placeholder(__('Bo\'sh bo\'lsa, nomidan olinadi')))->columns(1),
             TextInput::make('sort')->label(__('Tartib'))->numeric()->default(0),
         ]);
     }
