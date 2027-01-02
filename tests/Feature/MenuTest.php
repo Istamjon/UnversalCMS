@@ -96,7 +96,9 @@ class MenuTest extends TestCase
         Livewire::actingAs($this->user())->test(EditMenu::class, ['record' => $menu->id])->call('save', [['id' => 'a'] + $this->link('', ['uz' => 'X'])])->assertNotified('Saqlanmadi');
         $this->assertSame([], $menu->fresh()->items);
         $this->assertSame([], Menus::clean([['kind' => 'yoq'], 'matn'])[0]);
-        $this->assertSame([], Menus::clean([$this->link('/1', ['uz' => '1'], [$this->link('/2', ['uz' => '2'], [$this->link('/3', ['uz' => '3'])])])])[0][0]['children'][0]['children']);
+        $deep = Menus::clean([$this->link('/1', ['uz' => '1'], [$this->link('/2', ['uz' => '2'], [$this->link('/3', ['uz' => '3'], [$this->link('/4', ['uz' => '4'])])])])])[0];
+        $this->assertSame('/3', $deep[0]['children'][0]['children'][0]['url']);
+        $this->assertSame([], $deep[0]['children'][0]['children'][0]['children']);
     }
 
     public function test_untranslated_link_falls_back_and_category_follows_its_language(): void
@@ -113,7 +115,7 @@ class MenuTest extends TestCase
     public function test_footer_shows_children_and_new_tab(): void
     {
         $this->menu([$this->link('/a', ['uz' => 'Ota'], [$this->link('https://example.com', ['uz' => 'Bola'], [], true)])], 'footer');
-        $this->get('/yoq')->assertNotFound()->assertSeeInOrder(['>Ota</a><ul>', 'href="https://example.com"', 'target="_blank"', 'Bola'], false);
+        $this->get('/yoq')->assertNotFound()->assertSeeInOrder(['>Ota</a>', 'href="https://example.com"', 'target="_blank"', 'Bola'], false);
     }
 
     public function test_menu_page_rights_and_free_locations(): void
@@ -143,5 +145,19 @@ class MenuTest extends TestCase
         $this->assertSame([], $posts[1]['info']['live']);
         $this->assertSame([], $page->catalog('page', '100%'));
         $this->assertSame(1, Entry::where('type', 'page')->count());
+    }
+
+    public function test_third_level_reaches_the_header_footer_and_api(): void
+    {
+        $tree = [$this->link('/x', ['uz' => 'Xizmatlar'], [$this->link('/d', ['uz' => 'Dizayn'], [$this->link('/l', ['uz' => 'Logotip'])])])];
+        $menu = $this->menu($tree);
+        $this->menu($tree, 'footer');
+
+        $html = preg_replace('/\s+/', ' ', $this->get('/yoq')->assertNotFound()->getContent());
+        $this->assertSame(2, preg_match_all('~>Xizmatlar</a> <ul> ?<li class="has-sub" ?> <a href="/d" *>Dizayn</a> <ul> ?<li *> <a href="/l" *>Logotip</a>~', $html));
+        $this->assertSame('Logotip', (new Site('uz'))->menu('header')[0]['children'][0]['children'][0]['label']);
+
+        Livewire::actingAs($this->user())->test(EditMenu::class, ['record' => $menu->id])->call('save', json_decode(json_encode(Menus::describe($tree)), true))->assertNotified('Saqlandi');
+        $this->assertJsonStringEqualsJsonString(json_encode($tree), json_encode($menu->fresh()->items));
     }
 }

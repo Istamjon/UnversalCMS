@@ -12,6 +12,16 @@
         toggle(false);
         burger.focus();
     });
+    // Ichki menyu ekrandan chiqib ketsa, chapga ochiladi. Escape ochiq ichki menyuni yopadi.
+    const menu = document.querySelector('.menu');
+    const flip = () => menu?.querySelectorAll('.has-sub').forEach((li) => {
+        li.classList.remove('flip');
+        li.classList.toggle('flip', li.lastElementChild.getBoundingClientRect().right > document.documentElement.clientWidth);
+    });
+    flip();
+    ['load', 'resize'].forEach((name) => addEventListener(name, flip));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && ! nav?.classList.contains('open') && menu?.classList.add('shut'));
+    ['mouseover', 'focusin'].forEach((name) => menu?.addEventListener(name, () => menu.classList.remove('shut')));
     document.querySelectorAll('form.form').forEach((form) => {
         // Xabarlar brauzer tilida emas, sayt tilida chiqsin: tekshiruvni server qiladi.
         form.noValidate = true;

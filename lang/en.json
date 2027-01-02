@@ -735,7 +735,7 @@
     "Menyuda bor": "In the menu",
     "Menyuga qo'shish (:count)": "Add to menu (:count)",
     "Menyuga qo'shish": "Add to menu",
-    "Suring yoki tutqichni tanlab, strelkalarni bosing. O'ng strelka bandni ichkariga kiritadi.": "Drag, or focus the handle and use the arrow keys. The right arrow nests the item.",
+    "Suring yoki tutqichni tanlab, strelkalarni bosing. O'ng strelka bandni ichkariga kiritadi, uch darajagacha.": "Drag, or focus the handle and use the arrow keys. The right arrow nests the item, up to three levels.",
     "Menyu bo'sh": "The menu is empty",
     "Ro'yxatdan sahifalarni belgilab qo'shing.": "Tick pages in the list and add them.",
     "Ichiga qo'yish": "Drop inside",

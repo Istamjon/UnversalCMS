@@ -273,7 +273,8 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsMenu', (config) =
             }
         },
         used(row) {
-            return this.items.some((i) => [i, ...i.children].some((n) => n.kind !== 'url' && this.code(n) === this.code(row)));
+            const has = (list) => list.some((n) => (n.kind !== 'url' && this.code(n) === this.code(row)) || has(n.children));
+            return has(this.items);
         },
         push(rows) {
             const items = stamp(plain(rows));
@@ -312,17 +313,30 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsMenu', (config) =
             if (node.info.gone) return false;
             return node.kind === 'url' ? ! node.label[code]?.trim() : node.info.live.length > 0 && ! node.info.live.includes(code);
         },
+        level(id) {
+            const { parent } = this.find(id);
+            return parent ? this.level(parent.id) + 1 : 1;
+        },
+        height(node) {
+            return 1 + Math.max(0, ...node.children.map((c) => this.height(c)));
+        },
+        /* Band ichkilari bilan birga shu otaning ichiga sig'adimi */
+        fits(id, parent) {
+            const { node } = this.find(id);
+            return id !== parent && ! this.find(parent, node.children) && this.level(parent) + this.height(node) <= config.depth;
+        },
         can(id, way) {
             const at = this.find(id);
             if (! at) return false;
-            return { up: at.index > 0, down: at.index < at.list.length - 1, in: ! at.parent && at.index > 0 && ! at.node.children.length, out: !! at.parent }[way];
+            return { up: at.index > 0, down: at.index < at.list.length - 1, in: at.index > 0 && this.fits(id, at.list[at.index - 1].id), out: !! at.parent }[way];
         },
         move(id, way) {
             if (! this.can(id, way)) return;
             const { node, list, index, parent } = this.find(id);
+            const up = way === 'out' ? this.find(parent.id) : null;
             list.splice(index, 1);
             if (way === 'in') list[index - 1].children.push(node);
-            else if (way === 'out') this.items.splice(this.items.indexOf(parent) + 1, 0, node);
+            else if (way === 'out') up.list.splice(up.index + 1, 0, node);
             else list.splice(index + (way === 'up' ? -1 : 1), 0, node);
             this.say(id);
         },
@@ -347,12 +361,12 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsMenu', (config) =
         sortable(el) {
             const self = this, rows = (list) => [...list.children].filter((c) => c.matches('li'));
             Sortable.create(el, {
-                group: { name: 'cms-menu', put: (to, from, item) => ! to.el.dataset.parent || (item.dataset.id !== to.el.dataset.parent && ! self.find(item.dataset.id)?.node.children.length) },
+                group: { name: 'cms-menu', put: (to, from, item) => ! to.el.dataset.parent || self.fits(item.dataset.id, to.el.dataset.parent) },
                 draggable: 'li', handle: '.cms-node-grip', animation: 150, forceFallback: true, fallbackOnBody: true, fallbackTolerance: 4, swapThreshold: .6, emptyInsertThreshold: 8, ghostClass: 'is-ghost',
                 // Sichqoncha ortidan yuradigan nusxani Alpine ishga tushirmasin
                 onChoose: ({ item }) => item.setAttribute('x-ignore', ''),
                 onUnchoose: ({ item }) => item.removeAttribute('x-ignore'),
-                onStart: () => { self.dragging = true; self.open = null; },
+                onStart: ({ item }) => { self.dragging = item.dataset.id; self.open = null; },
                 onEnd({ item, from, to, oldDraggableIndex: old, newDraggableIndex: now }) {
                     self.dragging = false;
                     // Element joyiga qaytadi, ro'yxatni Alpine o'zi chizadi

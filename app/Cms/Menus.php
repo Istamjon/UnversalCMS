@@ -13,11 +13,11 @@ use Illuminate\Support\Collection;
 
 /**
  * Menyu bandlari: muharrirga tayyorlash, saqlashdan oldin tekshirish va qayerda ishlatilganini topish.
- * Saqlanadigan shakl: kind (entry, archive, category, url), unga mos kalit, label, new_tab, children. Ikki daraja.
+ * Saqlanadigan shakl: kind (entry, archive, category, url), unga mos kalit, label, new_tab, children. Uch daraja.
  */
 class Menus
 {
-    public const DEPTH = 2;
+    public const DEPTH = 3;
 
     /** @return array<string, string> Faol tema belgilagan joylar */
     public static function locations(): array

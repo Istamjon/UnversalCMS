@@ -14,18 +14,7 @@
         <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span></span><b class="sr">{{ __('site.menu') }}</b></button>
         <nav id="nav" aria-label="{{ __('site.menu') }}">
             <ul class="menu">
-                @foreach ($menu as $item)
-                    <li @class(['has-sub' => $item['children']])>
-                        <a href="{{ $item['url'] }}" @if($item['url'] === $here) aria-current="page" @endif @if($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
-                        @if ($item['children'])
-                            <ul>
-                                @foreach ($item['children'] as $child)
-                                    <li><a href="{{ $child['url'] }}" @if($child['url'] === $here) aria-current="page" @endif @if($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a></li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </li>
-                @endforeach
+                @include('theme::partials.menu', ['items' => $menu])
             </ul>
             @if (count($languages) > 1)
                 <ul class="langs" aria-label="{{ __('site.language') }}">

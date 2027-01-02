@@ -31,11 +31,11 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Parolni tiklash xati o'zbekcha, ariza xatida bo'sh satrlar chiqmaydi
 - Menyu havolasi tekshiriladi: `sayt.uz` ga `https://` qo'shiladi, noto'g'ri manzil saqlanmaydi
 - Saytda ota band ko'rinmasa, ichki bandlari yo'qolmaydi. Tarjimasiz havola asosiy tildagi matni bilan chiqadi
-- Standart tema 1.5.0: pastki menyuda ichki bandlar va yangi oynada ochish
+- Standart tema 1.6.0: yuqori va pastki menyuda uch daraja, pastki menyuda yangi oynada ochish, ichki menyu ekrandan chiqib ketmaydi, Escape yopadi
 
 ### Qo'shildi
 
-- Menyu quruvchi to'liq sahifada: sahifa, post, kategoriya va havolalarni bir yo'la qo'shish, surib yoki klaviatura bilan tartiblash va ichkariga kiritish
+- Menyu quruvchi to'liq sahifada: sahifa, post, kategoriya va havolalarni bir yo'la qo'shish, surib yoki klaviatura bilan tartiblash va ichkariga kiritish, uch darajagacha
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi
 - Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda

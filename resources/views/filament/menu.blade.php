@@ -4,7 +4,7 @@
 @endphp
 <x-filament-panels::page>
     {{-- Mantiq: public/cms/admin.js, cmsMenu --}}
-    <div class="cms-menu" wire:ignore x-data="cmsMenu(@js(['items' => $items, 'main' => $default, 'type' => __('Havola')]))" x-on:keydown.ctrl.s.prevent="save()" x-on:keydown.meta.s.prevent="save()" x-bind:class="dragging && 'is-dragging'">
+    <div class="cms-menu" wire:ignore x-data="cmsMenu(@js(['items' => $items, 'main' => $default, 'type' => __('Havola'), 'depth' => \App\Cms\Menus::DEPTH]))" x-on:keydown.ctrl.s.prevent="save()" x-on:keydown.meta.s.prevent="save()" x-bind:class="dragging && 'is-dragging'">
         <section class="cms-menu-add" x-bind:class="adding && 'is-open'" aria-labelledby="cms-menu-add">
             <h2 id="cms-menu-add"><button type="button" x-on:click="adding = ! adding" x-bind:aria-expanded="adding.toString()" aria-controls="cms-menu-catalog">{{ __('Band qo\'shish') }}{{ generate_icon_html('heroicon-m-chevron-down') }}</button><span>{{ __('Band qo\'shish') }}</span></h2>
             <div id="cms-menu-catalog">
@@ -31,20 +31,9 @@
             </div>
         </section>
         <section class="cms-menu-tree" aria-label="{{ __('Bandlar') }}">
-            <p id="cms-menu-keys" class="cms-note" x-show="items.length">{{ __('Suring yoki tutqichni tanlab, strelkalarni bosing. O\'ng strelka bandni ichkariga kiritadi.') }}</p>
+            <p id="cms-menu-keys" class="cms-note" x-show="items.length">{{ __('Suring yoki tutqichni tanlab, strelkalarni bosing. O\'ng strelka bandni ichkariga kiritadi, uch darajagacha.') }}</p>
             <p class="cms-empty" x-show="! items.length" x-cloak><b>{{ __('Menyu bo\'sh') }}</b>{{ __('Ro\'yxatdan sahifalarni belgilab qo\'shing.') }}</p>
-            <ul class="cms-nodes" data-parent="" x-init="sortable($el)">
-                <template x-for="item in items" x-bind:key="item.id">
-                    <li x-bind:data-id="item.id">
-                        @include('filament.menu-item', ['v' => 'item', 'nested' => false])
-                        <ul class="cms-nodes cms-subnodes" x-bind:data-parent="item.id" x-init="sortable($el)" data-hint="{{ __('Ichiga qo\'yish') }}">
-                            <template x-for="child in item.children" x-bind:key="child.id">
-                                <li x-bind:data-id="child.id">@include('filament.menu-item', ['v' => 'child', 'nested' => true])</li>
-                            </template>
-                        </ul>
-                    </li>
-                </template>
-            </ul>
+            @include('filament.menu-nodes', ['level' => 1, 'list' => 'items', 'parent' => null])
             <p class="fi-sr-only" role="status" x-text="said"></p>
         </section>
         <div class="cms-menu-save">

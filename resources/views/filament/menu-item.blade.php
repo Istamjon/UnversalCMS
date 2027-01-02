@@ -1,4 +1,4 @@
-{{-- Bitta menyu bandi. $v: Alpine o'zgaruvchisining nomi (item yoki child), $nested: ichki bandmi --}}
+{{-- Bitta menyu bandi. $v: Alpine o'zgaruvchisining nomi (node1, node2...), $level: daraja --}}
 @php
     use App\Cms\Languages;
     use function Filament\Support\generate_icon_html;
@@ -34,7 +34,7 @@
             </div>
             <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" x-model="{{ $v }}.new_tab"><span>{{ __('Yangi oynada ochilsin') }}</span></label>
             <div class="cms-node-actions">
-                @foreach (['up' => __('Yuqoriga'), 'down' => __('Pastga'), ...($nested ? ['out' => __('Tashqariga')] : ['in' => __('Ichkariga')])] as $way => $text)
+                @foreach (['up' => __('Yuqoriga'), 'down' => __('Pastga'), ...($level > 1 ? ['out' => __('Tashqariga')] : []), ...($level < \App\Cms\Menus::DEPTH ? ['in' => __('Ichkariga')] : [])] as $way => $text)
                     <button type="button" x-on:click="move({{ $v }}.id, @js($way))" x-bind:disabled="! can({{ $v }}.id, @js($way))">{{ $text }}</button>
                 @endforeach
                 <button type="button" class="is-danger" x-on:click="remove({{ $v }}.id)">{{ __('Olib tashlash') }}</button>
