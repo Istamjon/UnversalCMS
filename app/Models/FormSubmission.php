@@ -10,7 +10,7 @@ class FormSubmission extends Model
     protected $guarded = [];
 
     /** data: javoblar o'sha paytdagi nomlari bilan. Forma keyin o'zgarsa ham, eski ariza o'qiladi. */
-    protected $casts = ['data' => 'array'];
+    protected $casts = ['data' => 'array', 'telegram' => 'array', 'telegram_next_at' => 'datetime'];
 
     public function form(): BelongsTo
     {

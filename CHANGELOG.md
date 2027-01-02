@@ -43,6 +43,10 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Formalar: har formaning o'z CSS kodi. Muharrir rangli, ko'rinishi shu zahoti yangilanadi, xato qator raqami bilan aytiladi. Kod faqat shu formaga ta'sir qiladi va tayyor uslubdan ustun turadi, yomon o'qiladigan rang to'g'rilanmaydi, faqat ogohlantiriladi
+- Formalar: arizalar Telegram botga boradi. Sozlamalarda umumiy bot, har formada o'z boti, chatlari, xabar matni va o'chirish. Sinov tugmasi, chatlarni topish, yetmagan xabarni cron'siz qayta yuborish, arizada yetkazish holati
+- Forma quruvchi: maydonlar formadagi ko'rinishida, qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), yangi maydon qaysi bosqichga tushishini tanlash, tor ustunda ham haqiqiy kompyuter ko'rinishi. Telefonda ochilgan maydon sarlavhasi berkilmaydi, saqlash paytida yozilgan matn yo'qolmaydi
+- Migratsiya: `form_submissions` jadvaliga `telegram` va `telegram_next_at` ustunlari qo'shiladi, eski yozuvlar o'zgarmaydi
 - Formalar bo'limi: 12 turdagi maydon, surib yoki klaviatura bilan joylash, 1-4 ustun, 10 tagacha bosqich, hamma matn har tilda. Tayyor shablonlar: aloqa, qo'ng'iroq so'rash, uch bosqichli loyiha so'rovi
 - Forma uslubi: 6 ta tayyor uslub, rang, maydon turi, o'lcham, burchak, tugma va bosqichlar ko'rinishi, yonida jonli ko'rinish. O'qilmaydigan rang o'zi to'g'rilanadi
 - Har forma uchun alohida email, rahmat xabari yoki ochiladigan sahifa. Arizalarda forma bo'yicha filtr, hamma javob oynada va CSV'da

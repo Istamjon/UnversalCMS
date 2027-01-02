@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Cms\Forms\TelegramBot;
 use App\Cms\Media\MediaService;
 use App\Cms\PageCache;
 use App\Cms\Panel\Failures;
@@ -20,15 +21,18 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Renderless;
@@ -54,7 +58,7 @@ class SiteSettings extends SettingsPage
         'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id',
         'org.legal_name', 'org.email', 'org.phone', 'org.address', 'org.socials', 'contact.recipient',
         'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
-        'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from',
+        'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from', 'telegram.token', 'telegram.chats', 'telegram.api',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
         'media.optimize', 'media.quality', 'media.max_width', 'media.small', 'media.medium', 'media.large', 'media.lazy', 'perf.lazy_iframes',
     ];
@@ -72,6 +76,7 @@ class SiteSettings extends SettingsPage
         }
         $data['mail__password'] = null;
         $data['webhook__secret'] = null;
+        $data['telegram__token'] = null;
         foreach (['cache__pages', 'media__optimize', 'media__lazy', 'perf__lazy_iframes'] as $on) {
             $data[$on] ??= true;
         }
@@ -94,7 +99,7 @@ class SiteSettings extends SettingsPage
             }
         }
         // Maxfiy maydonlar bo'sh qolsa, eskisi saqlanadi. Bazada shifrlangan turadi.
-        foreach (['mail.password', 'webhook.secret'] as $secret) {
+        foreach (['mail.password', 'webhook.secret', 'telegram.token'] as $secret) {
             if (blank($values[$secret] ?? null)) {
                 unset($values[$secret]);
             } else {
@@ -152,6 +157,18 @@ class SiteSettings extends SettingsPage
                     TextInput::make($f('mail.username'))->label(__('Foydalanuvchi'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp'),
                     TextInput::make($f('mail.password'))->label(__('Parol'))->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
                         ->placeholder(fn () => Settings::get('mail.password') ? __('Saqlangan') : ''),
+                ]),
+                Tab::make(__('Telegram'))->id('telegram')->columns(2)->schema([
+                    TextInput::make($f('telegram.token'))->label(__('Bot tokeni'))->password()->revealable()->autocomplete('new-password')->helperText(__('Telegramda @BotFather ga /newbot yozing, u tokenni beradi.'))
+                        ->placeholder(fn () => Settings::get('telegram.token') ? __('Saqlangan') : '')->rules([fn () => fn ($attribute, $value, $fail) => blank($value) || ! ($e = TelegramBot::tokenError(trim($value))) ?: $fail($e)]),
+                    TextInput::make($f('telegram.chats'))->label(__('Chat ID'))->maxLength(300)->placeholder('123456789, -1001234567890')->helperText(__('Arizalar shu chatlarga boradi, vergul bilan ajrating. Avval botga /start yozing yoki uni guruhga qo\'shing.'))
+                        ->rules([fn () => fn ($attribute, $value, $fail) => ! ($e = TelegramBot::chatsError($value)) ?: $fail($e)]),
+                    TextInput::make($f('telegram.api'))->label(__('API manzili'))->url()->startsWith(['https://', 'http://'])->placeholder(TelegramBot::API)->helperText(__('Hosting Telegramni to\'sgan bo\'lsa, o\'z proksi manzilingiz. Token shu manzilga ham boradi.')),
+                    Actions::make([
+                        Action::make('testTelegram')->label(__('Sinov xabari'))->color('gray')->icon(Heroicon::OutlinedPaperAirplane)->action(fn (Get $get) => $this->telegram($get, false)),
+                        Action::make('findChats')->label(__('Chatlarni topish'))->color('gray')->icon(Heroicon::OutlinedMagnifyingGlass)->action(fn (Get $get) => $this->telegram($get, true)),
+                    ])->key('telegramButtons')->columnSpanFull(),
+                    Text::make(__('Bu bot hamma formalar uchun. Har formaning "Yuborish" bo\'limida o\'chirish yoki boshqa bot qo\'yish mumkin.'))->columnSpanFull(),
                 ]),
                 Tab::make(__('Headless'))->id('headless')->columns(2)->schema([
                     Select::make($f('site.mode'))->label(__('Sayt rejimi'))->live()->selectablePlaceholder(false)->options(['blade' => __('Blade tema'), 'headless' => __('Headless (Next.js, React)')]),
@@ -222,6 +239,46 @@ class SiteSettings extends SettingsPage
         $left || PageCache::flush();
 
         return ['last' => $after, 'done' => $done, 'left' => $left];
+    }
+
+    /** Maydonlarda turgan qiymat bilan, saqlamasdan sinaydi. */
+    private function telegram(Get $get, bool $find): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $token = trim((string) $get(self::k('telegram.token'))) ?: TelegramBot::decrypt(Settings::get('telegram.token'));
+        $chats = (string) $get(self::k('telegram.chats'));
+        $bad = fn (string $text) => Notification::make()->danger()->title($find ? __('Topilmadi') : __('Yuborilmadi'))->body(e($text))->persistent()->send();
+        if ($token === '' || $error = TelegramBot::tokenError($token) ?? ($find ? null : TelegramBot::chatsError($chats))) {
+            $bad($error ?? __('Bot tokenini yozing.'));
+
+            return;
+        }
+        $bot = new TelegramBot($token, (string) $get(self::k('telegram.api')));
+        if ($find) {
+            ['chats' => $found, 'error' => $error] = $bot->seen();
+            if ($error || ! $found) {
+                $bad($error ? TelegramBot::explain($error) : __('Hali hech kim yozmagan. Botga /start yuboring yoki uni guruhga qo\'shib, qayta bosing.'));
+
+                return;
+            }
+            Notification::make()->success()->title(__('Keraklisini "Chat ID" ga yozing'))->body(new HtmlString(implode('<br>', array_map(fn (array $c) => e($c['name']).': <b>'.e($c['id']).'</b>', $found))))->persistent()->send();
+
+            return;
+        }
+        if (! $list = TelegramBot::chats($chats)) {
+            $bad(__('Chat ID yozing.'));
+
+            return;
+        }
+        foreach ($list as $chat) {
+            if ($error = $bot->send($chat, e(__('Telegram sozlamalari ishlayapti.')), 8)['error']) {
+                $bad($chat.': '.TelegramBot::explain($error));
+
+                return;
+            }
+        }
+        Failures::clear(Failures::TELEGRAM);
+        Notification::make()->success()->title(__('Sinov xabari yuborildi.'))->send();
     }
 
     /** Pochta serverining inglizcha javobi oldiga nima qilish kerakligini yozadi. */

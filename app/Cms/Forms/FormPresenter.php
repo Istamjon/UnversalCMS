@@ -12,9 +12,16 @@ class FormPresenter
 {
     public static function html(Form $form, Site $site, string $page = '', bool $preview = false): HtmlString
     {
+        $inline = FormStyle::inline($form->style ?? [], $site);
+        // Kod bo'lsa, tanlangan ranglar ham unga ko'chadi: style="" atributi odam yozgan qoidani bosib ketmasin
+        if ($code = FormCss::compile((string) ($form->style['css'] ?? ''), $form->key)['css']) {
+            $code = ($inline ? FormCss::root($form->key).'{'.$inline.'}' : '').$code;
+            $inline = '';
+        }
+
         return new HtmlString(view('forms.form', [
             'form' => $form, 'site' => $site, 'page' => $page, 'preview' => $preview, 'steps' => static::steps($form, $site->locale), 'style' => FormStyle::clean($form->style ?? []),
-            'css' => FormStyle::inline($form->style ?? [], $site), 'button' => static::button($form, $site->locale), 'token' => static::token(), 'hint' => static::hint($form, $site->locale),
+            'css' => $inline, 'code' => $code, 'pulse' => ! $preview && ! TelegramDelivery::detached() && TelegramDelivery::config($form), 'button' => static::button($form, $site->locale), 'token' => static::token(), 'hint' => static::hint($form, $site->locale),
         ])->render());
     }
 
@@ -23,7 +30,7 @@ class FormPresenter
     {
         return [
             'key' => $form->key, 'locale' => $locale, 'steps' => static::steps($form, $locale), 'button' => static::button($form, $locale), 'hint' => static::hint($form, $locale),
-            'style' => [...FormStyle::clean($form->style ?? []), 'variables' => (object) FormStyle::variables($form->style ?? [], new Site($locale))],
+            'style' => [...FormStyle::clean($form->style ?? []), 'css' => FormCss::compile((string) ($form->style['css'] ?? ''), $form->key)['css'], 'variables' => (object) FormStyle::variables($form->style ?? [], new Site($locale))],
         ];
     }
 

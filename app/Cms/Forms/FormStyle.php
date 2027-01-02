@@ -33,6 +33,21 @@ class FormStyle
         return ['site' => __('Sayt uslubi'), 'card' => __('Kartochka'), 'filled' => __('To\'ldirilgan'), 'line' => __('Chiziqli'), 'soft' => __('Och fon'), 'dark' => __('To\'q fon')];
     }
 
+    /** CSS kodida ishlatiladigan nomlar va ularni bosganda yoziladigan namuna. @return list<array{name: string, text: string, code: string}> */
+    public static function hooks(): array
+    {
+        $rows = [
+            ['.cms-form', __('Forma'), "  --cf-accent: #2a6ac6;\n  --cf-radius: 12px;\n  --cf-gap: 20px;\n  padding: 24px;"], ['.cf-label', __('Maydon nomi'), '  font-weight: 600;'],
+            ['.cf-control input, .cf-control textarea, .cf-control select', __('Maydonlar'), "  border: 2px solid var(--cf-border);\n  background: var(--cf-field);"], ['.cf-control input:focus', __('Tanlangan maydon'), '  border-color: var(--cf-accent);'],
+            ['.cf-button', __('Tugma'), "  border-radius: 999px;\n  text-transform: uppercase;"], ['.cf-button:hover', __('Tugma ustida'), '  transform: translateY(-2px);'], ['.cf-back', __('Orqaga tugmasi'), '  opacity: .8;'],
+            ['.cf-choice', __('Variant'), "  padding: 12px;\n  border: 1px solid var(--cf-border);"], ['.cf-help', __('Izoh'), '  font-size: 14px;'], ['.cf-error', __('Xato'), '  color: var(--cf-bad);'],
+            ['.cf-progress', __('Bosqichlar ko\'rinishi'), '  margin-bottom: 32px;'], ['.cf-title', __('Bosqich nomi'), '  font-size: 24px;'], ['.cf-status', __('Rahmat xabari'), '  text-align: center;'],
+            ['@container (max-width: 500px)', __('Telefon'), '  .cf-button { width: 100%; }'],
+        ];
+
+        return array_map(fn (array $r) => ['name' => $r[0], 'text' => $r[1], 'code' => $r[0]." {\n".$r[2]."\n}\n"], $rows);
+    }
+
     /** @return array<string, mixed> */
     public static function clean(array $style): array
     {
@@ -46,6 +61,7 @@ class FormStyle
         $out['radius'] = is_numeric($style['radius'] ?? null) ? min(28, max(0, (int) $style['radius'])) : null;
         $out['frame'] = ! empty($style['frame']);
         $out['shadow'] = ! empty($style['shadow']);
+        $out['css'] = is_string($style['css'] ?? null) && trim($style['css']) !== '' ? $style['css'] : '';
 
         return $out;
     }

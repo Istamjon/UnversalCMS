@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Submissions;
 
+use App\Cms\Forms\TelegramDelivery;
+use App\Cms\Settings;
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Form;
@@ -11,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
@@ -59,6 +62,8 @@ class SubmissionResource extends Resource
             TextColumn::make('contact')->label(__('Aloqa'))->state(fn (FormSubmission $r) => array_values(array_filter([$r->phone, $r->email])))->listWithLineBreaks()->copyable()->searchable(['phone', 'email']),
             TextColumn::make('form.name')->label(__('Forma'))->placeholder('-')->toggleable()->visible(fn () => Form::count() > 1),
             TextColumn::make('message')->label(__('Xabar'))->limit(80)->wrap()->searchable(),
+            TextColumn::make('telegram')->label(__('Telegram'))->badge()->state(fn (FormSubmission $r) => TelegramDelivery::status($r)['text'] ?? null)->color(fn (FormSubmission $r) => TelegramDelivery::status($r)['color'] ?? 'gray')
+                ->tooltip(fn (FormSubmission $r) => TelegramDelivery::status($r)['error'] ?? null)->placeholder('-')->toggleable()->visible(fn () => Settings::get('telegram.token') || FormSubmission::whereNotNull('telegram')->exists()),
             SelectColumn::make('status')->label(__('Holat'))->options($states)->selectablePlaceholder(false),
         ])->filters([
             SelectFilter::make('status')->label(__('Holat'))->options($states),
@@ -67,6 +72,13 @@ class SubmissionResource extends Resource
             ->recordActions([
                 Action::make('read')->label(__('O\'qish'))->icon(Heroicon::OutlinedEye)->modalHeading(fn (FormSubmission $r) => $r->name)->modalSubmitAction(false)->modalCancelActionLabel(__('Yopish'))
                     ->modalContent(fn (FormSubmission $r) => view('filament.submission', ['s' => $r])),
+                Action::make('telegram')->label(__('Telegramga yuborish'))->icon(Heroicon::OutlinedPaperAirplane)->color('gray')->iconButton()->tooltip(__('Telegramga yuborish'))
+                    ->visible(fn (FormSubmission $r) => in_array($r->telegram['state'] ?? '', ['wait', 'failed'], true) && TelegramDelivery::config($r->form))
+                    ->action(function (FormSubmission $record) {
+                        $sent = TelegramDelivery::resend($record);
+                        $note = Notification::make()->title($sent ? __('Yuborildi') : __('Yuborilmadi'))->body($sent ? null : e(TelegramDelivery::status($record)['error'] ?? ''));
+                        ($sent ? $note->success() : $note->danger()->persistent())->send();
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([BulkAction::make('export')->label(__('CSV eksport'))->icon(Heroicon::OutlinedArrowDownTray)->action(fn ($records) => response()->streamDownload(function () use ($records) {

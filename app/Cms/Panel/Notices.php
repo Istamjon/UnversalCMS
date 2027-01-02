@@ -2,6 +2,7 @@
 
 namespace App\Cms\Panel;
 
+use App\Cms\Forms\TelegramBot;
 use App\Cms\Languages;
 use App\Cms\System\Health;
 use App\Enums\EntryType;
@@ -75,9 +76,9 @@ class Notices
             return [];
         }
         $items = [];
-        foreach ([Failures::MAIL => __('Ariza xati emailga yuborilmadi'), Failures::WEBHOOK => __('Webhook yetib bormadi')] as $kind => $title) {
+        foreach ([Failures::MAIL => __('Ariza xati emailga yuborilmadi'), Failures::WEBHOOK => __('Webhook yetib bormadi'), Failures::TELEGRAM => __('Ariza Telegramga yetib bormadi')] as $kind => $title) {
             if ($failed = Failures::last($kind)) {
-                $items[] = ['id' => $kind.$failed['at'], 'kind' => 'problem', 'title' => $title, 'text' => $failed['message'], 'url' => SiteSettings::getUrl(), 'at' => Carbon::createFromTimestamp($failed['at'])];
+                $items[] = ['id' => $kind.$failed['at'], 'kind' => 'problem', 'title' => $title, 'text' => $kind === Failures::TELEGRAM ? TelegramBot::explain($failed['message']) : $failed['message'], 'url' => SiteSettings::getUrl($kind === Failures::TELEGRAM ? ['tab' => 'telegram'] : []), 'at' => Carbon::createFromTimestamp($failed['at'])];
             }
         }
         foreach (static::badChecks() as $label) {

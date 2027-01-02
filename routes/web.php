@@ -37,6 +37,7 @@ Route::prefix('api/v1')->middleware(['cms.key', SubstituteBindings::class])->gro
 
 // Ochiq sayt sessiya ochmaydi: sahifalar to'liq keshlanadi.
 Route::post('/forms/contact', FormController::class)->middleware('throttle:10,1')->name('forms.contact');
+Route::post('/forms/pulse', [FormController::class, 'pulse'])->middleware('throttle:20,1,form-pulse')->name('forms.pulse');
 Route::middleware(SubstituteBindings::class)->group(function () {
     Route::post('/forms/{form:key}/submit', [FormController::class, 'submit'])->middleware('throttle:10,1,form-submit')->name('forms.submit');
     Route::post('/forms/{form:key}/step', [FormController::class, 'step'])->middleware('throttle:60,1,form-step')->name('forms.step');
