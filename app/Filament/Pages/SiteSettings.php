@@ -115,7 +115,7 @@ class SiteSettings extends SettingsPage
 
         return $schema->statePath('data')->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make(__('Sayt'))->columns(2)->schema([
+                Tab::make(__('Sayt'))->id('site')->columns(2)->schema([
                     $each('site.title', __('Sayt nomi')),
                     $each('site.description', __('Sayt tavsifi')),
                     Select::make($f('site.home_id'))->label(__('Bosh sahifa'))->searchable()->placeholder(__('Tanlanmagan'))
@@ -125,7 +125,7 @@ class SiteSettings extends SettingsPage
                     MediaSelect::make($f('site.logo_dark_id'))->label(__('Logotip, qorong\'i mavzu')),
                     MediaSelect::make($f('site.favicon_id'))->label(__('Favicon')),
                 ]),
-                Tab::make(__('Aloqa'))->columns(2)->schema([
+                Tab::make(__('Aloqa'))->id('contact')->columns(2)->schema([
                     TextInput::make($f('org.legal_name'))->label(__('Yuridik nomi'))->maxLength(200),
                     TextInput::make($f('org.phone'))->label(__('Telefon'))->tel()->maxLength(60),
                     TextInput::make($f('org.email'))->label(__('Ochiq email'))->email(),
@@ -135,7 +135,7 @@ class SiteSettings extends SettingsPage
                         TextInput::make('name')->label(__('Nomi'))->required()->maxLength(60), TextInput::make('url')->label(__('Havola'))->url()->required(),
                     ]),
                 ]),
-                Tab::make(__('SEO'))->columns(2)->schema([
+                Tab::make(__('SEO'))->id('seo')->columns(2)->schema([
                     Toggle::make($f('seo.discourage'))->label(__('Saytni qidiruvdan yopish'))->helperText(__('Yoqilsa, butun sayt noindex bo\'ladi.'))->columnSpanFull(),
                     $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), '{title} | {site}'),
                     $each('seo.template.post', __('Title: postlar'), '{title} | {site}'),
@@ -143,7 +143,7 @@ class SiteSettings extends SettingsPage
                     MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
                     Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText(__('Sitemap avtomatik qo\'shiladi.'))->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
-                Tab::make(__('Pochta'))->columns(2)->schema([
+                Tab::make(__('Pochta'))->id('mail')->columns(2)->schema([
                     Select::make($f('mail.mailer'))->label(__('Yuborish usuli'))->live()->selectablePlaceholder(false)->options(['log' => __('O\'chiq (faqat jurnal)'), 'smtp' => __('SMTP'), 'sendmail' => __('Hosting pochtasi (sendmail)')]),
                     TextInput::make($f('mail.from'))->label(__('Kimdan (email)'))->email()->required(fn (Get $get) => $get($f('mail.mailer')) !== 'log' && blank($get($f('org.email'))))
                         ->helperText(__('Bo\'sh bo\'lsa, Aloqa bo\'limidagi ochiq email ishlatiladi')),
@@ -153,7 +153,7 @@ class SiteSettings extends SettingsPage
                     TextInput::make($f('mail.password'))->label(__('Parol'))->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
                         ->placeholder(fn () => Settings::get('mail.password') ? __('Saqlangan') : ''),
                 ]),
-                Tab::make(__('Headless'))->columns(2)->schema([
+                Tab::make(__('Headless'))->id('headless')->columns(2)->schema([
                     Select::make($f('site.mode'))->label(__('Sayt rejimi'))->live()->selectablePlaceholder(false)->options(['blade' => __('Blade tema'), 'headless' => __('Headless (Next.js, React)')]),
                     TextInput::make($f('site.headless_url'))->label(__('Tashqi sayt manzili'))->url()->placeholder('https://example.com')->required(fn (Get $get) => $get($f('site.mode')) === 'headless')
                         ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless'),
@@ -163,7 +163,7 @@ class SiteSettings extends SettingsPage
                     TextInput::make($f('webhook.secret'))->label(__('Webhook kaliti'))->password()->revealable()->minLength(16)->autocomplete('new-password')
                         ->placeholder(fn () => Settings::get('webhook.secret') ? __('Saqlangan') : '')->helperText(__('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi')),
                 ]),
-                Tab::make(__('Media'))->schema([
+                Tab::make(__('Media'))->id('media')->schema([
                     Section::make(__('Rasmlarni siqish'))->compact()->columns(['default' => 1, 'md' => 2])->schema([
                         Toggle::make($f('media.optimize'))->label(__('Yuklanganda avtomatik siqish'))->live()->columnSpanFull()
                             ->helperText(__('Katta rasm kichraytiriladi, yengil WebP nusxalari yaratiladi.')),
@@ -178,7 +178,7 @@ class SiteSettings extends SettingsPage
                     ]),
                     View::make('filament.media-storage'),
                 ]),
-                Tab::make(__('Tezlik'))->schema([
+                Tab::make(__('Tezlik'))->id('speed')->schema([
                     Toggle::make($f('cache.pages'))->label(__('Sahifalar keshi'))->helperText(__('Kontent o\'zgarsa, avtomatik yangilanadi.')),
                     Toggle::make($f('perf.lazy_iframes'))->label(__('Video va xaritalarni kechiktirib yuklash'))->helperText(__('YouTube va xaritalar unga yaqinlashganda yuklanadi.')),
                 ]),

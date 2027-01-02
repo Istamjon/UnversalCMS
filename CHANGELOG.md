@@ -8,7 +8,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 - Admin panel ko'rinishi yangilandi: yon menyu, ranglar, yorug' va qorong'i mavzu, telefon ko'rinishi
 - Panel ranglari: to'q ko'k yon menyu, ko'k tugmalar, och fon, shunga mos qorong'i mavzu
-- Asosiy panel: har bo'lim va til bo'yicha nashr holati, oxirgi o'zgarishlar, tarjima kutayotgan yozuvlar, tezkor tugmalar
+- Asosiy panel: tepada kutayotgan ishlar soni (arizalar, tekshiruv, tarjima; muallifda o'z qoralamalari), to'liq ro'yxatga havolalar, sayt holati (zaxira nusxa, pochta, hosting), yangi sayt uchun boshlash ro'yxati. Har kim faqat o'zi ocha oladigan yozuv va tilni ko'radi, rejadagi matn "saytda" deb sanalmaydi
 - Ro'yxatlar: holat bo'limlari sonlari bilan, sarlavha yonida rasm va manzil
 - Tillar nom yoki kod o'rniga SVG bayroq bilan ko'rsatiladi: admin panelda va saytning til almashtirgichida
 - Yozuv muharriri: sarlavha, til, ko'rib chiqish va saqlash bitta yopishqoq qatorda, qolgani Kontent, Meta va SEO bo'limlarida, holat va umumiy maydonlar o'ng ustunda
@@ -52,6 +52,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish
 - Yozuvlar bo'yicha umumiy qidiruv (Ctrl+K)
 - API kalitini nusxalash tugmasi, arizada telefon va email havolalari
+- Sahifalar va postlar ro'yxatida "Faqat meniki" filtri
 
 ### Olib tashlandi
 

@@ -9,7 +9,6 @@ use App\Enums\Status;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\Pages\SystemHealth;
 use App\Filament\Resources\Submissions\SubmissionResource;
-use App\Filament\Widgets\Overview;
 use App\Models\EntryTranslation;
 use App\Models\FormSubmission;
 use App\Models\User;
@@ -66,7 +65,7 @@ class Notices
             ->latest('updated_at')->limit(self::LIMIT)->get()->map(fn (EntryTranslation $t) => [
                 // Matn qayta o'zgartirilsa, yana yangi bo'ladi
                 'id' => 'r'.$t->id.'-'.$t->updated_at->timestamp, 'kind' => 'review', 'title' => __('Tekshiruv kutmoqda: :title', ['title' => $t->title]),
-                'text' => $t->type->label().', '.(Languages::options()[$t->locale] ?? $t->locale), 'url' => Overview::editUrl($t), 'at' => $t->updated_at,
+                'text' => $t->type->label().', '.(Languages::options()[$t->locale] ?? $t->locale), 'url' => Desk::editUrl($t), 'at' => $t->updated_at,
             ])->all();
     }
 
@@ -81,12 +80,16 @@ class Notices
                 $items[] = ['id' => $kind.$failed['at'], 'kind' => 'problem', 'title' => $title, 'text' => $failed['message'], 'url' => SiteSettings::getUrl(), 'at' => Carbon::createFromTimestamp($failed['at'])];
             }
         }
-        // Tekshiruv diskka yozib ko'radi, har so'rovda takrorlanmasin
-        $bad = Cache::remember('cms.health_bad', 600, fn () => array_column(array_filter((new Health)->checks(), fn ($c) => $c['state'] === 'bad'), 'label'));
-        foreach ($bad as $label) {
+        foreach (static::badChecks() as $label) {
             $items[] = ['id' => 'h'.$label, 'kind' => 'problem', 'title' => __('Hosting muammosi: :name', ['name' => __($label)]), 'text' => __('Salomatlik sahifasida yechimi yozilgan.'), 'url' => SystemHealth::getUrl(), 'at' => null];
         }
 
         return $items;
+    }
+
+    /** Hostingdagi jiddiy kamchiliklar nomi. Tekshiruv diskka yozib ko'radi, har so'rovda takrorlanmasin. @return list<string> */
+    public static function badChecks(): array
+    {
+        return Cache::remember('cms.health_bad', 600, fn () => array_column(array_filter((new Health)->checks(), fn ($c) => $c['state'] === 'bad'), 'label'));
     }
 }

@@ -311,6 +311,7 @@ abstract class EntryResource extends Resource
                 ...(static::type() === EntryType::Post ? [SelectFilter::make('categories')->label(__('Kategoriya'))
                     ->options(fn () => Category::with('translations')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()]))
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->whereHas('categories', fn ($q) => $q->whereKey($data['value'])) : $query)] : []),
+                Filter::make('mine')->label(__('Faqat meniki'))->toggle()->query(fn (Builder $query) => $query->where('user_id', auth()->id())),
                 TrashedFilter::make()->label(__('Savat')),
             ])
             ->recordActions([
