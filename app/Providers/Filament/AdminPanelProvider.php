@@ -15,8 +15,10 @@ use App\Filament\Support\LocalAvatar;
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Widgets\Overview;
 use App\Http\Controllers\LocaleController;
+use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -51,6 +53,9 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile(MyProfile::class, isSimple: false)
+            // Sozlama har so'rovda tekshiriladi, shuning uchun yo'l doim ro'yxatda turadi
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()->codeWindow(2)], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireTwoFactor::class)
             ->breadcrumbs(false)
             ->defaultAvatarProvider(LocalAvatar::class)
             ->brandName('CMS')

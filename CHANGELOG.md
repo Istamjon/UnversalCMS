@@ -66,6 +66,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi
 - Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Ikki bosqichli kirish: telefondagi ilova kodi va zaxira kodlar, profilda yoqiladi. Sozlamalar, Xavfsizlik sahifasida hamma uchun majburiy qilinadi, telefoni yo'qolgan xodimnikini administrator bekor qiladi
 - Panel o'zbek, rus va ingliz tilida, tanlov har foydalanuvchi uchun eslab qolinadi
 - Bildirishnomalar: yangi arizalar, tekshiruv kutayotgan matnlar, yuborilmagan xat va webhook, hosting muammolari. Har kim o'z ruxsatiga mosini ko'radi
 - Rollar sahifasi: rol yaratish, nusxalash va tahrirlash, ruxsatlar sahifa va postlar uchun alohida, tillar bo'yicha cheklov. O'zida yo'q ruxsatni hech kim bera olmaydi, oxirgi bosh administratorni olib tashlab bo'lmaydi

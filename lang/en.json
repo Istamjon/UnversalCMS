@@ -1151,5 +1151,19 @@
     "Maydonni o'chirsangiz, yozuvlardagi qiymati saytda ko'rinmaydi.": "If you delete a field, its values in entries are no longer shown on the site.",
     "Kontent turlari": "Content types",
     "Saytda qidiruv": "Site search",
-    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "A search icon appears in the site header. Noindex pages are not found."
+    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "A search icon appears in the site header. Noindex pages are not found.",
+    "Panelga kirish va formalar himoyasi.": "Protection for panel sign-in and forms.",
+    "Ikki bosqichli kirish": "Two-step sign-in",
+    "Paroldan keyin telefondagi ilova bergan kod so'raladi. Har kim o'z profilida yoqadi.": "After the password, a code from a phone app is asked for. Everyone turns it on in their own profile.",
+    "Profilni ochish": "Open profile",
+    "Hamma uchun majburiy": "Required for everyone",
+    "Hozir :count ta xodimdan :on tasida yoqilgan. Qolganlari keyingi sahifada yoqishi so'raladi.": "Now on for :on of :count users. The rest will be asked to turn it on at the next page.",
+    "Xavfsizlik": "Security",
+    "Ikki bosqichli": "Two-step",
+    "Kodni bekor qilish": "Reset code",
+    "Ikki bosqichli kirish bekor qilinsinmi?": "Reset two-step sign-in?",
+    "Telefoni yo'qolgan xodim uchun. Keyingi kirishda parolning o'zi yetadi, kodni profilida qayta yoqadi.": "For a user who lost their phone. The next sign-in needs only the password, and they turn the code on again in their profile.",
+    "Bekor qilindi": "Reset",
+    "Ikki bosqichli kirish yoqildi": "Two-step sign-in turned on",
+    "Ikki bosqichli kirish o'chirildi": "Two-step sign-in turned off"
 }

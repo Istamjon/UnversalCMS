@@ -1161,5 +1161,19 @@
     "Maydonni o'chirsangiz, yozuvlardagi qiymati saytda ko'rinmaydi.": "Если удалить поле, его значения в записях не будут видны на сайте.",
     "Kontent turlari": "Типы контента",
     "Saytda qidiruv": "Поиск по сайту",
-    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "В шапке сайта появится значок поиска. Страницы noindex не находятся."
+    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "В шапке сайта появится значок поиска. Страницы noindex не находятся.",
+    "Panelga kirish va formalar himoyasi.": "Защита входа в панель и форм.",
+    "Ikki bosqichli kirish": "Двухэтапный вход",
+    "Paroldan keyin telefondagi ilova bergan kod so'raladi. Har kim o'z profilida yoqadi.": "После пароля запрашивается код из приложения на телефоне. Каждый включает его в своём профиле.",
+    "Profilni ochish": "Открыть профиль",
+    "Hamma uchun majburiy": "Обязательно для всех",
+    "Hozir :count ta xodimdan :on tasida yoqilgan. Qolganlari keyingi sahifada yoqishi so'raladi.": "Сейчас включён у :on из :count сотрудников. Остальных попросят включить на следующей странице.",
+    "Xavfsizlik": "Безопасность",
+    "Ikki bosqichli": "Двухэтапный",
+    "Kodni bekor qilish": "Сбросить код",
+    "Ikki bosqichli kirish bekor qilinsinmi?": "Сбросить двухэтапный вход?",
+    "Telefoni yo'qolgan xodim uchun. Keyingi kirishda parolning o'zi yetadi, kodni profilida qayta yoqadi.": "Для сотрудника, потерявшего телефон. При следующем входе хватит пароля, код он включит заново в профиле.",
+    "Bekor qilindi": "Сброшено",
+    "Ikki bosqichli kirish yoqildi": "Двухэтапный вход включён",
+    "Ikki bosqichli kirish o'chirildi": "Двухэтапный вход выключен"
 }
