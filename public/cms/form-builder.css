@@ -67,3 +67,4 @@
 .cms-vb-mid .cms-seg{gap:.5rem}.cms-vb-mid .cms-seg button{min-width:2rem;padding-inline:.5rem}.cms-vb-mid .cms-seg>span{font-weight:400;color:var(--c-mute);font-size:.85rem}
 @media(max-width:900px){.cms-vb:has(.cms-vb-right.is-open) .cms-vb-scroll::after{content:"";display:block;height:50vh}.cms-fb:has(.cms-vb-right.is-open){padding-bottom:50vh}}
 .cms-fb-files{margin-bottom:1rem}.cms-fb-files .cms-check{align-items:flex-start;margin-bottom:.5rem}
+.cms-fb-files .cms-check input{flex:none;margin-top:.15rem}

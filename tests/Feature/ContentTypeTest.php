@@ -138,4 +138,11 @@ class ContentTypeTest extends TestCase
         $key = ApiKey::issue('sinov')[1];
         $this->getJson('/api/v1/entries/vacancy/menejer', ['X-Api-Key' => $key])->assertOk()->assertJsonPath('data.fields.0.key', 'employment')->assertJsonPath('data.expired', false);
     }
+
+    public function test_case_result_has_a_translated_heading(): void
+    {
+        $this->on('case');
+        $this->write($this->user(), ['title' => 'Ofis', 'slug' => 'ofis', 'fields' => ['result' => 'Muddatidan oldin']], type: 'case');
+        $this->get('/cases/ofis')->assertOk()->assertSeeInOrder(['<h2>Natija</h2>', 'Muddatidan oldin'], false)->assertDontSee('site.fields');
+    }
 }
