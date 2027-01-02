@@ -10,16 +10,19 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -51,10 +54,11 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16rem')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::SevenExtraLarge)
-            ->globalSearch(false)
+            ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
             ->unsavedChangesAlerts()
             ->databaseTransactions()
-            ->navigationGroups(['Kontent', 'Arizalar', 'SEO', 'Sozlamalar', 'Tizim'])
+            ->navigationGroups(['Kontent', 'Sozlamalar', NavigationGroup::make('Tizim')->collapsed()])
             ->userMenuItems([
                 Action::make('site')->label('Saytni ochish')->icon(Heroicon::OutlinedGlobeAlt)->url('/', shouldOpenInNewTab: true),
             ])

@@ -10,6 +10,7 @@ use App\Enums\Status;
 use App\Models\Category;
 use App\Models\Entry;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -20,15 +21,20 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -74,6 +80,22 @@ abstract class EntryResource extends Resource
         return $record instanceof Entry ? $record->label() : static::getModelLabel();
     }
 
+    /** @return list<string> */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['translations.title'];
+    }
+
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return static::getEloquentQuery()->whereNull('deleted_at')->with('translations')->latest('updated_at');
+    }
+
+    public static function getGlobalSearchResultsLimit(): int
+    {
+        return 6;
+    }
+
     /** Muallif va SEO mutaxassisi nima qila olishini forma ham ko'rsatadi, tekshiruv esa EntryService ichida. */
     private static function canContent(?Entry $record): bool
     {
@@ -88,56 +110,66 @@ abstract class EntryResource extends Resource
         $user = auth()->user();
 
         return $schema->columns(1)->components([
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
-                Group::make([
-                    Section::make()->schema([
-                        TextInput::make('title')->label('Sarlavha')->required()->maxLength(255)->disabled($locked)
-                            ->live(onBlur: true)
-                            ->afterStateUpdated(function (?string $state, ?string $old, Get $get, Set $set, $livewire) {
-                                // Slug faqat hali saqlanmagan tarjimada sarlavhaga ergashadi.
-                                if (! ($livewire->hasTranslation ?? false) && in_array($get('slug'), [null, '', EntryService::slugify((string) $old)], true)) {
-                                    $set('slug', EntryService::slugify((string) $state));
-                                }
-                            }),
+            Flex::make([
+                Action::make('back')->label(static::type()->plural())->tooltip(static::type()->plural())->icon(Heroicon::ArrowLeft)->iconButton()->color('gray')
+                    ->url(fn () => static::getUrl()),
+                TextInput::make('title')->label('Sarlavha')->hiddenLabel()->placeholder('Sarlavhani yozing')->required()->maxLength(255)->disabled($locked)
+                    ->extraFieldWrapperAttributes(['class' => 'cms-title'])
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function (?string $state, ?string $old, Get $get, Set $set, $livewire) {
+                        // Slug faqat hali saqlanmagan tarjimada sarlavhaga ergashadi.
+                        if (! ($livewire->hasTranslation ?? false) && in_array($get('slug'), [null, '', EntryService::slugify((string) $old)], true)) {
+                            $set('slug', EntryService::slugify((string) $state));
+                        }
+                    }),
+                Actions::make(fn ($livewire) => $livewire->editorActions())->key('editor-actions')->grow(false),
+            ])->from('lg')->extraAttributes(['class' => 'cms-editor-bar']),
+            Grid::make(['default' => 1, 'lg' => 3])->extraAttributes(['class' => 'cms-editor'])->schema([
+                Tabs::make('Tahrirlash')->tabs([
+                    Tab::make('Kontent')->schema([
+                        Group::make([
+                            BlockForms::builder()->disabled($locked),
+                            View::make('filament.insert-menu')->visible(fn (?Entry $record) => ! $locked($record)),
+                        ])->extraAttributes(['class' => 'cms-blocks']),
+                    ]),
+                    Tab::make('Meta')->schema([
                         TextInput::make('slug')->label('Manzil (slug)')->maxLength(140)->disabled($locked)->live(onBlur: true)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->validationMessages(['regex' => 'Faqat kichik lotin harflari, raqam va chiziqcha.'])
                             ->helperText('Bo\'sh qoldirsangiz, sarlavhadan yaratiladi.'),
                         Toggle::make('redirect')->label('Eski manzildan 301 yo\'naltirish yaratilsin')->default(true)
                             ->visible(fn (Get $get, $livewire) => ($livewire->liveSlug ?? null) && $get('slug') !== $livewire->liveSlug)
                             ->helperText('Sahifa nashrda. Manzil o\'zgarsa, eski havolalar va qidiruv natijalari shu orqali saqlanadi.'),
-                        Textarea::make('excerpt')->label('Qisqa tavsif')->rows(2)->maxLength(500)->disabled($locked)
+                        Textarea::make('excerpt')->label('Qisqa tavsif')->rows(3)->maxLength(500)->disabled($locked)
                             ->helperText('Ro\'yxatlarda ko\'rinadi va meta description bo\'sh bo\'lsa, o\'rniga ishlatiladi.'),
-                    ]),
-                    Tabs::make()->contained(false)->tabs([
-                        Tab::make('Kontent')->icon(Heroicon::OutlinedDocumentText)->schema([
-                            BlockForms::builder()->disabled($locked),
-                        ]),
-                        Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([static::seoSection()]),
-                    ]),
-                ])->columnSpan(['lg' => 2]),
-                Group::make([
-                    Section::make('Nashr')->schema([
-                        Select::make('status')->label('Holat')->native(false)->required()->default('draft')->selectablePlaceholder(false)->disabled($locked)
-                            ->options(fn ($state) => $user->allows('content.publish') || in_array($state, ['published', Status::Published], true)
-                                ? Status::class : ['draft' => 'Qoralama', 'review' => 'Tekshiruvda']),
-                        DateTimePicker::make('published_at')->label('Nashr vaqti')->seconds(false)->disabled(fn () => ! $user->allows('content.publish'))
-                            ->helperText('Kelajakdagi vaqtni tanlasangiz, sahifa o\'sha paytda o\'zi chiqadi.'),
-                    ]),
-                    Section::make('Barcha tillar uchun umumiy')->schema([
-                        MediaSelect::make('media_id')->label('Asosiy rasm')->disabled($locked),
                         ...(static::type() === EntryType::Page ? [
-                            Select::make('parent_id')->label('Ota sahifa')->searchable()->disabled($locked)
+                            Select::make('parent_id')->label('Ota sahifa')->searchable()->disabled($locked)->helperText('Barcha tillar uchun umumiy.')
                                 ->options(fn (?Entry $record) => Entry::with('translations')->where('type', 'page')->when($record, fn ($q) => $q->whereKeyNot($record->id))->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
                         ] : []),
+                        ...(static::metaFields($locked) ? [
+                            Fieldset::make(static::type()->label().' ma\'lumotlari, barcha tillar uchun umumiy')->columns(2)->schema(static::metaFields($locked)),
+                        ] : []),
+                    ]),
+                    Tab::make('SEO')->schema([static::seoFields()]),
+                ])->columnSpan(['lg' => 2]),
+                Group::make([
+                    View::make('filament.entry-state')->viewData(['type' => static::type()]),
+                    ToggleButtons::make('status')->label(fn ($livewire) => 'Holat, '.(Languages::options()[$livewire->lang] ?? $livewire->lang))->required()->default('draft')
+                        ->grouped()->disabled($locked)
+                        ->options(fn ($state) => $user->allows('content.publish') || in_array($state, ['published', Status::Published], true)
+                            ? Status::class : ['draft' => 'Qoralama', 'review' => 'Tekshiruvda']),
+                    DateTimePicker::make('published_at')->label('Nashr vaqti')->seconds(false)->disabled(fn () => ! $user->allows('content.publish'))
+                        ->helperText('Kelajakdagi vaqtni tanlasangiz, sahifa o\'sha paytda o\'zi chiqadi.'),
+                    Group::make([
+                        Text::make('Barcha tillar uchun umumiy'),
+                        Select::make('user_id')->label('Muallif')->searchable()->visible(fn () => $user->allows('content.edit'))
+                            ->options(fn () => User::orderBy('name')->pluck('name', 'id')),
                         ...(static::type() === EntryType::Post ? [
                             Select::make('categories')->label('Kategoriyalar')->multiple()->disabled($locked)
                                 ->options(fn () => Category::with('translations')->orderBy('sort')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()])),
                         ] : []),
-                        ...static::metaFields($locked),
-                        Select::make('user_id')->label('Muallif')->searchable()->visible(fn () => $user->allows('content.edit'))
-                            ->options(fn () => User::orderBy('name')->pluck('name', 'id')),
-                    ]),
-                ])->columnSpan(['lg' => 1]),
+                        MediaSelect::make('media_id')->label('Asosiy rasm')->disabled($locked),
+                    ])->extraAttributes(['class' => 'cms-aside-shared']),
+                ])->columnSpan(['lg' => 1])->extraAttributes(['class' => 'cms-aside']),
             ]),
         ]);
     }
@@ -148,11 +180,11 @@ abstract class EntryResource extends Resource
         return [];
     }
 
-    private static function seoSection(): Section
+    private static function seoFields(): Group
     {
         $count = fn (int $from, int $to) => fn (?string $state) => mb_strlen((string) $state)." belgi, tavsiya {$from}-{$to}";
 
-        return Section::make()->columns(2)->schema([
+        return Group::make()->columns(2)->schema([
             TextInput::make('seo.title')->label('Title')->maxLength(200)->live(debounce: 600)->hint($count(30, 60))->columnSpanFull()
                 ->helperText('Bo\'sh bo\'lsa, sozlamalardagi shablondan yasaladi.'),
             Textarea::make('seo.description')->label('Meta description')->rows(3)->maxLength(400)->live(debounce: 600)->hint($count(120, 160))->columnSpanFull(),

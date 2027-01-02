@@ -2,6 +2,19 @@
 
 Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiyalar [SemVer](https://semver.org/lang/ru/) bo'yicha.
 
+## [Unreleased]
+
+### O'zgardi
+
+- Admin panel ko'rinishi yangilandi: yon menyu, ranglar, yorug' va qorong'i mavzu, telefon ko'rinishi
+- Yozuv muharriri: sarlavha, til, ko'rib chiqish va saqlash bitta yopishqoq qatorda, qolgani Kontent, Meta va SEO bo'limlarida, holat va umumiy maydonlar o'ng ustunda
+
+### Qo'shildi
+
+- Bo'sh qator yonidagi "+" tugmasi: matn orasiga istalgan blokni qo'yadi
+- Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish
+- Yozuvlar bo'yicha umumiy qidiruv (Ctrl+K)
+
 ## [0.1.0]
 
 Birinchi versiya.

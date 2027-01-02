@@ -3,23 +3,135 @@
 namespace App\Filament\Support;
 
 use App\Enums\EntryType;
+use App\Models\Media;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\EditorCommand;
+use Filament\Forms\Components\RichEditor\RichEditorTool;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class BlockForms
 {
     public static function builder(): Builder
     {
         return Builder::make('blocks')->hiddenLabel()->blocks(static::all())
-            ->addActionLabel('Blok qo\'shish')->blockPickerColumns(3)->blockPickerWidth('2xl')
-            ->collapsible()->cloneable()->reorderableWithButtons()->blockNumbers(false);
+            ->addActionLabel('Blok qo\'shish')->blockPickerColumns(2)->blockPickerWidth('md')->addActionAlignment('start')
+            ->collapsible()->cloneable()->reorderableWithButtons()->blockNumbers(false)->blockIcons()
+            ->addAction(fn (Action $action) => $action->icon(Heroicon::OutlinedPlusCircle))
+            ->addBetweenAction(fn (Action $action) => $action->label('Shu yerga blok qo\'shish')->icon(Heroicon::Plus)->iconButton())
+            ->cloneAction(fn (Action $action) => $action->icon(Heroicon::OutlinedDocumentDuplicate))
+            ->deleteAction(fn (Action $action) => $action->icon(Heroicon::OutlinedTrash)->color('gray'))
+            ->reorderAction(fn (Action $action) => $action->icon(Heroicon::Bars2))
+            ->registerActions([static::splitAction()]);
+    }
+
+    /**
+     * Matn ichidagi bo'sh satrga blok qo'shadi: matn bloki shu satrda ikkiga bo'linadi.
+     * Argumentlar: item (matn blokining kaliti), index (bo'sh satr tartib raqami), block (yangi blok turi).
+     */
+    private static function splitAction(): Action
+    {
+        return Action::make('split')->action(function (array $arguments, Builder $component, $livewire) {
+            $state = $component->getRawState() ?? [];
+            $key = (string) ($arguments['item'] ?? '');
+            $type = (string) ($arguments['block'] ?? '');
+            $allowed = array_map(fn (Block $block) => $block->getName(), $component->getBlockPickerBlocks());
+            $nodes = $state[$key]['data']['html']['content'] ?? null;
+            if (! $component->isAddable() || ($state[$key]['type'] ?? '') !== 'text' || ! is_array($nodes)) {
+                return;
+            }
+            if (! in_array($type, $allowed, true)) {
+                Notification::make()->warning()->title('Bu blok sahifada faqat bir marta bo\'ladi')->send();
+
+                return;
+            }
+
+            $index = min(max((int) ($arguments['index'] ?? 0), 0), count($nodes));
+            $isBlank = fn (array $node) => ($node['type'] ?? '') === 'paragraph' && empty($node['content']);
+            $before = array_slice($nodes, 0, $index);
+            $after = array_slice($nodes, $index);
+            if ($after && $isBlank($after[0])) {
+                array_shift($after);
+            }
+
+            $new = (string) Str::uuid();
+            $items = [];
+            foreach ($state as $k => $item) {
+                if ((string) $k !== $key) {
+                    $items[$k] = $item;
+
+                    continue;
+                }
+                // Ikkala bo'lak yangi kalit oladi, shunda brauzerdagi muharrirlar eski matnni ushlab qolmaydi.
+                foreach ([$before, null, $after] as $part) {
+                    if ($part === null) {
+                        $items[$new] = ['type' => $type, 'data' => []];
+                    } elseif (array_filter($part, fn (array $node) => ! $isBlank($node))) {
+                        $items[(string) Str::uuid()] = ['type' => 'text', 'data' => ['html' => ['type' => 'doc', 'content' => $part]]];
+                    }
+                }
+            }
+
+            $component->rawState($items);
+            $component->getChildSchema($new)->fill();
+            $component->collapsed(false, shouldMakeComponentCollapsible: false);
+            $component->callAfterStateUpdated();
+            $livewire->dispatch('cms-block-added', key: $new);
+        });
+    }
+
+    /** Bo'sh satrdagi "+" menyusi uchun ro'yxat. @return list<array{name: string, label: string, icon: mixed}> */
+    public static function insertable(): array
+    {
+        return array_values(array_map(
+            fn (Block $block) => ['name' => $block->getName(), 'label' => $block->getLabel(), 'icon' => $block->getIcon()],
+            array_filter(static::all(), fn (Block $block) => $block->getName() !== 'text'),
+        ));
+    }
+
+    /** To'liq matn muharriri. Rasm media kutubxonasidan olinadi, alohida fayl yuklanmaydi. */
+    private static function editor(string $name): RichEditor
+    {
+        return RichEditor::make($name)
+            ->tools([
+                RichEditorTool::make('blockquote')->label('Iqtibos')->toggle()->jsHandler('$getEditor()?.chain().focus().toggleBlockquote().run()')
+                    ->icon(new HtmlString('<svg class="fi-icon fi-size-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 5.5h5.5v5.2c0 2.6-1.5 4.2-4.3 4.8l-.5-1.4c1.4-.4 2.2-1.2 2.3-2.4H3zm8.5 0H17v5.2c0 2.6-1.5 4.2-4.3 4.8l-.5-1.4c1.4-.4 2.2-1.2 2.3-2.4h-3z"/></svg>')),
+                RichEditorTool::make('media')->label('Rasm')->icon(Heroicon::OutlinedPhoto)->action('media'),
+                RichEditorTool::make('source')->label('HTML kodi')->icon(Heroicon::OutlinedCodeBracketSquare)
+                    ->jsHandler('cmsEditor.source($el)')->activeStyling(false),
+                RichEditorTool::make('fullscreen')->label('To\'liq ekran')->icon(Heroicon::OutlinedArrowsPointingOut)
+                    ->jsHandler('cmsEditor.fullscreen($el)')->activeStyling(false),
+            ])
+            ->registerActions([
+                Action::make('media')->modalHeading('Rasm qo\'yish')->modalWidth('lg')->modalSubmitActionLabel('Qo\'yish')
+                    ->schema([
+                        MediaSelect::make('media_id')->label('Rasm')->required(),
+                        TextInput::make('alt')->label('Rasm tavsifi (alt)')->maxLength(255)->helperText('Qidiruv tizimlari va ko\'zi ojizlar uchun: rasmda nima bor?'),
+                    ])
+                    ->action(function (array $arguments, array $data, RichEditor $component) {
+                        $media = Media::find($data['media_id']);
+                        if ($media?->isImage()) {
+                            $component->runCommands([EditorCommand::make('insertContent', [[
+                                'type' => 'image', 'attrs' => ['src' => $media->url(), 'alt' => (string) ($data['alt'] ?? '')],
+                            ]])], $arguments['editorSelection'] ?? null);
+                        }
+                    }),
+            ])
+            ->toolbarButtons([
+                ['h2', 'h3', 'bold', 'italic', 'bulletList', 'orderedList', 'clearFormatting', 'blockquote', 'link', 'media', 'table'],
+                ['undo', 'redo'],
+                ['source', 'fullscreen'],
+            ]);
     }
 
     /** @return list<Block> */
@@ -40,7 +152,7 @@ class BlockForms
             }
             $value = trim(strip_tags((string) $value));
 
-            return $label.($value !== '' ? ': '.mb_strimwidth($value, 0, 50, '...') : '');
+            return $value === '' ? $label : new HtmlString(e($label).' <span class="cms-block-note">'.e(mb_strimwidth($value, 0, 60, '...')).'</span>');
         };
 
         return [
@@ -52,9 +164,8 @@ class BlockForms
                 MediaSelect::make('media_id')->label('Rasm')->columnSpanFull(),
             ])->columns(2),
             Block::make('text')->label($title('Matn', 'html'))->icon(Heroicon::OutlinedBars3BottomLeft)->schema([
-                RichEditor::make('html')->hiddenLabel()->required()
-                    ->toolbarButtons([['bold', 'italic', 'underline', 'strike', 'link'], ['h2', 'h3', 'blockquote', 'bulletList', 'orderedList', 'table'], ['undo', 'redo']]),
-            ]),
+                static::editor('html')->label('Matn')->hiddenLabel()->required(),
+            ])->extraAttributes(['class' => 'cms-text-block']),
             Block::make('image')->label($title('Rasm', 'caption'))->icon(Heroicon::OutlinedPhoto)->schema([
                 MediaSelect::make('media_id')->label('Rasm')->required(),
                 $text('caption', 'Izoh'),

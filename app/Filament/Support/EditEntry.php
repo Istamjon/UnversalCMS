@@ -4,7 +4,6 @@ namespace App\Filament\Support;
 
 use App\Cms\Content\EntryService;
 use App\Cms\Content\PreviewToken;
-use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Seo\SeoAuditor;
 use App\Cms\Seo\SeoResolver;
@@ -50,18 +49,7 @@ abstract class EditEntry extends EditRecord
         return $this->translation()?->title ?? $this->record->label();
     }
 
-    public function getSubheading(): string
-    {
-        $name = Languages::options()[$this->lang] ?? $this->lang;
-        $t = $this->translation();
-        if (! $t) {
-            return "{$name} tilida tarjima hali yo'q. To'ldirib saqlasangiz, yaratiladi.";
-        }
-
-        return $name.': '.($t->isScheduled() ? $t->published_at->inSiteTime()->format('d.m.Y H:i').' da nashr qilinadi' : $t->status->getLabel()).'  '.Urls::path($t);
-    }
-
-    protected function translation(): ?EntryTranslation
+    public function translation(): ?EntryTranslation
     {
         return EntryTranslation::with('entry')->where(['entry_id' => $this->record->id, 'locale' => $this->lang])->first();
     }
@@ -108,10 +96,13 @@ abstract class EditEntry extends EditRecord
         $this->fillForm();
     }
 
-    protected function getHeaderActions(): array
+    /** Sarlavha qatoridagi tugmalar. @return list<Action|ActionGroup> */
+    public function editorActions(): array
     {
         $languages = collect(Languages::options())->filter(fn ($n, $c) => auth()->user()->canUseLocale($c));
         $existing = $this->record->translations()->pluck('status', 'locale');
+        $translated = fn () => $this->hasTranslation;
+        $canPublish = auth()->user()->allows('content.publish');
 
         return [
             ActionGroup::make($languages->map(fn ($name, $code) => Action::make('lang_'.preg_replace('/\W/', '_', $code))
@@ -121,20 +112,32 @@ abstract class EditEntry extends EditRecord
                 ->label($languages[$this->lang] ?? $this->lang)->icon(Heroicon::OutlinedLanguage)->button()->color('gray')
                 ->visible($languages->count() > 1),
             Action::make('copy')->label('Asosiy tildan nusxa olish')->color('gray')->icon(Heroicon::OutlinedDocumentDuplicate)
-                ->visible(! $this->hasTranslation && $existing->has(Languages::default()) && $this->lang !== Languages::default())
+                ->visible(fn () => ! $this->hasTranslation && $existing->has(Languages::default()) && $this->lang !== Languages::default())
                 ->action(function () {
                     $source = EntryTranslation::where(['entry_id' => $this->record->id, 'locale' => Languages::default()])->firstOrFail();
                     $this->form->fill([...$this->form->getRawState(), 'title' => $source->title, 'excerpt' => $source->excerpt, 'blocks' => $source->blocks ?? [], 'slug' => null, 'status' => 'draft']);
                     Notification::make()->success()->title('Nusxa olindi')->body('Endi matnni tarjima qilib saqlang.')->send();
                 }),
-            Action::make('preview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)->visible($this->hasTranslation)
+            Action::make('preview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)->visible($translated)
                 ->url(fn () => ($t = $this->translation()) ? PreviewToken::url($t) : null, shouldOpenInNewTab: true)
-                ->tooltip('Oxirgi saqlangan holat ochiladi'),
-            Action::make('audit')->label('SEO tekshiruvi')->color('gray')->icon(Heroicon::OutlinedClipboardDocumentCheck)->visible($this->hasTranslation)
-                ->modalHeading('SEO tekshiruvi')->modalSubmitAction(false)->modalCancelActionLabel('Yopish')
-                ->modalContent(fn () => view('filament.seo-audit', ['issues' => app(SeoAuditor::class)->check($this->translation()), 'seo' => app(SeoResolver::class)->entry($this->translation())])),
+                ->tooltip('Oxirgi saqlangan holat ochiladi')->extraAttributes(['class' => 'cms-preview']),
             ActionGroup::make([
-                Action::make('revisions')->label('Oldingi versiyalar')->icon(Heroicon::OutlinedClock)->visible($this->hasTranslation && ! auth()->user()->allows('seo.edit') || auth()->user()->allows('content.edit'))
+                $this->getSaveFormAction()->label('Saqlash'),
+                ActionGroup::make([
+                    Action::make('publish')->label('Saqlash va nashr qilish')->icon(Heroicon::OutlinedGlobeAlt)
+                        ->visible(fn () => $canPublish && $this->savedStatus() !== 'published')->action(fn () => $this->saveAs('published')),
+                    Action::make('review')->label('Saqlash va tekshiruvga yuborish')->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                        ->visible(fn () => in_array($this->savedStatus(), [null, 'draft'], true))->action(fn () => $this->saveAs('review')),
+                    Action::make('unpublish')->label('Saqlash va qoralamaga qaytarish')->icon(Heroicon::OutlinedPencilSquare)
+                        ->visible(fn () => $canPublish && $this->savedStatus() === 'published')->action(fn () => $this->saveAs('draft')),
+                ])->label('Saqlashning boshqa usullari')->icon(Heroicon::ChevronDown)->color('primary')->button()->hiddenLabel()->dropdownPlacement('bottom-end')->dropdownWidth('sm')
+                    ->visible(fn () => auth()->user()->allows('content.edit') || auth()->user()->allows('content.own')),
+            ])->buttonGroup(),
+            ActionGroup::make([
+                Action::make('audit')->label('SEO tekshiruvi')->icon(Heroicon::OutlinedClipboardDocumentCheck)->visible($translated)
+                    ->modalHeading('SEO tekshiruvi')->modalSubmitAction(false)->modalCancelActionLabel('Yopish')
+                    ->modalContent(fn () => view('filament.seo-audit', ['issues' => app(SeoAuditor::class)->check($this->translation()), 'seo' => app(SeoResolver::class)->entry($this->translation())])),
+                Action::make('revisions')->label('Oldingi versiyalar')->icon(Heroicon::OutlinedClock)->visible(fn () => $this->hasTranslation && ! auth()->user()->allows('seo.edit') || auth()->user()->allows('content.edit'))
                     ->schema(fn () => [Radio::make('revision')->label('Qaysi versiya qaytarilsin?')->required()->options(
                         $this->translation()?->revisions()->with('user')->limit(30)->get()->mapWithKeys(fn (Revision $r) => [$r->id => $r->created_at->inSiteTime()->format('d.m.Y H:i').' - '.($r->user?->name ?? 'noma\'lum').': '.($r->data['title'] ?? '')]) ?? [])])
                     ->modalDescription('Matn, slug va SEO qaytariladi, nashr holati o\'zgarmaydi. Hozirgi versiya ham ro\'yxatda qoladi.')
@@ -158,6 +161,16 @@ abstract class EditEntry extends EditRecord
                 }),
             ]),
         ];
+    }
+
+    private function savedStatus(): ?string
+    {
+        return $this->translation()?->status->value;
+    }
+
+    private function saveAs(string $status): void
+    {
+        $this->withStatus($status, fn () => $this->save());
     }
 
     protected function getRedirectUrl(): ?string

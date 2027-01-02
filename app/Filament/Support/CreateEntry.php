@@ -3,7 +3,10 @@
 namespace App\Filament\Support;
 
 use App\Cms\Languages;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 
@@ -24,9 +27,20 @@ abstract class CreateEntry extends CreateRecord
         parent::mount();
     }
 
-    public function getSubheading(): string
+    /** Sarlavha qatoridagi tugmalar. @return list<Action|ActionGroup> */
+    public function editorActions(): array
     {
-        return 'Til: '.(Languages::options()[$this->lang] ?? $this->lang).'. Boshqa tillar saqlangandan keyin qo\'shiladi.';
+        return [
+            ActionGroup::make([
+                $this->getCreateFormAction()->label('Saqlash'),
+                ActionGroup::make([
+                    Action::make('publish')->label('Saqlash va nashr qilish')->icon(Heroicon::OutlinedGlobeAlt)
+                        ->visible(fn () => auth()->user()->allows('content.publish'))->action(fn () => $this->withStatus('published', fn () => $this->create())),
+                    Action::make('review')->label('Saqlash va tekshiruvga yuborish')->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                        ->action(fn () => $this->withStatus('review', fn () => $this->create())),
+                ])->label('Saqlashning boshqa usullari')->icon(Heroicon::ChevronDown)->color('primary')->button()->hiddenLabel()->dropdownPlacement('bottom-end')->dropdownWidth('sm'),
+            ])->buttonGroup(),
+        ];
     }
 
     protected function handleRecordCreation(array $data): Model
