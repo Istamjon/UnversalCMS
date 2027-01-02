@@ -17,7 +17,10 @@ class EnvFile
         if (@file_put_contents($env, $content, LOCK_EX) === false) {
             http_response_code(500);
             header('Content-Type: text/plain; charset=utf-8');
-            exit("CMS papkasiga yozib bo'lmadi: {$base}\nPapkaga yozish ruxsatini bering (odatda 755) va sahifani yangilang.");
+            // Laravel hali yuklanmagan, tanlangan til noma'lum: xabar uch tilda chiqadi.
+            exit("CMS papkasiga yozib bo'lmadi: {$base}\nPapkaga yozish ruxsatini bering (odatda 755) va sahifani yangilang.\n\n"
+                ."Не удалось записать в папку CMS: {$base}\nДайте права на запись (обычно 755) и обновите страницу.\n\n"
+                ."Could not write to the CMS folder: {$base}\nMake it writable (usually 755) and reload the page.");
         }
         @chmod($env, 0600);
     }
@@ -36,7 +39,7 @@ class EnvFile
         }
         $temp = $file.'.tmp';
         if (file_put_contents($temp, $content, LOCK_EX) === false || ! (@rename($temp, $file) || @copy($temp, $file))) {
-            throw new RuntimeException('.env fayliga yozib bo\'lmadi.');
+            throw new RuntimeException(__('install.errors.env'));
         }
         @unlink($temp);
         @chmod($file, 0600);

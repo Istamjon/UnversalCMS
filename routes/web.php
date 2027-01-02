@@ -6,14 +6,17 @@ use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SystemController;
+use App\Http\Middleware\SetInstallLocale;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {
-    Route::get('/install', [InstallController::class, 'index']);
-    Route::post('/install/database', [InstallController::class, 'database']);
-    Route::post('/install/run', [InstallController::class, 'run']);
-    Route::get('/install/done', [InstallController::class, 'done']);
+    Route::middleware(SetInstallLocale::class)->group(function () {
+        Route::get('/install', [InstallController::class, 'index']);
+        Route::post('/install/database', [InstallController::class, 'database']);
+        Route::post('/install/run', [InstallController::class, 'run']);
+        Route::get('/install/done', [InstallController::class, 'done']);
+    });
 
     Route::middleware('auth')->group(function () {
         Route::get('/preview/{translation}', PreviewController::class)->name('preview')->whereNumber('translation');

@@ -96,7 +96,7 @@ class PanelHeaderTest extends TestCase
         foreach ($theme['settings'] as $group) {
             $texts = [...$texts, $group['title'], ...array_column($group['fields'], 'label')];
         }
-        $texts = array_filter(array_unique(array_map('stripslashes', $texts)), fn ($t) => ! str_starts_with($t, 'site.') && ! str_starts_with($t, 'filament'));
+        $texts = array_filter(array_unique(array_map('stripslashes', $texts)), fn ($t) => ! str_starts_with($t, 'site.') && ! str_starts_with($t, 'install.') && ! str_starts_with($t, 'filament'));
         $this->assertGreaterThan(600, count($texts));
         foreach (['ru', 'en'] as $locale) {
             $have = json_decode(File::get(lang_path($locale.'.json')), true);
