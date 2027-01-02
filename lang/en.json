@@ -1180,5 +1180,22 @@
     "Tashrifchi ruxsat bermaguncha yuqoridagi hisoblagichlar yuklanmaydi. Javobi 180 kun eslab qolinadi, sayt pastidagi havoladan o'zgartiradi.": "The counters above do not load until the visitor allows them. The answer is kept for 180 days and can be changed from the link at the bottom of the site.",
     "Maxfiylik siyosati sahifasi": "Privacy policy page",
     "\"HTML kodi\" sahifasidagi skript rozilikdan keyin ishlashi uchun uning tegiga type=\"text/plain\" data-consent=\"statistics\" (yoki \"marketing\") qo'shing.": "To run a script from the HTML code page only after consent, add type=\"text/plain\" data-consent=\"statistics\" (or \"marketing\") to its tag.",
-    "Hisoblagich va cookie": "Counters and cookies"
+    "Hisoblagich va cookie": "Counters and cookies",
+    "Maxfiy kalit noto'g'ri. Uni xizmat sahifasidan qayta nusxalang.": "Wrong secret key. Copy it again from the service page.",
+    "Hujjat": "Document",
+    "Arxiv": "Archive",
+    "Fayl": "File",
+    "Ishga ariza, rezyume bilan": "Job application with a resume",
+    "Captcha tekshirilmayapti, arizalar usiz qabul qilinyapti": "Captcha is not being checked, submissions are accepted without it",
+    "Formalar uchun captcha": "Captcha for forms",
+    "Robotlardan oddiy himoya doim ishlaydi. Spam baribir kelsa, captcha qo'shing.": "Simple protection from robots is always on. If spam still comes, add a captcha.",
+    "Xizmat": "Service",
+    "Turnstile bepul va ko'pincha hech narsa bosishni so'ramaydi.": "Turnstile is free and usually asks for no clicks.",
+    "Sayt kaliti (site key)": "Site key",
+    "Maxfiy kalit (secret key)": "Secret key",
+    "Xizmat ishlamay qolsa, arizalar baribir qabul qilinadi. O'z aloqa formasi bor eski temada captcha ko'rinmaydi, undagi arizalar o'tmaydi: \"Aloqa formasi\" blokidan foydalaning.": "If the service is down, submissions are still accepted. An old theme with its own contact form does not show the captcha, so its submissions will not pass: use the \"Contact form\" block.",
+    "Qanday fayl olinadi": "Accepted files",
+    "Eng katta hajmi": "Largest size",
+    "Nechta fayl": "How many files",
+    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Files are kept in the submission and only staff who can see submissions may download them. On this hosting one file can be up to :value MB."
 }

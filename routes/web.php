@@ -20,6 +20,7 @@ Route::middleware('web')->group(function () {
         Route::get('/preview/draft/{type}/{locale}/{entry?}', [PreviewController::class, 'draft'])->middleware('cms.code:css')->name('preview.draft')->whereNumber('entry');
         Route::get('/preview/form/{form}/{locale}', [PreviewController::class, 'form'])->middleware('cms.code:css')->name('preview.form')->whereNumber('form');
         Route::get('/system/backups/{file}', [SystemController::class, 'backup'])->name('backup.download')->where('file', '[A-Za-z0-9_\-]+\.zip');
+        Route::get('/system/submissions/{submission}/{index}', [SystemController::class, 'file'])->name('submission.file')->whereNumber(['submission', 'index']);
     });
 });
 

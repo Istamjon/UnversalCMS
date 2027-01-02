@@ -4,7 +4,7 @@
     use App\Cms\Languages;
     use function Filament\Support\generate_icon_html;
     $asset = fn (string $file) => '/cms/'.$file.'?v='.config('cms.version').'-'.@filemtime(public_path('cms/'.$file));
-    $icons = ['name' => 'user', 'email' => 'envelope', 'tel' => 'phone', 'text' => 'pencil', 'textarea' => 'bars-3-bottom-left', 'number' => 'hashtag', 'date' => 'calendar-days', 'select' => 'chevron-up-down', 'radio' => 'check-circle', 'checks' => 'list-bullet', 'consent' => 'shield-check', 'note' => 'information-circle'];
+    $icons = ['name' => 'user', 'email' => 'envelope', 'tel' => 'phone', 'text' => 'pencil', 'textarea' => 'bars-3-bottom-left', 'number' => 'hashtag', 'date' => 'calendar-days', 'select' => 'chevron-up-down', 'radio' => 'check-circle', 'checks' => 'list-bullet', 'consent' => 'shield-check', 'file' => 'paper-clip', 'note' => 'information-circle'];
     $spans = [12 => __('To\'liq'), 8 => '2/3', 6 => '1/2', 4 => '1/3', 3 => '1/4'];
     $grip = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h2v2H5zm4 0h2v2H9zM5 7h2v2H5zm4 0h2v2H9zm-4 5h2v2H5zm4 0h2v2H9z"/></svg>';
     $choices = [
@@ -161,10 +161,25 @@
                                 <label class="cms-field"><span>{{ __('Eng katta') }}</span><input type="number" step="any" x-model="current.field.max" x-on:input="delete errors[current.field.id]"></label>
                             </div>
                         </template>
+                        <template x-if="current.field.type === 'file'">
+                            <div class="cms-fb-files">
+                                <h3>{{ __('Qanday fayl olinadi') }}</h3>
+                                @foreach (\App\Cms\Forms\FormFiles::kinds() as $kind => $text)
+                                    <label class="cms-check"><input type="checkbox" class="fi-checkbox-input" value="{{ $kind }}" x-model="current.field.accept" x-bind:disabled="current.field.accept.length === 1 && current.field.accept[0] === @js($kind)"><span>{{ $text }}: {{ implode(', ', \App\Cms\Forms\FormFiles::KINDS[$kind]) }}</span></label>
+                                @endforeach
+                                <div class="cms-seg" role="group" aria-label="{{ __('Eng katta hajmi') }}"><span>{{ __('Eng katta hajmi') }}, MB</span><div>
+                                    @foreach (\App\Cms\Forms\FormFiles::SIZES as $size)<button type="button" x-on:click="current.field.size = {{ $size }}" x-bind:aria-pressed="(current.field.size === {{ $size }}).toString()">{{ $size }}</button>@endforeach
+                                </div></div>
+                                <div class="cms-seg" role="group" aria-label="{{ __('Nechta fayl') }}"><span>{{ __('Nechta fayl') }}</span><div>
+                                    @foreach (range(1, \App\Cms\Forms\FormFiles::MAX_COUNT) as $count)<button type="button" x-on:click="current.field.count = {{ $count }}" x-bind:aria-pressed="(current.field.count === {{ $count }}).toString()">{{ $count }}</button>@endforeach
+                                </div></div>
+                                <p class="cms-note">{{ __('Fayllar arizada turadi, ularni faqat arizalarni ko\'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.', ['value' => \App\Cms\Forms\FormFiles::megabytes(\App\Cms\Forms\FormFiles::serverLimit())]) }}</p>
+                            </div>
+                        </template>
                         <template x-if="current.field.type === 'consent'"><div>@include('filament.form-langs', ['model' => 'current.field.link', 'label' => __('Shartlar sahifasi havolasi'), 'max' => 500, 'hint' => __('/sahifa yoki https://...'), 'error' => 'current.field.id'])</div></template>
                         <template x-if="current.field.type !== 'note'">
                             <details class="cms-fb-more"><summary>{{ __('Qo\'shimcha') }}</summary>
-                                <template x-if="! ['radio', 'checks', 'consent', 'date'].includes(current.field.type)"><div>@include('filament.form-langs', ['model' => 'current.field.placeholder', 'label' => __('Maydon ichidagi namuna'), 'max' => 200])</div></template>
+                                <template x-if="! ['radio', 'checks', 'consent', 'date', 'file'].includes(current.field.type)"><div>@include('filament.form-langs', ['model' => 'current.field.placeholder', 'label' => __('Maydon ichidagi namuna'), 'max' => 200])</div></template>
                                 @include('filament.form-langs', ['model' => 'current.field.help', 'label' => __('Maydon ostidagi izoh'), 'max' => 300])
                                 <p class="cms-note">{{ __('API kodi') }}: <code x-text="current.field.key"></code></p>
                             </details>

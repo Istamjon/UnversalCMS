@@ -110,5 +110,12 @@ return [
         'max' => 'Maximum value: :value.',
         'busy' => 'Too many attempts. Please try again in a minute.',
         'pick' => 'Choose',
+        'file_required' => 'Choose a file.',
+        'file_type' => 'This file type is not accepted. Allowed: :value.',
+        'file_size' => 'The file must be at most :value MB.',
+        'file_count' => 'At most :value files.',
+        'file_failed' => 'The file did not upload. Please try again.',
+        'file_hint' => ':types, up to :value MB',
+        'captcha' => 'Please confirm you are not a robot.',
     ],
 ];

@@ -1190,5 +1190,22 @@
     "Tashrifchi ruxsat bermaguncha yuqoridagi hisoblagichlar yuklanmaydi. Javobi 180 kun eslab qolinadi, sayt pastidagi havoladan o'zgartiradi.": "Счётчики выше не загружаются, пока посетитель не разрешит. Ответ хранится 180 дней, изменить его можно по ссылке внизу сайта.",
     "Maxfiylik siyosati sahifasi": "Страница политики конфиденциальности",
     "\"HTML kodi\" sahifasidagi skript rozilikdan keyin ishlashi uchun uning tegiga type=\"text/plain\" data-consent=\"statistics\" (yoki \"marketing\") qo'shing.": "Чтобы скрипт со страницы «HTML-код» работал только после согласия, добавьте в его тег type=\"text/plain\" data-consent=\"statistics\" (или \"marketing\").",
-    "Hisoblagich va cookie": "Счётчики и cookie"
+    "Hisoblagich va cookie": "Счётчики и cookie",
+    "Maxfiy kalit noto'g'ri. Uni xizmat sahifasidan qayta nusxalang.": "Неверный секретный ключ. Скопируйте его заново со страницы сервиса.",
+    "Hujjat": "Документ",
+    "Arxiv": "Архив",
+    "Fayl": "Файл",
+    "Ishga ariza, rezyume bilan": "Отклик на вакансию с резюме",
+    "Captcha tekshirilmayapti, arizalar usiz qabul qilinyapti": "Капча не проверяется, заявки принимаются без неё",
+    "Formalar uchun captcha": "Капча для форм",
+    "Robotlardan oddiy himoya doim ishlaydi. Spam baribir kelsa, captcha qo'shing.": "Простая защита от роботов работает всегда. Если спам всё же приходит, добавьте капчу.",
+    "Xizmat": "Сервис",
+    "Turnstile bepul va ko'pincha hech narsa bosishni so'ramaydi.": "Turnstile бесплатный и чаще всего не просит ничего нажимать.",
+    "Sayt kaliti (site key)": "Ключ сайта (site key)",
+    "Maxfiy kalit (secret key)": "Секретный ключ (secret key)",
+    "Xizmat ishlamay qolsa, arizalar baribir qabul qilinadi. O'z aloqa formasi bor eski temada captcha ko'rinmaydi, undagi arizalar o'tmaydi: \"Aloqa formasi\" blokidan foydalaning.": "Если сервис недоступен, заявки всё равно принимаются. В старой теме со своей формой капча не видна, и заявки из неё не пройдут: используйте блок «Форма связи».",
+    "Qanday fayl olinadi": "Какие файлы принимать",
+    "Eng katta hajmi": "Максимальный размер",
+    "Nechta fayl": "Сколько файлов",
+    "Fayllar arizada turadi, ularni faqat arizalarni ko'ra oladigan xodim yuklab oladi. Bu hostingda bitta fayl :value MB gacha.": "Файлы хранятся в заявке, скачать их может только сотрудник с доступом к заявкам. На этом хостинге один файл до :value МБ."
 }

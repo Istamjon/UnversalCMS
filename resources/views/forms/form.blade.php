@@ -12,8 +12,8 @@
 <div @class(['cf-scope', 'cf-own' => $code !== ''])>
 @if ($code)<style>{!! $code !!}</style>@endif
 <form @class(['cms-form', 'cf-'.$style['fields'], 'cf-size-'.$style['size'], 'cf-gap-'.$style['gap'], 'cf-pad-'.$style['padding'], 'cf-labels-'.$style['labels'], 'cf-align-'.$style['align'], 'cf-wide-button' => $style['button'] === 'full', 'cf-own-bg' => $style['background'] !== '', 'cf-frame' => $style['frame'], 'cf-shadow' => $style['shadow']])
-    id="form-{{ $form->key }}" method="post" action="{{ route('forms.submit', ['form' => $form->key], false) }}" @if ($css) style="{{ $css }}" @endif
-    data-step-url="{{ route('forms.step', ['form' => $form->key], false) }}" @if ($pulse) data-pulse="{{ route('forms.pulse', [], false) }}" @endif data-sending="{{ $t('sending') }}" data-network="{{ $t('network') }}" data-busy="{{ $t('busy') }}" @if ($preview) data-preview="{{ $t('success') }}" @endif>
+    id="form-{{ $form->key }}" method="post" @if ($files) enctype="multipart/form-data" data-total="{{ \App\Cms\Forms\FormFiles::postLimit() }}" @endif action="{{ route('forms.submit', ['form' => $form->key], false) }}" @if ($css) style="{{ $css }}" @endif
+    data-step-url="{{ route('forms.step', ['form' => $form->key], false) }}" @if ($pulse) data-pulse="{{ route('forms.pulse', [], false) }}" @endif data-sending="{{ $t('sending') }}" data-network="{{ $t('network') }}" data-busy="{{ $t('busy') }}" data-check="{{ $t('error') }}" @if ($preview) data-preview="{{ $t('success') }}" @endif>
     <input type="hidden" name="locale" value="{{ $site->locale }}">
     <input type="hidden" name="page" value="{{ $page }}">
     <input type="hidden" name="_t" value="{{ $token }}">
@@ -39,6 +39,11 @@
                             $group = in_array($f['type'], ['radio', 'checks'], true);
                             $isContact = $hint && in_array($f['type'], ['tel', 'email'], true);
                             $help = $f['help'] ?: ($isContact && ! $hinted ? $hint : '');
+                            if ($f['type'] === 'file') {
+                                $size = \App\Cms\Forms\FormFiles::megabytes($f['max_size']);
+                                $help = trim($help.' '.$t('file_hint', ['types' => \App\Cms\Forms\FormFiles::brief($f['accept']), 'value' => $size]));
+                                $say = ['required' => $t('file_required'), 'type' => $t('file_type', ['value' => implode(', ', $f['accept'])]), 'size' => $t('file_size', ['value' => $size]), 'count' => $t('file_count', ['value' => $f['count']])];
+                            }
                             $hinted = $hinted || $isContact;
                             $attrs = 'id="'.e($id).'" name="'.e($f['key']).'"'.($f['required'] ? ' required' : '').($help ? ' aria-describedby="'.e($id).'-help"' : '').($f['placeholder'] ? ' placeholder="'.e($f['placeholder']).'"' : '');
                         @endphp
@@ -64,6 +69,9 @@
                                     @case ('checks')
                                         @foreach ($f['options'] as $o)<label class="cf-choice"><input type="{{ $f['type'] === 'radio' ? 'radio' : 'checkbox' }}" name="{{ $f['key'] }}{{ $f['type'] === 'checks' ? '[]' : '' }}" value="{{ $o['value'] }}" @required($f['type'] === 'radio' && $f['required'])><span>{{ $o['label'] }}</span></label>@endforeach
                                         @break
+                                    @case ('file')
+                                        <input type="file" {!! str_replace(' name="'.$f['key'].'"', ' name="'.$f['key'].'[]"', $attrs) !!} accept=".{{ implode(',.', $f['accept']) }}" @if ($f['count'] > 1) multiple @endif data-size="{{ $f['max_size'] }}" data-count="{{ $f['count'] }}" data-say="{{ json_encode($say, JSON_UNESCAPED_UNICODE) }}">
+                                        @break
                                     @case ('consent')
                                         <label class="cf-choice"><input type="checkbox" value="1" {!! $attrs !!}><span>{{ $f['label'] }}@if ($f['required'])<i aria-hidden="true">*</i>@endif @if ($f['link'])<a href="{{ $f['link'] }}" target="_blank" rel="noopener">{{ __('site.read_more', [], $site->locale) }}</a>@endif</span></label>
                                         @break
@@ -84,6 +92,7 @@
                 </div>
             </div>
         @endforeach
+        @if ($captcha)<div class="cf-captcha" data-key="{{ $captcha['key'] }}" data-script="{{ $captcha['script'] }}" data-object="{{ $captcha['object'] }}" data-lang="{{ $site->locale }}" data-say="{{ $t('captcha') }}"></div>@endif
         <div class="cf-actions">
             @if ($many)<button type="button" class="cf-button cf-back" hidden>{{ $t('back') }}</button><button type="submit" class="cf-button cf-next" hidden>{{ $t('next') }}</button>@endif
             <button type="submit" class="cf-button cf-send">{{ $button }}</button>

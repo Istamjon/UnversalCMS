@@ -36,3 +36,5 @@ container-type:inline-size;position:relative;width:100%;margin:0;color:var(--cf-
 @media (prefers-reduced-motion:reduce){.cf-bar i{transition:none}}
 /* O'z CSS kodi bor forma: fixed va absolute bo'laklari ham sahifaning qolgan qismini yopmaydi */
 .cf-scope{width:100%;min-width:0}.cf-own{contain:layout}@supports (overflow-clip-margin:64px){.cf-own{overflow:clip;overflow-clip-margin:64px}}
+.cf-control>input[type=file]{padding:8px 10px;cursor:pointer}.cf-control>input[type=file]::file-selector-button{margin:0 12px 0 0;min-height:32px;padding:4px 14px;border:0;border-radius:calc(var(--cf-radius)*.7);background:color-mix(in srgb,var(--cf-field-text) 12%,transparent);color:inherit;font:inherit;font-weight:550;cursor:pointer}
+.cf-captcha{margin-top:var(--cf-gap);min-height:0}.cf-captcha:empty{margin:0}

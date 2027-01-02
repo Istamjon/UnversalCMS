@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Cms\Forms\Captcha;
 use App\Cms\Forms\FormSchema;
 use App\Cms\Forms\FormSubmitter;
 use App\Cms\Forms\TelegramDelivery;
@@ -43,6 +44,9 @@ class FormController extends Controller
         if ($age > self::MAX_AGE) {
             return $this->reply($request, $locale, false, __('site.form.expired'));
         }
+        if ($age >= 2 && ! Captcha::passes($request->all())) {
+            return $this->reply($request, $locale, false, __('site.form.captcha'));
+        }
         if ($age >= 2) {
             FormSubmitter::store($form, $result['values'], $locale, $this->page($request));
         }
@@ -79,6 +83,9 @@ class FormController extends Controller
         $age = $this->formAge($request);
         if ($age > self::MAX_AGE) {
             return $this->reply($request, $locale, false, __('site.form.expired'));
+        }
+        if ($age >= 2 && ! Captcha::passes($request->all())) {
+            return $this->reply($request, $locale, false, __('site.form.captcha'));
         }
         if ($age >= 2) {
             FormSubmitter::notify(FormSubmission::create([...$validator->validated(), 'form_id' => Form::pick(null)?->id, 'locale' => $locale, 'page_url' => $this->page($request)]));

@@ -110,5 +110,12 @@ return [
         'max' => 'Eng katta qiymat: :value.',
         'busy' => 'Juda ko\'p urinish. Bir daqiqadan keyin qayta yuboring.',
         'pick' => 'Tanlang',
+        'file_required' => 'Faylni tanlang.',
+        'file_type' => 'Bu turdagi fayl olinmaydi. Mumkin: :value.',
+        'file_size' => 'Fayl :value MB dan oshmasin.',
+        'file_count' => 'Ko\'pi bilan :value ta fayl.',
+        'file_failed' => 'Fayl yuklanmadi. Qayta urinib ko\'ring.',
+        'file_hint' => ':types, :value MB gacha',
+        'captcha' => 'Robot emasligingizni tasdiqlang.',
     ],
 ];

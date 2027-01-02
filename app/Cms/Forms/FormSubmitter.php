@@ -5,6 +5,7 @@ namespace App\Cms\Forms;
 use App\Cms\Languages;
 use App\Cms\Panel\Failures;
 use App\Cms\Settings;
+use App\Filament\Resources\Submissions\SubmissionResource;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use Illuminate\Support\Facades\Log;
@@ -18,17 +19,25 @@ use Throwable;
 class FormSubmitter
 {
     /**
-     * @param  int|null  $step  faqat shu bosqich tekshiriladi, null bo'lsa hammasi
+     * @param  int|null  $step  faqat shu bosqich tekshiriladi, null bo'lsa hammasi. Fayllar faqat oxirida tekshiriladi, har bosqichda qayta yuklanmaydi
      * @return array{values: array<string, mixed>, errors: array<string, list<string>>, step: int|null} step: birinchi xato turgan bosqich
      */
     public static function check(Form $form, array $input, string $locale, ?int $step = null): array
     {
-        $fields = array_filter($form->fields(), fn (array $f) => $f['type'] !== 'note' && ($step === null || $f['step'] === $step));
+        $fields = array_filter($form->fields(), fn (array $f) => $f['type'] !== 'note' && ! ($f['type'] === 'file' && $step !== null) && ($step === null || $f['step'] === $step));
         $t = fn (string $key, array $with = []) => __('site.form.'.$key, $with, $locale);
         $rules = $messages = $data = [];
         foreach ($fields as $f) {
             $key = $f['key'];
             $value = $input[$key] ?? null;
+            if ($f['type'] === 'file') {
+                $data[$key] = FormFiles::wrap($value);
+                [$own, $say] = FormFiles::rules($f, $t);
+                $rules += $own;
+                $messages += $say;
+
+                continue;
+            }
             $data[$key] = is_string($value) ? trim($value) : $value;
             $type = match ($f['type']) {
                 'email' => ['string', 'email', 'max:190'],
@@ -90,7 +99,8 @@ class FormSubmitter
         $main = [];
         $data = [];
         foreach ($form->fields() as $f) {
-            $text = static::readable($f, $values[$f['key']] ?? null);
+            $files = $f['type'] === 'file' ? FormFiles::store($values[$f['key']] ?? []) : [];
+            $text = $files ? FormFiles::readable($files) : static::readable($f, $values[$f['key']] ?? null);
             if ($text === '') {
                 continue;
             }
@@ -100,7 +110,7 @@ class FormSubmitter
             if ($isMain) {
                 $main[$column] = $text;
             }
-            $data[] = ['key' => $f['key'], 'type' => $f['type'], 'label' => FormSchema::say($f['label'], Languages::default()), 'value' => $text, 'main' => $isMain];
+            $data[] = ['key' => $f['key'], 'type' => $f['type'], 'label' => FormSchema::say($f['label'], Languages::default()), 'value' => $text, 'main' => $isMain, ...($files ? ['files' => $files] : [])];
         }
         $rest = implode(', ', array_map(fn (array $d) => $d['label'].': '.$d['value'], array_filter($data, fn (array $d) => ! $d['main'] && $d['type'] !== 'consent')));
         $submission = FormSubmission::create([
@@ -117,7 +127,7 @@ class FormSubmitter
         $labels = collect($field['options'] ?? [])->mapWithKeys(fn (array $o) => [$o['key'] => FormSchema::say($o['label'], Languages::default())]);
 
         return match ($field['type']) {
-            'note' => '',
+            'note', 'file' => '',
             'consent' => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'Ha' : 'Yo\'q',
             'select', 'radio' => (string) ($labels[(string) $value] ?? ''),
             'checks' => implode(', ', array_map(fn ($v) => $labels[$v] ?? '', array_unique((array) $value))),
@@ -138,11 +148,17 @@ class FormSubmitter
                 ? [...array_map(fn (array $d) => [$d['label'], $d['value']], $s->data), ['Sahifa', $s->page_url]]
                 : [['Ism', $s->name], ['Email', $s->email], ['Telefon', $s->phone], ['Sahifa', $s->page_url], ['Xabar', $s->message]];
             $lines = array_map(fn (array $r) => str_contains((string) $r[1], "\n") ? "{$r[0]}:\n{$r[1]}" : "{$r[0]}: {$r[1]}", array_filter($rows, fn (array $r) => (string) $r[1] !== ''));
+            if (count(FormFiles::forMail($s)) < count(FormFiles::of($s))) {
+                $lines[] = 'Katta fayllar xatga sig\'madi, ular panelda: '.SubmissionResource::getUrl(panel: 'admin');
+            }
             $text = 'Saytdan yangi ariza'.($s->form && ! $s->form->isStandard() ? ': '.$s->form->name : '')."\n\n".implode("\n", $lines);
             Mail::raw($text, function ($mail) use ($to, $s) {
                 $mail->to($to)->subject('Yangi ariza: '.$s->name);
                 if ($s->email) {
                     $mail->replyTo($s->email, $s->name);
+                }
+                foreach (FormFiles::forMail($s) as $path => $name) {
+                    $mail->attach($path, ['as' => $name]);
                 }
             });
             Failures::clear(Failures::MAIL);

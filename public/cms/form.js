@@ -1,5 +1,36 @@
 /* Sayt formalari: bosqichlar, yuborish va xatolar. Tekshiruvni har bosqichda server qiladi (FormSubmitter). */
 (() => {
+    /* Captcha skripti sahifa ochilganda emas, forma ko'ringanda yuklanadi. Uch xizmatning ham buyruqlari bir xil: render, getResponse, reset */
+    let waiting = null;
+    const library = (src) => waiting ??= new Promise((done) => {
+        window.cmsCaptchaReady = done;
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onerror = () => done(false);
+        document.head.append(s);
+    });
+    const captcha = (box) => {
+        if (! box) return null;
+        const api = () => window[box.dataset.object];
+        let id = null, failed = false;
+        const load = async () => {
+            failed = await library(box.dataset.script) === false;
+            if (! failed && id === null) id = api().render(box, { sitekey: box.dataset.key, language: box.dataset.lang, theme: getComputedStyle(box).colorScheme.startsWith('dark') ? 'dark' : 'light' });
+        };
+        new IntersectionObserver((seen, watch) => {
+            if (! seen.some((s) => s.isIntersecting)) return;
+            watch.disconnect();
+            load();
+        }, { rootMargin: '300px' }).observe(box.closest('form'));
+        return {
+            text: box.dataset.say,
+            // Skript yuklanmagan bo'lsa ham yuboriladi: oxirgi so'zni server aytadi
+            ready: () => failed || id !== null && !! api().getResponse(id),
+            reset: () => id !== null && api().reset(id),
+        };
+    };
+
     const init = (form, start = 0) => {
         if (form.cmsReady) return;
         form.cmsReady = true;
@@ -9,6 +40,7 @@
 
         // Xabarlar brauzer tilida emas, sayt tilida chiqsin
         form.noValidate = true;
+        const guard = captcha($('.cf-captcha'));
         const go = (to, focus = true) => {
             now = Math.min(Math.max(to, 0), last);
             if (! last) return;
@@ -24,6 +56,7 @@
             $('.cf-back').hidden = now === 0;
             $('.cf-next').hidden = now === last;
             $('.cf-send').hidden = now !== last;
+            if ($('.cf-captcha')) $('.cf-captcha').hidden = now !== last;
             if (focus) {
                 steps[now].focus({ preventScroll: true });
                 if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
@@ -66,9 +99,28 @@
             status.focus({ preventScroll: true });
             status.scrollIntoView({ block: 'nearest' });
         };
+        /* Fayl yuklanishidan oldin tekshiriladi: odam katta faylni oxirigacha kutib, keyin xato olmasin */
+        const files = (root) => [...root.querySelectorAll('input[type=file]')];
+        const wrong = (root) => {
+            const errors = {};
+            files(root).forEach((input) => {
+                const say = JSON.parse(input.dataset.say), list = [...input.files], types = input.accept.split(',');
+                const error = ! list.length ? (input.required ? say.required : '')
+                    : list.length > Number(input.dataset.count) ? say.count
+                    : list.some((f) => ! types.includes('.' + f.name.split('.').pop().toLowerCase())) ? say.type
+                    : list.some((f) => f.size > Number(input.dataset.size)) ? say.size : '';
+                if (error) errors[input.closest('[data-field]').dataset.field] = [error];
+            });
+            const all = files(form), total = all.flatMap((i) => [...i.files]).reduce((sum, f) => sum + f.size, 0);
+            if (! Object.keys(errors).length && total > Number(form.dataset.total) * .98) errors[all.find((i) => i.files.length).closest('[data-field]').dataset.field] = [JSON.parse(all[0].dataset.say).size];
+            return errors;
+        };
         const send = async (url, step) => {
             const body = new FormData(form);
-            if (step !== null) body.set('step', step);
+            if (step !== null) {
+                body.set('step', step);
+                files(form).forEach((i) => body.delete(i.name));
+            }
             const response = await fetch(url, { method: 'POST', body, headers: { Accept: 'application/json' } });
             if (response.status === 429) return { ok: false, message: form.dataset.busy };
             const data = await response.json();
@@ -82,15 +134,25 @@
             const final = now === last;
             clear();
             if ('preview' in form.dataset) return final ? done(form.dataset.preview) : go(now + 1);
+            const bad = wrong(steps[now]);
+            if (final && guard && ! guard.ready()) {
+                say(guard.text, 'is-bad');
+                return show(bad);
+            }
             busy = true;
             buttons.forEach((b) => { b.disabled = true; });
-            say(final ? form.dataset.sending : '');
+            // Faylda xato bo'lsa, yakuniy so'rov o'rniga faqat shu bosqich tekshiriladi: hech narsa saqlanmaydi
+            const whole = final && ! Object.keys(bad).length;
+            say(whole ? form.dataset.sending : '');
             let data;
             try {
-                data = await send(final ? form.action : form.dataset.stepUrl, final ? null : now);
+                data = await send(whole ? form.action : form.dataset.stepUrl, whole ? null : now);
             } catch {
                 data = { ok: false, message: form.dataset.network };
             }
+            // Shu bosqichdagi fayl xatosi serverning javobiga qo'shiladi, hammasi birdan ko'rinsin
+            if (Object.keys(bad).length && (data.ok || data.errors)) data = { ...data, ok: false, message: data.message || form.dataset.check, errors: { ...data.errors, ...bad } };
+            if (whole && ! data.ok) guard?.reset();
             busy = false;
             buttons.forEach((b) => { b.disabled = false; });
             // Xabarlar fonda ketadi, odam ularni kutmaydi

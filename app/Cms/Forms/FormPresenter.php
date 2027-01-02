@@ -22,6 +22,7 @@ class FormPresenter
         return new HtmlString(view('forms.form', [
             'form' => $form, 'site' => $site, 'page' => $page, 'preview' => $preview, 'steps' => static::steps($form, $site->locale), 'style' => FormStyle::clean($form->style ?? []),
             'css' => $inline, 'code' => $code, 'pulse' => ! $preview && ! TelegramDelivery::detached() && TelegramDelivery::config($form), 'button' => static::button($form, $site->locale), 'token' => static::token(), 'hint' => static::hint($form, $site->locale),
+            'captcha' => $preview ? null : Captcha::widget($site->locale), 'files' => in_array('file', array_column($form->fields(), 'type'), true),
         ])->render());
     }
 
@@ -56,6 +57,7 @@ class FormPresenter
         return array_map(fn (array $step) => ['title' => $say($step, 'title'), 'fields' => array_map(fn (array $f) => [
             'key' => $f['key'], 'type' => $f['type'], 'span' => $f['span'], 'required' => $f['required'], 'label' => $say($f, 'label'), 'placeholder' => $say($f, 'placeholder'), 'help' => $say($f, 'help'),
             'link' => $say($f, 'link'), 'options' => array_map(fn (array $o) => ['value' => $o['key'], 'label' => $say($o, 'label')], $f['options'] ?? []), 'min' => $f['min'] ?? null, 'max' => $f['max'] ?? null,
+            ...($f['type'] === 'file' ? ['accept' => FormFiles::extensions($f), 'max_size' => FormFiles::limit($f), 'count' => FormFiles::count($f)] : []),
         ], $step['fields'])], $form->steps ?? []);
     }
 
