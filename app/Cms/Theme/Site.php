@@ -3,6 +3,7 @@
 namespace App\Cms\Theme;
 
 use App\Cms\Content\Sanitizer;
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Languages;
@@ -147,6 +148,12 @@ class Site
     public function widgets(string $area): HtmlString
     {
         return Widgets::html($area, $this);
+    }
+
+    /** Qidiruv sahifasi. O'chirilgan bo'lsa, null: tema belgini ko'rsatmaydi. */
+    public function searchUrl(): ?string
+    {
+        return Search::url($this->locale);
     }
 
     public function option(string $key, mixed $default = null): mixed

@@ -18,7 +18,7 @@ return [
     ],
 
     // Sahifa manzili sifatida ishlatib bo'lmaydigan so'zlar
-    'reserved' => ['admin', 'api', 'install', 'preview', 'uploads', 'themes', 'forms', 'livewire', 'sitemap', 'robots', 'up', 'css', 'js', 'fonts', 'cms', 'public', 'storage', 'vendor'],
+    'reserved' => ['admin', 'api', 'install', 'preview', 'search', 'uploads', 'themes', 'forms', 'livewire', 'sitemap', 'robots', 'up', 'css', 'js', 'fonts', 'cms', 'public', 'storage', 'vendor'],
 
     // Testlar uchun; odatda storage/app/installed.json borligi tekshiriladi
     'installed' => env('CMS_INSTALLED'),

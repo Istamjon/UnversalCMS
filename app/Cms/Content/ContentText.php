@@ -169,14 +169,15 @@ class ContentText
         return $words !== [] && str_contains(' '.self::normal($text), ' '.implode(' ', [...array_slice($words, 0, -1), self::stem(end($words))]));
     }
 
-    private static function normal(string $text): string
+    /** Solishtirish uchun sodda ko'rinish: kichik harf, apostrofsiz, belgilar o'rniga bo'sh joy. */
+    public static function normal(string $text): string
     {
         $text = str_replace(["'", '’', '‘', 'ʻ', 'ʼ', '`'], '', mb_strtolower($text));
 
         return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $text));
     }
 
-    private static function stem(string $word): string
+    public static function stem(string $word): string
     {
         $short = (string) preg_replace('/(?:lar|ler)?(?:imiz|ingiz|i|si)?(?:ning|ni|ga|da|dan)?$|(?:ами|ями|ого|его|ому|ему|ов|ев|ей|ах|ях|ам|ям|ый|ий|ая|яя|ое|ые|ие|а|я|ы|и|у|ю|е|о)$|(?:ing|es|s)$/u', '', $word, 1);
 

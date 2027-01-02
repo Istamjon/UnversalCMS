@@ -23,6 +23,7 @@
                     @endforeach
                 </ul>
             @endif
+            @if ($find = $site->searchUrl())<a class="find" href="{{ $find }}" title="{{ __('site.search') }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><span>{{ __('site.search') }}</span></a>@endif
             @if ($site->option('header_cta'))
                 <a class="btn small" href="{{ \App\Cms\Content\Sanitizer::url($site->option('header_cta_url')) }}">{{ $site->option('header_cta_label') }}</a>
             @endif

@@ -1159,5 +1159,7 @@
     "Saytda ko'rinadi": "Видно на сайте",
     "O'chirilsa, faqat API orqali beriladi.": "Если выключить, доступно только через API.",
     "Maydonni o'chirsangiz, yozuvlardagi qiymati saytda ko'rinmaydi.": "Если удалить поле, его значения в записях не будут видны на сайте.",
-    "Kontent turlari": "Типы контента"
+    "Kontent turlari": "Типы контента",
+    "Saytda qidiruv": "Поиск по сайту",
+    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "В шапке сайта появится значок поиска. Страницы noindex не находятся."
 }

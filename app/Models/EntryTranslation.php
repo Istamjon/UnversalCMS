@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Cms\Content\Search;
 use App\Enums\EntryType;
 use App\Enums\Status;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +22,13 @@ class EntryTranslation extends Model
         'fields' => 'array',
         'published_at' => 'datetime',
     ];
+
+    protected $hidden = ['search_title', 'search_text'];
+
+    protected static function booted(): void
+    {
+        static::saving(fn (self $t) => $t->forceFill(Search::index((string) $t->title, $t->excerpt, $t->blocks, $t->fields, $t->seo)));
+    }
 
     public function entry(): BelongsTo
     {

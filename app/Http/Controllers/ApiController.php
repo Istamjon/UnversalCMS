@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Cms\Content\EntryPresenter;
 use App\Cms\Content\PreviewToken;
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Forms\FormSchema;
@@ -64,6 +65,19 @@ class ApiController extends Controller
         return response()->json([
             'data' => $items->getCollection()->map(fn ($t) => EntryPresenter::summary($t))->all(),
             'meta' => ['page' => $items->currentPage(), 'per_page' => $items->perPage(), 'total' => $items->total(), 'last_page' => $items->lastPage()],
+        ]);
+    }
+
+    /** Sayt qidiruvi: /search?q=so'z. "snippet" ichida topilgan so'z <mark> bilan belgilangan, qolgani HTML'dan tozalangan. */
+    public function search(Request $request)
+    {
+        $locale = $this->locale($request);
+        $data = $request->validate(['q' => ['required', 'string', 'max:'.Search::MAX], 'per_page' => ['nullable', 'integer', 'between:1,50'], 'page' => ['nullable', 'integer', 'min:1']]);
+        $items = Search::find($data['q'], $locale, (int) ($data['per_page'] ?? 10));
+
+        return response()->json([
+            'data' => collect($items?->items())->map(fn (EntryTranslation $t) => [...EntryPresenter::summary($t), 'snippet' => (string) Search::snippet($t, $data['q'])])->all(),
+            'meta' => ['page' => $items?->currentPage() ?? 1, 'per_page' => $items?->perPage() ?? 10, 'total' => $items?->total() ?? 0, 'last_page' => $items?->lastPage() ?? 1],
         ]);
     }
 

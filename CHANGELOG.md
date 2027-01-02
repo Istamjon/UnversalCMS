@@ -43,6 +43,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Sayt ichida qidiruv: `/search`, har tilda o'z natijasi, topilgan so'z belgilanadi. Apostrof va qo'shimchalar farq qilmaydi. API: `GET /api/v1/search?q=`. Sozlamalarda o'chiriladi
 - Keys-stadilar va Vakansiyalar bo'limlari: odatda o'chiq, Sozlamalar, Kontent turlari sahifasida yoqiladi. Vakansiyada maosh, muddat, masofadan ishlash va ariza formasi bor, muddati o'tgani ro'yxatdan chiqadi, Google uchun JobPosting qo'yiladi
 - Qo'shimcha maydonlar: har kontent turiga o'z maydonlari (matn, raqam, sana, havola, tanlov, rasm), tilga bo'lib yoki umumiy. Saytda va API'da (`fields`) chiqadi
 - "Ko'rinish" bo'limi: temalar, menyular, vidjetlar, tema sozlamalari, CSS kodi, HTML kodi va robots.txt bir joyda. Eski manzillar va saqlangan sozlamalar o'zgarmagan, robots.txt Umumiy sozlamalardan shu yerga ko'chdi

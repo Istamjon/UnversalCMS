@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Cms\Content\Blocks;
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Media\InlineImages;
@@ -20,6 +21,7 @@ use App\Models\EntryTranslation;
 use App\Models\Redirect;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\RateLimiter;
 
 class SiteController extends Controller
 {
@@ -51,6 +53,9 @@ class SiteController extends Controller
         }
 
         $translation = Urls::find($path);
+        if (! $translation && $rest === Search::SLUG && Search::enabled()) {
+            return $this->search($request, $locale);
+        }
         if (! $translation) {
             return $rest === '' ? $this->emptyHome($locale) : $this->notFound($locale);
         }
@@ -123,6 +128,20 @@ class SiteController extends Controller
         $categories = CategoryTranslation::used($type, $locale);
 
         return response(LazyLoad::page(view('theme::archive', compact('items', 'type', 'title', 'seo', 'categories', 'category') + ['site' => new Site($locale, $links)])->render()));
+    }
+
+    private function search(Request $request, string $locale): Response
+    {
+        app()->setLocale($locale);
+        $query = $request->query('q');
+        $query = is_string($query) ? trim(mb_substr(mb_scrub($query), 0, Search::MAX)) : '';
+        $busy = $query !== '' && ! RateLimiter::attempt('site-search:'.$request->ip(), 30, fn () => true);
+        $items = $busy ? null : Search::find($query, $locale)?->withPath(Urls::localePrefix($locale).'/'.Search::SLUG)->appends(['q' => $query]);
+        $title = $query === '' ? __('site.search') : __('site.search_for', ['value' => $query]);
+
+        return response()->view('theme::search', compact('query', 'items', 'busy', 'title') + [
+            'site' => new Site($locale, Search::links($query)), 'seo' => app(SeoResolver::class)->plain($title, $locale),
+        ], $busy ? 429 : 200)->withHeaders(['Cache-Control' => 'no-store, private']);
     }
 
     private function emptyHome(string $locale)

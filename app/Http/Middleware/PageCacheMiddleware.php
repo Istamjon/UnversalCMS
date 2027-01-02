@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Cms\Content\Search;
 use App\Cms\Content\Urls;
 use App\Cms\PageCache;
 use App\Cms\Settings;
@@ -16,6 +17,11 @@ class PageCacheMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->isMethod('GET') || Settings::get('cache.pages', true) === false) {
+            return $next($request);
+        }
+
+        // Qidiruv natijasi keshlanmaydi: har so'z kesh jadvalini to'ldirib yuborardi
+        if (Urls::splitLocale($request->path())[1] === Search::SLUG) {
             return $next($request);
         }
 

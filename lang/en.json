@@ -1149,5 +1149,7 @@
     "Saytda ko'rinadi": "Visible on the site",
     "O'chirilsa, faqat API orqali beriladi.": "When off, available only through the API.",
     "Maydonni o'chirsangiz, yozuvlardagi qiymati saytda ko'rinmaydi.": "If you delete a field, its values in entries are no longer shown on the site.",
-    "Kontent turlari": "Content types"
+    "Kontent turlari": "Content types",
+    "Saytda qidiruv": "Site search",
+    "Sayt boshida qidiruv belgisi chiqadi. Noindex sahifalar topilmaydi.": "A search icon appears in the site header. Noindex pages are not found."
 }
