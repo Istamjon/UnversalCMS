@@ -86,10 +86,11 @@ class ThemeInstaller
         }
 
         $manifest = json_decode((string) $zip->getFromIndex($files['theme.json']), true);
-        $slug = strtolower((string) ($manifest['slug'] ?? Str::slug((string) ($manifest['name'] ?? ''))));
-        if (! is_array($manifest) || empty($manifest['name']) || empty($manifest['version'])) {
+        if (! is_array($manifest) || ! is_string($manifest['name'] ?? null) || ! is_string($manifest['version'] ?? null) || trim($manifest['name']) === '' || $manifest['version'] === ''
+            || ! is_string($manifest['slug'] ?? '') || ! is_string($manifest['requires'] ?? '')) {
             throw new RuntimeException(__('theme.json ichida "name" va "version" bo\'lishi shart.'));
         }
+        $slug = strtolower($manifest['slug'] ?? Str::slug($manifest['name']));
         if (! preg_match('/^[a-z0-9][a-z0-9\-]{1,40}$/', $slug) || $slug === 'default') {
             throw new RuntimeException(__('Tema slug\'i noto\'g\'ri yoki band: :value', ['value' => $slug]));
         }

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Cms\Install\Installation;
+use App\Cms\PageCache;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,7 @@ class EnsureInstalled
             return $installer ? $next($request) : redirect('/install');
         }
         abort_if($installer && ! $request->is('install/done'), 404);
+        rescue(fn () => PageCache::tick());
 
         return $next($request);
     }

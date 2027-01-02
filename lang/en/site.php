@@ -38,6 +38,7 @@ return [
         'success' => 'Thank you. We will contact you soon.',
         'error' => 'Please check the form.',
         'network' => 'Could not send. Check your connection and try again.',
+        'expired' => 'This page has been open for too long. Reload it and send again.',
         'required' => 'Please fill in this field.',
         'contact_required' => 'Enter an email or phone number.',
         'bad_email' => 'Invalid email address.',

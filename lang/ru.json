@@ -883,5 +883,18 @@
     "Formalarni tuzadi va ko'rinishini sozlaydi": "Создаёт формы и настраивает их вид",
     "Forma yaratildi": "Форма создана",
     "Forma o'zgardi": "Форма изменена",
-    "Forma o'chirildi": "Форма удалена"
+    "Forma o'chirildi": "Форма удалена",
+    "Bu slug savatdagi yozuvda band: :title. Uni butunlay o'chiring yoki boshqa slug yozing.": "Этот slug занят записью в корзине: :title. Удалите её окончательно или введите другой slug.",
+    "Yozuv butunlay o'chirildi": "Запись удалена навсегда",
+    "Baza zaxiradan qaytarildi": "База восстановлена из копии",
+    ":value tozalandi": "Очищено: :value",
+    "Shu slug bilan sahifa bor, u ochilmay qoladi. Avval sahifa slug'ini o'zgartiring.": "Есть страница с таким slug, она перестанет открываться. Сначала измените её slug.",
+    "API kalit yaratildi": "API-ключ создан",
+    "API kalit o'chirildi": "API-ключ удалён",
+    "Til qo'shildi": "Язык добавлен",
+    "Til o'zgardi": "Язык изменён",
+    "Til o'chirildi": "Язык удалён",
+    "Redirect yaratildi": "Редирект создан",
+    "Redirect o'zgardi": "Редирект изменён",
+    "Redirect o'chirildi": "Редирект удалён"
 }

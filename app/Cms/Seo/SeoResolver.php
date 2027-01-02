@@ -43,6 +43,7 @@ class SeoResolver
                 $isHome ? $this->organization($t->locale) : null,
                 $isHome ? null : $this->breadcrumb($t),
                 $entry->type === EntryType::Post ? $this->article($t, $url, $image, $description) : null,
+                $this->faq($t),
             ])),
         ]);
     }
@@ -156,6 +157,23 @@ class SeoResolver
             'address' => ($address = Settings::text('org.address', $locale)) !== '' ? ['@type' => 'PostalAddress', 'streetAddress' => $address] : null,
             'sameAs' => array_values(array_filter(array_column((array) Settings::get('org.socials', []), 'url'))) ?: null,
         ]);
+    }
+
+    /** Sahifadagi hamma savol-javob bloki bitta FAQPage bo'ladi. */
+    private function faq(EntryTranslation $t): ?array
+    {
+        $items = [];
+        foreach ($t->blocks ?? [] as $block) {
+            foreach (($block['type'] ?? '') === 'faq' ? ($block['data']['items'] ?? []) : [] as $item) {
+                $question = trim((string) ($item['question'] ?? ''));
+                $answer = trim((string) ($item['html'] ?? ''));
+                if ($question !== '' && trim(strip_tags($answer)) !== '') {
+                    $items[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
+                }
+            }
+        }
+
+        return $items ? ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $items] : null;
     }
 
     private function breadcrumb(EntryTranslation $t): array

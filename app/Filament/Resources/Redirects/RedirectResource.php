@@ -60,17 +60,7 @@ class RedirectResource extends Resource
                 ->rules([fn (Get $get) => function (string $attribute, $value, $fail) use ($get) {
                     if (! preg_match('~^(https?://|/(?!/))~', (string) $value)) {
                         $fail(__('/ yoki https:// bilan boshlansin.'));
-                    } elseif (str_starts_with($value, '/')) {
-                        // Halqani topish: yo'l yana boshlang'ich manzilga qaytmasligi kerak
-                        $from = RedirectService::normalize((string) $get('from_path'));
-                        $to = RedirectService::normalize($value);
-                        for ($i = 0; $i < 20 && $to !== $from; $i++) {
-                            $next = RedirectService::match($to)['to'] ?? null;
-                            if (! $next || ! str_starts_with($next, '/')) {
-                                return;
-                            }
-                            $to = RedirectService::normalize($next);
-                        }
+                    } elseif (RedirectService::loops((string) $get('from_path'), $value)) {
                         $fail(__('Redirect halqaga tushadi.'));
                     }
                 }]),

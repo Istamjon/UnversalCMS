@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Languages;
 
 use App\Cms\Languages;
+use App\Enums\EntryType;
 use App\Filament\Support\TranslatedResource;
 use App\Models\EntryTranslation;
 use App\Models\Language;
@@ -44,8 +45,13 @@ class LanguageResource extends Resource
         return $schema->components([
             TextInput::make('name')->label(__('Nomi'))->required()->maxLength(60),
             TextInput::make('code')->label(__('Kod'))->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
+                ->rule(fn (?Language $record) => function (string $attribute, $value, $fail) use ($record) {
+                    if (! $record && EntryTranslation::where(['type' => EntryType::Page->value, 'locale' => Languages::default(), 'slug' => $value])->exists()) {
+                        $fail(__('Shu slug bilan sahifa bor, u ochilmay qoladi. Avval sahifa slug\'ini o\'zgartiring.'));
+                    }
+                })
                 ->helperText(__('uz, ru, en. Keyin o\'zgarmaydi.')),
-            TextInput::make('hreflang')->label(__('Hreflang'))->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('uz-Latn, ru, en-US'),
+            TextInput::make('hreflang')->label(__('Hreflang'))->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->unique(ignoreRecord: true)->helperText('uz-Latn, ru, en-US'),
             TextInput::make('sort')->label(__('Tartib'))->numeric()->default(0),
             Toggle::make('is_active')->label(__('Faol'))->default(true),
             Toggle::make('is_default')->label(__('Asosiy til'))->disabled(fn (?Language $record) => (bool) $record?->is_default)

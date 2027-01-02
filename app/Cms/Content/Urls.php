@@ -35,12 +35,15 @@ class Urls
     /** Tarjimaning saytdagi yo'li, masalan /ru/o-nas/komanda */
     public static function path(EntryTranslation $translation): string
     {
+        return $translation->entry->id === static::homeId() ? static::home($translation->locale) : static::ownPath($translation);
+    }
+
+    /** Slug bo'yicha yo'l. Bosh sahifada bu ishlatilmaydigan eski manzil. */
+    private static function ownPath(EntryTranslation $translation): string
+    {
         $entry = $translation->entry;
         $locale = $translation->locale;
 
-        if ($entry->id === static::homeId()) {
-            return static::home($locale);
-        }
         if ($entry->type !== EntryType::Page) {
             return static::archive($entry->type, $locale).'/'.$translation->slug;
         }
@@ -106,6 +109,23 @@ class Urls
 
         // Ota sahifalar yo'li to'liq mos kelishi shart, aks holda dublikat manzil paydo bo'ladi.
         return $found && static::path($found) === static::localePrefix($locale).'/'.$rest ? $found : null;
+    }
+
+    /** Boshqa manzilga doimiy buriladigan yo'l: asosiy til prefiksi yoki bosh sahifaning o'z slug'i. */
+    public static function canonicalPath(string $path): ?string
+    {
+        $path = trim($path, '/');
+        $default = Languages::default();
+        if ($path === $default || str_starts_with($path, $default.'/')) {
+            return '/'.trim(substr($path, strlen($default)), '/');
+        }
+        [$locale, $rest] = static::splitLocale($path);
+        if ($rest === '' || ! ($id = static::homeId())) {
+            return null;
+        }
+        $home = EntryTranslation::live()->with('entry')->where(['entry_id' => $id, 'locale' => $locale])->first();
+
+        return $home && static::ownPath($home) === static::localePrefix($locale).'/'.$rest ? static::home($locale) : null;
     }
 
     /** Sahifa va uning barcha avlodlari. @return list<int> */

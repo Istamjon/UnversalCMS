@@ -36,10 +36,9 @@ class SiteController extends Controller
                 : $this->notFound(Languages::default());
         }
 
-        // /uz/sahifa => /sahifa: asosiy til prefikssiz, dublikat manzil bo'lmasin
-        $default = Languages::default();
-        if ($path === $default || str_starts_with($path, $default.'/')) {
-            return redirect('/'.ltrim(substr($path, strlen($default)), '/'), 301);
+        // /uz/sahifa => /sahifa, /bosh-sahifa => /: dublikat manzil bo'lmasin
+        if (($canonical = Urls::canonicalPath($path)) !== null) {
+            return redirect($canonical, 301);
         }
 
         [$locale, $rest] = Urls::splitLocale($path);
@@ -118,7 +117,9 @@ class SiteController extends Controller
         $categories = CategoryTranslation::where('locale', $locale)
             ->whereIn('category_id', fn ($q) => $q->select('category_entry.category_id')->from('category_entry')
                 ->join('entry_translations', 'entry_translations.entry_id', '=', 'category_entry.entry_id')
-                ->where(['entry_translations.type' => $type->value, 'entry_translations.locale' => $locale, 'entry_translations.status' => 'published']))
+                ->where(['entry_translations.type' => $type->value, 'entry_translations.locale' => $locale, 'entry_translations.status' => 'published'])
+                ->where('entry_translations.published_at', '<=', now())
+                ->join('entries', 'entries.id', '=', 'category_entry.entry_id')->whereNull('entries.deleted_at'))
             ->orderBy('name')->get();
 
         return response(LazyLoad::page(view('theme::archive', compact('items', 'type', 'title', 'seo', 'categories', 'category') + ['site' => new Site($locale, $links)])->render()));

@@ -38,6 +38,7 @@ return [
         'success' => 'Arizangiz qabul qilindi. Tez orada bog\'lanamiz.',
         'error' => 'Ma\'lumotlarni tekshiring.',
         'network' => 'Yuborib bo\'lmadi. Internetni tekshirib, qayta urinib ko\'ring.',
+        'expired' => 'Sahifa juda uzoq ochiq turgan. Uni yangilab, qayta yuboring.',
         'required' => 'Bu maydonni to\'ldiring.',
         'contact_required' => 'Email yoki telefon raqamini yozing.',
         'bad_email' => 'Email manzil noto\'g\'ri.',
