@@ -5,10 +5,8 @@ namespace App\Filament\Widgets;
 use App\Cms\Languages;
 use App\Enums\EntryType;
 use App\Enums\Status;
-use App\Filament\Resources\CaseStudies\CaseStudyResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Posts\PostResource;
-use App\Filament\Resources\Vacancies\VacancyResource;
 use App\Filament\Support\EntryResource;
 use App\Models\Entry;
 use App\Models\EntryTranslation;
@@ -50,8 +48,6 @@ class Overview extends Widget
         return match ($type) {
             EntryType::Page => PageResource::class,
             EntryType::Post => PostResource::class,
-            EntryType::CaseStudy => CaseStudyResource::class,
-            EntryType::Vacancy => VacancyResource::class,
         };
     }
 

@@ -14,6 +14,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Models\ApiKey;
 use App\Models\Entry;
 use App\Models\FormSubmission;
+use App\Models\Menu;
 use App\Models\Redirect;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -197,7 +198,7 @@ class ContentTest extends TestCase
     {
         $super = ['updates', 'backups'];
         $admin = ['settings', 'themes', 'health', 'users', 'languages', 'api-keys', 'audit'];
-        $all = ['pages', 'posts', 'cases', 'vacancies', 'media'];
+        $all = ['pages', 'posts', 'media'];
         $expect = ['super_admin' => [$super, $admin, $all], 'admin' => [$admin, $all], 'editor' => [$all], 'author' => [$all], 'seo' => [$all]];
         foreach ($expect as $role => $groups) {
             $this->flushSession();
@@ -238,5 +239,18 @@ class ContentTest extends TestCase
         $this->actingAs($admin)->get('/admin/audit')->assertOk()->assertSee('Yozuv yaratildi')->assertDontSee('entry.created');
         $this->get('/admin/posts')->assertOk()->assertDontSee('Apply filters')->assertDontSee('Clear selection');
         $this->get('/blog')->assertOk()->assertSee('<h2><a', false)->assertSee('class="crumbs wrap"', false);
+    }
+
+    public function test_removed_sections_leave_no_pages_and_old_references_fall_back(): void
+    {
+        $admin = $this->user();
+        $this->write($admin, ['title' => 'Birinchi post', 'slug' => 'birinchi-post', 'status' => 'published'], type: 'post');
+        Menu::create(['name' => 'header', 'location' => 'header', 'items' => [['kind' => 'archive', 'archive' => 'case', 'label' => []]]]);
+        $this->write($admin, ['title' => 'Sahifa', 'slug' => 'sahifa', 'status' => 'published', 'blocks' => [['type' => 'entries', 'data' => ['type' => 'vacancy', 'limit' => 3]]]]);
+
+        $this->get('/cases')->assertNotFound();
+        $this->get('/careers')->assertNotFound();
+        $this->get('/sahifa')->assertOk()->assertSee('Birinchi post')->assertSee('href="/blog"', false)->assertDontSee('/cases');
+        $this->actingAs($admin)->get('/admin/cases')->assertNotFound();
     }
 }

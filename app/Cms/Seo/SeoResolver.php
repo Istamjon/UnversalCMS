@@ -8,7 +8,6 @@ use App\Cms\Settings;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
 use App\Models\Media;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /** SEO ma'lumoti bitta joyda hisoblanadi: Blade tema ham, API ham shundan oladi. */
@@ -43,7 +42,6 @@ class SeoResolver
                 $isHome ? $this->organization($t->locale) : null,
                 $isHome ? null : $this->breadcrumb($t),
                 $entry->type === EntryType::Post ? $this->article($t, $url, $image, $description) : null,
-                $entry->type === EntryType::Vacancy ? $this->job($t, $description) : null,
             ])),
         ]);
     }
@@ -205,27 +203,6 @@ class SeoResolver
             'publisher' => ['@type' => 'Organization', 'name' => Settings::text('site.title', $t->locale)],
             'mainEntityOfPage' => $url,
             'inLanguage' => Languages::hreflang($t->locale),
-        ]);
-    }
-
-    private function job(EntryTranslation $t, string $description): array
-    {
-        $meta = $t->entry->meta ?? [];
-        $html = collect($t->blocks ?? [])->pluck('data.html')->filter()->implode('');
-
-        return array_filter([
-            '@context' => 'https://schema.org',
-            '@type' => 'JobPosting',
-            'title' => $t->title,
-            'description' => $html !== '' ? $html : e($description),
-            'datePosted' => $t->published_at?->toDateString(),
-            'validThrough' => ! empty($meta['valid_through']) ? Carbon::parse($meta['valid_through'], config('cms.timezone'))->endOfDay()->toIso8601String() : null,
-            'employmentType' => $meta['employment_type'] ?? null,
-            'hiringOrganization' => ['@type' => 'Organization', 'name' => Settings::get('org.legal_name') ?: Settings::text('site.title', $t->locale), 'sameAs' => Urls::absolute('/')],
-            'jobLocationType' => ! empty($meta['remote']) ? 'TELECOMMUTE' : null,
-            'applicantLocationRequirements' => ! empty($meta['remote']) ? ['@type' => 'Country', 'name' => $meta['country'] ?? 'UZ'] : null,
-            'jobLocation' => ! empty($meta['city']) ? ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $meta['city'], 'addressCountry' => $meta['country'] ?? 'UZ']] : null,
-            'baseSalary' => ! empty($meta['salary_from']) ? ['@type' => 'MonetaryAmount', 'currency' => $meta['salary_currency'] ?? 'UZS', 'value' => array_filter(['@type' => 'QuantitativeValue', 'minValue' => (float) $meta['salary_from'], 'maxValue' => ! empty($meta['salary_to']) ? (float) $meta['salary_to'] : null, 'unitText' => 'MONTH'])] : null,
         ]);
     }
 }

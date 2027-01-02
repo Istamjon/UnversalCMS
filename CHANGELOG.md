@@ -15,7 +15,8 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Matnlar: yorliq, izoh, tugma va xabarlar qisqartirildi, freymvorkning inglizcha qolgan yozuvlari tarjima qilindi
 - Telefonda jadvallar ustma-ust ko'rinadi, sozlamalarda "Saqlash" tugmasi doim ko'rinib turadi
 - O'rnatgich va yangilash sahifasi panel ranglarida, xato aynan o'z maydoni ostida chiqadi
-- Standart tema 1.2.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
+- Yon menyu: Kontent va Boshqaruv guruhlari, pastda ochiladigan Sozlamalar va Tizim, ichki bandlar chiziq bilan ajratilgan, ochiq sahifaning bo'limi o'zi ochiladi
+- Standart tema 1.3.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
 
 ### Qo'shildi
 
@@ -23,6 +24,10 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish
 - Yozuvlar bo'yicha umumiy qidiruv (Ctrl+K)
 - API kalitini nusxalash tugmasi, arizada telefon va email havolalari
+
+### Olib tashlandi
+
+- Keys-stadilar va Vakansiyalar: panel bo'limlari, `/cases` va `/careers` sahifalari, API turlari, sitemap, title shablonlari va JobPosting
 
 ### Tuzatildi
 

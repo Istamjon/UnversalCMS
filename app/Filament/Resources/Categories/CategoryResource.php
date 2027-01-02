@@ -14,7 +14,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -27,11 +26,12 @@ class CategoryResource extends Resource
 
     protected static ?string $slug = 'categories';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+    /** Belgisiz: menyuda Postlar ostidagi ichki band bo'lib ko'rinadi. */
+    protected static string|BackedEnum|null $navigationIcon = null;
 
     protected static string|UnitEnum|null $navigationGroup = 'Kontent';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'kategoriya';
 

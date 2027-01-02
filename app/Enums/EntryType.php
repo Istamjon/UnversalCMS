@@ -6,16 +6,12 @@ enum EntryType: string
 {
     case Page = 'page';
     case Post = 'post';
-    case CaseStudy = 'case';
-    case Vacancy = 'vacancy';
 
     public function label(): string
     {
         return match ($this) {
             self::Page => 'Sahifa',
             self::Post => 'Post',
-            self::CaseStudy => 'Keys-stadi',
-            self::Vacancy => 'Vakansiya',
         };
     }
 
@@ -24,8 +20,6 @@ enum EntryType: string
         return match ($this) {
             self::Page => 'Sahifalar',
             self::Post => 'Postlar',
-            self::CaseStudy => 'Keys-stadilar',
-            self::Vacancy => 'Vakansiyalar',
         };
     }
 

@@ -66,7 +66,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
             ->unsavedChangesAlerts()
             ->databaseTransactions()
-            ->navigationGroups(['Kontent', 'Sozlamalar', NavigationGroup::make('Tizim')->collapsed()])
+            ->navigationGroups([
+                NavigationGroup::make('Kontent')->collapsible(false),
+                NavigationGroup::make('Boshqaruv')->collapsible(false),
+                NavigationGroup::make('Sozlamalar')->icon(Heroicon::OutlinedCog6Tooth)->collapsed(),
+                NavigationGroup::make('Tizim')->icon(Heroicon::OutlinedServerStack)->collapsed(),
+            ])
             ->userMenuItems([
                 Action::make('site')->label('Saytni ochish')->icon(Heroicon::OutlinedGlobeAlt)->url('/', shouldOpenInNewTab: true),
             ])

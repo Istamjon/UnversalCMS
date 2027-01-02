@@ -10,8 +10,6 @@ return [
     'types' => [
         'page' => ['prefix' => '', 'archive' => false],
         'post' => ['prefix' => 'blog', 'archive' => true],
-        'case' => ['prefix' => 'cases', 'archive' => true],
-        'vacancy' => ['prefix' => 'careers', 'archive' => true],
     ],
 
     // Sahifa manzili sifatida ishlatib bo'lmaydigan so'zlar

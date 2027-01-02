@@ -2,7 +2,6 @@
 
 namespace App\Filament\Support;
 
-use App\Enums\EntryType;
 use App\Models\Media;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
@@ -11,7 +10,6 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\EditorCommand;
 use Filament\Forms\Components\RichEditor\RichEditorTool;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -198,13 +196,10 @@ class BlockForms
                     RichEditor::make('html')->label('Javob')->required()->toolbarButtons([['bold', 'italic', 'link', 'bulletList', 'orderedList']]),
                 ]),
             ]),
-            Block::make('entries')->label($title('Oxirgi yozuvlar'))->icon(Heroicon::OutlinedNewspaper)->schema([
+            Block::make('entries')->label($title('Oxirgi postlar'))->icon(Heroicon::OutlinedNewspaper)->schema([
                 $text('title', 'Sarlavha'),
-                Select::make('type')->label('Turi')->required()->default('post')->options([
-                    EntryType::Post->value => 'Postlar', EntryType::CaseStudy->value => 'Keys-stadilar', EntryType::Vacancy->value => 'Vakansiyalar',
-                ]),
                 TextInput::make('limit')->label('Nechta')->numeric()->default(3)->minValue(1)->maxValue(12),
-            ])->columns(3),
+            ])->columns(2),
             Block::make('logos')->label($title('Logotiplar'))->icon(Heroicon::OutlinedBuildingOffice2)->schema([
                 $text('title', 'Sarlavha'),
                 MediaSelect::make('media_ids')->label('Logotiplar')->multiple()->required(),

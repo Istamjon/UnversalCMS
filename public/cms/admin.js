@@ -1,6 +1,14 @@
 /* Majburiy maydon xabari brauzer tilida emas, panel tilida chiqsin: tekshiruvni server qiladi. */
 document.addEventListener('focusin', (e) => e.target.form && (e.target.form.noValidate = true));
 
+/* Ochiq sahifa yig'ilgan bo'lim ichida bo'lsa, o'sha bo'lim ochiladi. */
+document.addEventListener('alpine:initialized', () => {
+    const label = document.querySelector('.fi-sidebar-group.fi-active.fi-collapsible')?.dataset.groupLabel;
+    const sidebar = window.Alpine.store('sidebar');
+    if (label && sidebar?.groupIsCollapsed(label)) sidebar.toggleCollapsedGroup(label);
+    setTimeout(() => document.querySelector('.fi-sidebar-item.fi-active')?.scrollIntoView({ block: 'nearest' }), 250);
+});
+
 /* Matn muharriri qo'shimchalari: HTML kodi, to'liq ekran va bo'sh satrga blok qo'yish. */
 (() => {
     const root = (el) => el.closest('.fi-fo-rich-editor .fi-async-component-content');

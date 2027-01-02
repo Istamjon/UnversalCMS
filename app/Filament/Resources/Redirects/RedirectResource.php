@@ -33,7 +33,7 @@ class RedirectResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'redirect';
 

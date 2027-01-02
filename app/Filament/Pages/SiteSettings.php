@@ -34,6 +34,8 @@ class SiteSettings extends SettingsPage
 
     protected static ?string $title = 'Umumiy sozlamalar';
 
+    protected static ?string $navigationLabel = 'Umumiy';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
@@ -44,7 +46,7 @@ class SiteSettings extends SettingsPage
     private const KEYS = [
         'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id',
         'org.legal_name', 'org.email', 'org.phone', 'org.address', 'org.socials', 'contact.recipient',
-        'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.case', 'seo.template.vacancy', 'seo.template.archive',
+        'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
         'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
     ];
@@ -121,8 +123,6 @@ class SiteSettings extends SettingsPage
                     Toggle::make($f('seo.discourage'))->label('Saytni qidiruvdan yopish')->helperText('Yoqilsa, butun sayt noindex bo\'ladi.')->columnSpanFull(),
                     $each('seo.template.page', 'Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
                     $each('seo.template.post', 'Title: postlar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.case', 'Title: keys-stadilar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.vacancy', 'Title: vakansiyalar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
                     $each('seo.template.archive', 'Title: bo\'lim ro\'yxatlari', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
                     MediaSelect::make($f('seo.default_media_id'))->label('Standart OG rasm'),
                     Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText('Sitemap avtomatik qo\'shiladi.')->extraInputAttributes(['class' => 'cms-mono']),

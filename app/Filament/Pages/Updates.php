@@ -27,7 +27,7 @@ class Updates extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Tizim';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     protected string $view = 'filament.updates';
 
