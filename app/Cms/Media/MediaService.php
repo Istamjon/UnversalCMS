@@ -2,8 +2,11 @@
 
 namespace App\Cms\Media;
 
+use App\Cms\Settings;
 use App\Models\Media;
+use Closure;
 use enshrined\svgSanitize\Sanitizer;
+use GdImage;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -59,28 +62,62 @@ class MediaService
         ]);
         if (str_starts_with($mime, 'image/') && $ext !== 'svg' && ($size = @getimagesize($source))) {
             [$media->width, $media->height] = $size;
-            $media->variants = $this->variants($source, $path, $mime, $size, $media);
+            $media->variants = $this->optimize($source, $path, $mime, $size, $media);
         }
         $media->save();
 
         return $media;
     }
 
-    /** @return array<int, string> kenglik => yo'l */
-    private function variants(string $source, string $path, string $mime, array $size, Media $media): array
+    /** Saytda ishlatiladigan rasm kengliklari. @return list<int> */
+    public static function widths(): array
     {
-        if ($mime === 'image/gif' || ! function_exists('imagewebp')) {
+        $default = config('cms.image_widths');
+        $widths = array_map(fn ($key, $i) => (int) (Settings::get($key) ?: $default[$i]), ['media.small', 'media.medium', 'media.large'], [0, 1, 2]);
+        sort($widths);
+
+        return array_values(array_unique($widths));
+    }
+
+    /** Mavjud rasmni hozirgi sozlamalar bo'yicha qayta ishlaydi. */
+    public function rebuild(Media $media): void
+    {
+        $disk = Storage::disk('media');
+        if (! $media->isImage() || $media->mime === 'image/svg+xml' || ! $disk->exists($media->path) || ! ($size = @getimagesize($disk->path($media->path)))) {
+            return;
+        }
+        $old = array_values($media->variants ?? []);
+        $variants = $this->optimize($disk->path($media->path), $media->path, $media->mime, $size, $media, false);
+        if ($variants === []) {
+            return; // xotira yetmadi: eski nusxalar joyida qoladi
+        }
+        $disk->delete(array_values(array_diff($old, $variants)));
+        $media->variants = $variants;
+        unset($media->note);
+        $media->saveQuietly();
+    }
+
+    /**
+     * Asl rasmni kichraytiradi va siqadi, kichik WebP nusxalar yaratadi.
+     *
+     * @param  bool  $compress  asl faylni qayta siqish; eski rasmlarda sifat har safar tushmasin uchun o'chiq
+     * @return array<int, string> kenglik => yo'l
+     */
+    private function optimize(string $source, string $path, string $mime, array $size, Media $media, bool $compress = true): array
+    {
+        if ($mime === 'image/gif' || ! function_exists('imagewebp') || ! Settings::get('media.optimize', true)) {
             return [];
         }
         [$width, $height] = $size;
-        $widths = array_filter(config('cms.image_widths'), fn ($w) => $w < $width) ?: [$width];
-        $largest = max($widths);
+        $max = (int) Settings::get('media.max_width', 2560);
+        $quality = (int) Settings::get('media.quality', 82);
+        $top = min($width, max($max, ...self::widths()));
 
         // GD rasmni xotirada to'liq ochadi: bitta piksel taxminan 5 bayt.
-        $need = ($width * $height + 2 * $largest * (int) ceil($height * $largest / $width)) * 5;
+        $need = ($width * $height + 2 * $top * (int) ceil($height * $top / $width)) * 5;
         $limit = self::bytes((string) ini_get('memory_limit'));
         if ($limit > 0 && memory_get_usage(true) + $need > $limit * 0.9) {
-            $media->note = "Rasm juda katta ({$width}x{$height}), xotira yetmagani uchun kichik nusxalar yaratilmadi.";
+            $media->note = "Rasm juda katta ({$width}x{$height}), xotira yetmagani uchun siqilmadi.";
 
             return [];
         }
@@ -96,40 +133,66 @@ class MediaService
         }
         if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
             $angle = [3 => 180, 6 => -90, 8 => 90][@exif_read_data($source)['Orientation'] ?? 0] ?? 0;
-            if ($angle) {
-                $rotated = imagerotate($image, $angle, 0);
-                if ($rotated) {
-                    $image = $rotated;
-                    if (abs($angle) === 90) {
-                        [$media->width, $media->height] = [$height, $width];
-                    }
-                }
+            if ($angle && ($rotated = imagerotate($image, $angle, 0))) {
+                $image = $rotated;
             }
         }
         imagepalettetotruecolor($image);
 
-        $out = [];
         $disk = Storage::disk('media');
+        $shrink = imagesx($image) > $max;
+        if ($shrink) {
+            $image = $this->resize($image, $max);
+        }
+        if ($shrink || ($compress && $mime !== 'image/png')) {
+            imagesavealpha($image, true);
+            $binary = $this->encode(fn () => match ($mime) {
+                'image/jpeg' => imagejpeg($image, null, $quality),
+                'image/png' => imagepng($image, null, 9),
+                default => imagewebp($image, null, $quality),
+            });
+            if ($binary !== '' && ($shrink || strlen($binary) < $disk->size($path))) {
+                $disk->put($path, $binary);
+                $media->size = strlen($binary);
+            }
+        }
+        [$media->width, $media->height] = [imagesx($image), imagesy($image)];
+
+        $out = [];
+        $widths = array_filter(self::widths(), fn ($w) => $w < $media->width) ?: [$media->width];
         rsort($widths);
         foreach ($widths as $target) {
-            $target = min($target, imagesx($image));
-            $copyHeight = max(1, (int) round(imagesy($image) * $target / imagesx($image)));
-            $copy = imagecreatetruecolor($target, $copyHeight);
-            imagealphablending($copy, false);
-            imagesavealpha($copy, true);
-            imagecopyresampled($copy, $image, 0, 0, 0, 0, $target, $copyHeight, imagesx($image), imagesy($image));
+            $image = $this->resize($image, $target); // keyingi kichik nusxa shu nusxadan olinadi, xotira tejaladi
             $name = preg_replace('/\.\w+$/', "-{$target}.webp", $path);
-            ob_start();
-            $ok = imagewebp($copy, null, 82);
-            $binary = ob_get_clean();
-            if ($ok && $binary) {
+            $binary = $this->encode(fn () => imagewebp($image, null, $quality));
+            if ($binary !== '') {
                 $disk->put($name, $binary);
                 $out[$target] = $name;
             }
-            $image = $copy; // keyingi kichik nusxa shu nusxadan olinadi, xotira tejaladi
         }
 
         return $out;
+    }
+
+    private function resize(GdImage $image, int $width): GdImage
+    {
+        $width = min($width, imagesx($image));
+        $height = max(1, (int) round(imagesy($image) * $width / imagesx($image)));
+        $copy = imagecreatetruecolor($width, $height);
+        imagealphablending($copy, false);
+        imagesavealpha($copy, true);
+        imagecopyresampled($copy, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+
+        return $copy;
+    }
+
+    private function encode(Closure $write): string
+    {
+        ob_start();
+        $ok = $write();
+        $binary = (string) ob_get_clean();
+
+        return $ok ? $binary : '';
     }
 
     public function deleteFiles(Media $media): void

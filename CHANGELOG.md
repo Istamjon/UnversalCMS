@@ -21,6 +21,13 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Profil: kartalarga ajratildi, rol va tillar ko'rinadi, parol hamma joyda kamida 10 belgi
 - Media: kartalar ixcham, fayl turi belgisi, yuklash oynasi o'zbekcha
 - SMTP xatosi nima qilish kerakligini o'zbekcha aytadi, port tekshiriladi, "O'chiq" tanlovi `.env` dagi pochtani ham o'chiradi
+- Vizual muharrir: katta sarlavha va belgilar soni, to'liq asboblar paneli (H2-H6, rang, tekislash, chiziq, video), so'zlar soni, 30 soniyada zaxira nusxa, saqlamasdan ko'rib chiqish
+- SEO paneli: 100 balli baho va kamchiliklar ro'yxati, meta description va kalit so'zlarni matndan avtomatik to'ldirish
+- Nashr paneli: slug, qisqa tavsif va asosiy rasmni matndan olish, kategoriyani joyida qo'shish
+- Xarita bloki: Google, Yandex va OpenStreetMap
+- Media: katak va ro'yxat ko'rinishi, tanlov eslab qolinadi
+- Sozlamalar: rasmlarni siqish, sifati, nusxa o'lchamlari, saqlash joyi, eski rasmlarni qayta ishlash, rasm, video va xaritalarni kechiktirib yuklash
+- Matn ichidagi rasmlar ham kichik nusxalardan foydalanadi. Standart tema 1.4.0
 - Parolni tiklash xati o'zbekcha, ariza xatida bo'sh satrlar chiqmaydi
 
 ### Qo'shildi

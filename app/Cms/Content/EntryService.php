@@ -157,7 +157,8 @@ class EntryService
         $t->title = trim((string) $data['title']);
         $t->slug = $this->uniqueSlug($t, (string) ($data['slug'] ?? ''), $t->title);
         $t->excerpt = $data['excerpt'] ?? null;
-        $t->blocks = array_values(Sanitizer::blocks($data['blocks'] ?? []));
+        $t->blocks = array_values(array_filter(Sanitizer::blocks($data['blocks'] ?? []), fn (array $block) => ($block['type'] ?? '') !== 'text'
+            || preg_match('~<(?:img|hr|table|iframe)\b~i', (string) ($block['data']['html'] ?? '')) || ContentText::strip((string) ($block['data']['html'] ?? '')) !== ''));
         $t->seo = $this->cleanSeo($data['seo'] ?? []);
         $t->status = $status;
         $published = $data['published_at'] ?? null;
@@ -192,12 +193,15 @@ class EntryService
     /** @param array<string, mixed> $seo @return array<string, mixed> */
     private function cleanSeo(array $seo): array
     {
-        $seo = Arr::only($seo, ['title', 'description', 'robots', 'canonical', 'og_title', 'og_description', 'og_media_id', 'twitter_card']);
+        $seo = Arr::only($seo, ['title', 'description', 'keywords', 'robots', 'canonical', 'og_title', 'og_description', 'og_media_id', 'twitter_card']);
+        if (isset($seo['keywords'])) {
+            $seo['keywords'] = array_slice(array_values(array_unique(array_filter(array_map(fn ($k) => Str::limit(trim((string) $k), 60, ''), (array) $seo['keywords'])))), 0, 10);
+        }
         if (! empty($seo['canonical']) && ! preg_match('~^https?://~i', $seo['canonical'])) {
             throw ValidationException::withMessages(['data.seo.canonical' => 'Canonical to\'liq manzil bo\'lishi kerak (https://...).']);
         }
 
-        return array_filter($seo, fn ($v) => $v !== null && $v !== '');
+        return array_filter($seo, fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
 
     /** @return array<string, mixed> */

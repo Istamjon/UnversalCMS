@@ -66,16 +66,11 @@ class MediaResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->extraAttributes(['class' => 'cms-gallery'])->defaultSort('id', 'desc')->contentGrid(['md' => 2, 'xl' => 4, '2xl' => 5])->paginated([24, 48, 96])
-            ->columns([
-                Stack::make([
-                    ImageColumn::make('preview')->state(fn (Media $r) => url($r->isImage() ? $r->thumb() : '/cms/file.svg'))->height(150)->width('100%')->checkFileExistence(false)
-                        ->extraImgAttributes(['class' => 'cms-thumb', 'loading' => 'lazy']),
-                    TextColumn::make('name')->searchable()->limit(36)->weight('medium'),
-                    TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => static::info($r)),
-                    TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">Alt yo\'q: '.Languages::marks($m).'</span>') : null),
-                ])->space(2),
-            ])
+        $list = ($table->getLivewire()->mode ?? 'grid') === 'list';
+
+        return $table->extraAttributes(['class' => $list ? 'cms-media-list' : 'cms-gallery'])->defaultSort('id', 'desc')->paginated([24, 48, 96])
+            ->contentGrid($list ? null : ['md' => 2, 'xl' => 4, '2xl' => 5])
+            ->columns($list ? static::listColumns() : static::gridColumns())
             ->filters([
                 SelectFilter::make('folder_id')->label('Papka')->options(fn () => static::folders()),
                 Filter::make('no_alt')->label('Alt matni yo\'q')->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')->where(function ($q) {
@@ -98,6 +93,40 @@ class MediaResource extends Resource
                 DeleteBulkAction::make()->modalDescription(fn ($records) => ($n = $records->filter(fn (Media $r) => MediaUsage::isUsed($r))->count())
                     ? "{$n} ta fayl saytda ishlatilgan, u yerda ko'rinmay qoladi. Tiklab bo'lmaydi." : 'Tiklab bo\'lmaydi.'),
             ]);
+    }
+
+    /** @return list<Stack> */
+    private static function gridColumns(): array
+    {
+        return [
+            Stack::make([
+                ImageColumn::make('preview')->state(fn (Media $r) => url($r->isImage() ? $r->thumb() : '/cms/file.svg'))->height(150)->width('100%')->checkFileExistence(false)
+                    ->extraImgAttributes(['class' => 'cms-thumb', 'loading' => 'lazy']),
+                TextColumn::make('name')->searchable()->limit(36)->weight('medium'),
+                TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => static::info($r)),
+                static::missingAlt(),
+            ])->space(2),
+        ];
+    }
+
+    /** @return list<TextColumn> */
+    private static function listColumns(): array
+    {
+        return [
+            TextColumn::make('name')->label('Nomi')->searchable()->sortable()->html()->wrap()->formatStateUsing(fn (Media $record) => new HtmlString(
+                '<span class="cms-entry"><span class="cms-tile"><img src="'.e($record->isImage() ? $record->thumb() : '/cms/file.svg').'" alt="" loading="lazy"></span><span><b>'.e($record->name).'</b></span></span>')),
+            TextColumn::make('type')->label('Turi')->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION))),
+            TextColumn::make('size')->label('Hajmi')->sortable()->formatStateUsing(fn (int $state) => Number::fileSize($state)),
+            TextColumn::make('width')->label('O\'lchami')->formatStateUsing(fn (Media $record) => "{$record->width}x{$record->height}")->placeholder('-')->toggleable(),
+            TextColumn::make('folder.name')->label('Papka')->placeholder('Papkasiz')->toggleable(),
+            static::missingAlt()->label('Alt matn'),
+            TextColumn::make('created_at')->label('Yuklangan')->date('d.m.Y')->sortable()->toggleable(),
+        ];
+    }
+
+    private static function missingAlt(): TextColumn
+    {
+        return TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">Alt yo\'q: '.Languages::marks($m).'</span>') : null);
     }
 
     public static function info(Media $media): string

@@ -7,6 +7,7 @@ use App\Cms\Content\PreviewToken;
 use App\Cms\Languages;
 use App\Cms\Seo\SeoAuditor;
 use App\Cms\Seo\SeoResolver;
+use App\Cms\Settings;
 use App\Models\EntryTranslation;
 use App\Models\Revision;
 use Filament\Actions\Action;
@@ -44,6 +45,7 @@ abstract class EditEntry extends EditRecord
         $this->lang = in_array($wanted, $allowed, true) ? $wanted : (in_array(Languages::default(), $allowed, true) ? Languages::default() : $allowed[0]);
         parent::mount($record);
         abort_if($this->record->trashed(), 404);
+        $this->findDraft();
     }
 
     public function getTitle(): string|Htmlable
@@ -67,7 +69,7 @@ abstract class EditEntry extends EditRecord
             'categories' => $this->record->categories()->pluck('categories.id')->all(),
             'redirect' => true,
             'title' => $t?->title, 'slug' => $t?->slug, 'excerpt' => $t?->excerpt,
-            'blocks' => $t?->blocks ?? [], 'status' => $t?->status->value ?? 'draft',
+            'blocks' => $t?->blocks ?: BlockForms::blank(), 'status' => $t?->status->value ?? 'draft',
             'published_at' => $t?->published_at, 'seo' => $t?->seo ?? [],
         ];
     }
@@ -120,7 +122,8 @@ abstract class EditEntry extends EditRecord
                     $this->form->fill([...$this->form->getRawState(), 'title' => $source->title, 'excerpt' => $source->excerpt, 'blocks' => $source->blocks ?? [], 'slug' => null, 'status' => 'draft']);
                     Notification::make()->success()->title('Nusxa olindi')->body('Tarjima qilib saqlang.')->send();
                 }),
-            Action::make('preview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)->visible($translated)
+            $this->previewAction()->visible(Settings::get('site.mode') !== 'headless'),
+            Action::make('headlessPreview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)->visible(fn () => $this->hasTranslation && Settings::get('site.mode') === 'headless')
                 ->url(fn () => ($t = $this->translation()) ? PreviewToken::url($t) : null, shouldOpenInNewTab: true)
                 ->tooltip('Saqlangan holatni ochadi')->extraAttributes(['class' => 'cms-preview']),
             ActionGroup::make([

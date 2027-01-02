@@ -3,10 +3,13 @@
 namespace App\Filament\Pages;
 
 use App\Cms\Languages;
+use App\Cms\Media\MediaService;
+use App\Cms\PageCache;
 use App\Cms\Settings;
 use App\Filament\Support\MediaSelect;
 use App\Filament\Support\SettingsPage;
 use App\Models\Entry;
+use App\Models\Media;
 use App\Providers\AppServiceProvider;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -17,14 +20,18 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Number;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Renderless;
 use Throwable;
 use UnitEnum;
 
@@ -49,6 +56,7 @@ class SiteSettings extends SettingsPage
         'seo.discourage', 'seo.robots', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
         'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
+        'media.optimize', 'media.quality', 'media.max_width', 'media.small', 'media.medium', 'media.large', 'media.lazy', 'perf.lazy_iframes',
     ];
 
     private static function k(string $key): string
@@ -64,7 +72,12 @@ class SiteSettings extends SettingsPage
         }
         $data['mail__password'] = null;
         $data['webhook__secret'] = null;
-        $data['cache__pages'] ??= true;
+        foreach (['cache__pages', 'media__optimize', 'media__lazy', 'perf__lazy_iframes'] as $on) {
+            $data[$on] ??= true;
+        }
+        [$data['media__small'], $data['media__medium'], $data['media__large']] = [...MediaService::widths(), null, null];
+        $data['media__quality'] ??= 82;
+        $data['media__max_width'] ??= 2560;
         $data['site__mode'] ??= 'blade';
         $data['mail__mailer'] ??= 'log';
         $data['seo__robots'] ??= "User-agent: *\nDisallow: /admin\nDisallow: /preview";
@@ -96,6 +109,9 @@ class SiteSettings extends SettingsPage
         $each = fn (string $key, string $label, ?\Closure $make = null) => Fieldset::make($label)->columnSpanFull()->columns(3)->schema(
             collect(Languages::options())->map(fn ($name, $code) => ($make ? $make(self::k($key).'.'.$code) : TextInput::make(self::k($key).'.'.$code)->maxLength(200))->label(Languages::mark($code))->validationAttribute($name))->values()->all());
         $f = fn (string $key) => self::k($key);
+        $optimize = fn (Get $get) => (bool) $get($f('media.optimize'));
+        $size = fn (string $key, string $label) => TextInput::make($f($key))->label($label)->integer()->minValue(160)->maxValue(4000)->required()->suffix('px')
+            ->validationMessages(['gt' => 'Oldingi o\'lchamdan katta bo\'lsin.']);
 
         return $schema->statePath('data')->components([
             Tabs::make()->persistTabInQueryString()->tabs([
@@ -147,11 +163,65 @@ class SiteSettings extends SettingsPage
                     TextInput::make($f('webhook.secret'))->label('Webhook kaliti')->password()->revealable()->minLength(16)->autocomplete('off')
                         ->placeholder(fn () => Settings::get('webhook.secret') ? 'Saqlangan' : '')->helperText('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi'),
                 ]),
+                Tab::make('Media')->schema([
+                    Section::make('Rasmlarni siqish')->compact()->columns(['default' => 1, 'md' => 2])->schema([
+                        Toggle::make($f('media.optimize'))->label('Yuklanganda avtomatik siqish')->live()->columnSpanFull()
+                            ->helperText('Katta rasm kichraytiriladi, yengil WebP nusxalari yaratiladi.'),
+                        TextInput::make($f('media.quality'))->label('Sifat')->integer()->minValue(50)->maxValue(95)->required()->suffix('%')->helperText('Kichik son yengil fayl beradi. Tavsiya: 82')->visible($optimize),
+                        TextInput::make($f('media.max_width'))->label('Eng katta kenglik')->integer()->minValue(1200)->maxValue(6000)->required()->suffix('px')->helperText('Bundan keng rasm shu o\'lchamgacha kichrayadi.')->visible($optimize),
+                    ]),
+                    Section::make('Nusxa o\'lchamlari')->compact()->description('Telefon kichik nusxani, katta ekran katta nusxani yuklaydi.')->columns(['default' => 1, 'md' => 3])->visible($optimize)->schema([
+                        $size('media.small', 'Kichik'), $size('media.medium', 'O\'rta')->gt($f('media.small')), $size('media.large', 'Katta')->gt($f('media.medium')),
+                    ]),
+                    Section::make('Ko\'rsatish')->compact()->schema([
+                        Toggle::make($f('media.lazy'))->label('Rasmlarni kechiktirib yuklash')->helperText('Ekrandan pastdagi rasm unga yaqinlashganda yuklanadi.'),
+                    ]),
+                    View::make('filament.media-storage'),
+                ]),
                 Tab::make('Tezlik')->schema([
                     Toggle::make($f('cache.pages'))->label('Sahifalar keshi')->helperText('Kontent o\'zgarsa, avtomatik yangilanadi.'),
+                    Toggle::make($f('perf.lazy_iframes'))->label('Video va xaritalarni kechiktirib yuklash')->helperText('YouTube va xaritalar unga yaqinlashganda yuklanadi.'),
                 ]),
             ]),
         ]);
+    }
+
+    /** @return array<string, string> */
+    public function mediaStats(): array
+    {
+        $free = function_exists('disk_free_space') ? @disk_free_space(public_path()) : false;
+
+        return array_filter([
+            'Fayllar' => Media::count().' ta, '.Number::fileSize((int) Media::sum('size'), maxPrecision: 1),
+            'Diskda bo\'sh joy' => $free ? Number::fileSize($free, maxPrecision: 1) : '',
+            'Yuklash chegarasi' => 'bitta fayl '.ini_get('upload_max_filesize'),
+        ]);
+    }
+
+    /**
+     * Eski rasmlarni bo'lib-bo'lib qayta ishlaydi: har so'rov bir necha soniya, hosting chegarasiga yetmaydi.
+     *
+     * @return array{last: int, done: int, left: int}
+     */
+    #[Renderless]
+    public function rebuildImages(int $after): array
+    {
+        abort_unless((bool) Settings::get('media.optimize', true), 403);
+        $query = fn (int $id) => Media::where('id', '>', $id)->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp'])->orderBy('id');
+        $until = microtime(true) + (int) config('cms.step_seconds');
+        $done = 0;
+        do {
+            if (! $media = $query($after)->first()) {
+                break;
+            }
+            app(MediaService::class)->rebuild($media);
+            $after = $media->id;
+            $done++;
+        } while (microtime(true) < $until);
+        $left = $query($after)->count();
+        $left || PageCache::flush();
+
+        return ['last' => $after, 'done' => $done, 'left' => $left];
     }
 
     /** Pochta serverining inglizcha javobi oldiga nima qilish kerakligini yozadi. */

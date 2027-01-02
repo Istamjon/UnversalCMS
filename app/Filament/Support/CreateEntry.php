@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Cms\Languages;
+use App\Cms\Settings;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\CreateRecord;
@@ -25,12 +26,14 @@ abstract class CreateEntry extends CreateRecord
         abort_unless((bool) $allowed, 403, 'Sizga birorta ham til ochilmagan.');
         $this->lang = in_array(request()->query('lang'), $allowed, true) ? request()->query('lang') : (in_array(Languages::default(), $allowed, true) ? Languages::default() : $allowed[0]);
         parent::mount();
+        $this->findDraft();
     }
 
     /** Sarlavha qatoridagi tugmalar. @return list<Action|ActionGroup> */
     public function editorActions(): array
     {
         return [
+            $this->previewAction()->visible(Settings::get('site.mode') !== 'headless'),
             ActionGroup::make([
                 $this->getCreateFormAction()->label('Saqlash'),
                 ActionGroup::make([

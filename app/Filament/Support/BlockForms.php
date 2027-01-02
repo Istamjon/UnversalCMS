@@ -2,6 +2,8 @@
 
 namespace App\Filament\Support;
 
+use App\Cms\Content\MapEmbed;
+use App\Cms\Content\StyleSanitizer;
 use App\Cms\Languages;
 use App\Models\Media;
 use Filament\Actions\Action;
@@ -11,6 +13,8 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\EditorCommand;
 use Filament\Forms\Components\RichEditor\RichEditorTool;
+use Filament\Forms\Components\RichEditor\TextColor;
+use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -23,7 +27,7 @@ class BlockForms
 {
     public static function builder(): Builder
     {
-        return Builder::make('blocks')->hiddenLabel()->blocks(static::all())
+        return Builder::make('blocks')->hiddenLabel()->default(static::blank())->blocks(static::all())
             ->addActionLabel('Blok qo\'shish')->blockPickerColumns(2)->blockPickerWidth('md')->addActionAlignment('start')
             ->collapsible()->cloneable()->reorderableWithButtons()->blockNumbers(false)->blockIcons()
             ->addAction(fn (Action $action) => $action->icon(Heroicon::OutlinedPlusCircle))
@@ -32,6 +36,12 @@ class BlockForms
             ->deleteAction(fn (Action $action) => $action->icon(Heroicon::OutlinedTrash)->color('gray'))
             ->reorderAction(fn (Action $action) => $action->icon(Heroicon::Bars2))
             ->registerActions([static::splitAction()]);
+    }
+
+    /** Yangi yozuv bo'sh matn bilan ochiladi, darhol yozish mumkin. @return list<array<string, mixed>> */
+    public static function blank(): array
+    {
+        return [['type' => 'text', 'data' => ['html' => null]]];
     }
 
     /**
@@ -102,10 +112,13 @@ class BlockForms
     private static function editor(string $name): RichEditor
     {
         return RichEditor::make($name)
+            ->textColors(array_map(fn (array $color) => TextColor::make(...$color), StyleSanitizer::COLORS))->customTextColors()
             ->tools([
                 RichEditorTool::make('blockquote')->label('Iqtibos')->toggle()->jsHandler('$getEditor()?.chain().focus().toggleBlockquote().run()')
                     ->icon(new HtmlString('<svg class="fi-icon fi-size-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 5.5h5.5v5.2c0 2.6-1.5 4.2-4.3 4.8l-.5-1.4c1.4-.4 2.2-1.2 2.3-2.4H3zm8.5 0H17v5.2c0 2.6-1.5 4.2-4.3 4.8l-.5-1.4c1.4-.4 2.2-1.2 2.3-2.4h-3z"/></svg>')),
                 RichEditorTool::make('media')->label('Rasm')->icon(Heroicon::OutlinedPhoto)->action('media'),
+                RichEditorTool::make('video')->label('Video')->icon(Heroicon::OutlinedPlayCircle)
+                    ->jsHandler("cmsEditor.insert(\$el, 'video')")->activeStyling(false),
                 RichEditorTool::make('source')->label('HTML kodi')->icon(Heroicon::OutlinedCodeBracketSquare)
                     ->jsHandler('cmsEditor.source($el)')->activeStyling(false),
                 RichEditorTool::make('fullscreen')->label('To\'liq ekran')->icon(Heroicon::OutlinedArrowsPointingOut)
@@ -127,8 +140,12 @@ class BlockForms
                     }),
             ])
             ->toolbarButtons([
-                ['h2', 'h3', 'bold', 'italic', 'bulletList', 'orderedList', 'clearFormatting', 'blockquote', 'link', 'media', 'table'],
                 ['undo', 'redo'],
+                [ToolbarButtonGroup::make('Matn turi', ['paragraph', 'h2', 'h3', 'h4', 'h5', 'h6'])->textualButtons()],
+                ['bold', 'italic', 'underline', 'textColor', 'clearFormatting'],
+                ['bulletList', 'orderedList', 'blockquote', 'horizontalRule'],
+                ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                ['link', 'media', 'video', 'table'],
                 ['source', 'fullscreen'],
             ]);
     }
@@ -163,7 +180,7 @@ class BlockForms
                 MediaSelect::make('media_id')->label('Rasm')->columnSpanFull(),
             ])->columns(2),
             Block::make('text')->label($title('Matn', 'html'))->icon(Heroicon::OutlinedBars3BottomLeft)->schema([
-                static::editor('html')->label('Matn')->hiddenLabel()->required(),
+                static::editor('html')->label('Matn')->hiddenLabel()->placeholder('Matnni shu yerga yozing'),
             ])->extraAttributes(['class' => 'cms-text-block']),
             Block::make('image')->label($title('Rasm', 'caption'))->icon(Heroicon::OutlinedPhoto)->schema([
                 MediaSelect::make('media_id')->label('Rasm')->required(),
@@ -208,6 +225,15 @@ class BlockForms
             Block::make('video')->label($title('Video'))->icon(Heroicon::OutlinedPlayCircle)->schema([
                 TextInput::make('url')->label('YouTube havolasi')->required()->url(),
                 $text('title', 'Video nomi')->required(),
+            ])->columns(2),
+            Block::make('map')->label($title('Xarita'))->icon(Heroicon::OutlinedMapPin)->schema([
+                TextInput::make('url')->label('Xarita havolasi yoki kodi')->required()->maxLength(3000)->columnSpanFull()
+                    ->helperText('Google yoki Yandex xaritada "Ulashish", keyin "Xaritani joylash" kodini qo\'ying.')
+                    ->dehydrateStateUsing(fn (?string $state) => MapEmbed::url($state))
+                    ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) {
+                        MapEmbed::url((string) $value) || $fail('Bu xarita kodi emas. Google, Yandex yoki OpenStreetMap kodini qo\'ying.');
+                    }),
+                $text('title', 'Sarlavha')->columnSpanFull(),
             ])->columns(2),
             Block::make('cta')->label($title('Chaqiriq'))->icon(Heroicon::OutlinedMegaphone)->schema([
                 $text('title', 'Sarlavha')->required()->columnSpanFull(),

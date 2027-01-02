@@ -1,5 +1,6 @@
 <title>{{ $seo['title'] }}</title>
 @if ($seo['description'])<meta name="description" content="{{ $seo['description'] }}">@endif
+@if (!empty($seo['keywords']))<meta name="keywords" content="{{ $seo['keywords'] }}">@endif
 
 <meta name="robots" content="{{ $seo['robots'] }}">
 @if ($seo['canonical'])<link rel="canonical" href="{{ $seo['canonical'] }}">@endif

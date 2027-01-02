@@ -170,6 +170,20 @@ return [
                     ],
                 ],
             ],
+            'text_color' => [
+                'label' => 'Matn rangi',
+                'modal' => [
+                    'heading' => 'Matn rangi',
+                    'form' => [
+                        'color' => [
+                            'label' => 'Rang',
+                        ],
+                        'custom_color' => [
+                            'label' => 'Boshqa rang',
+                        ],
+                    ],
+                ],
+            ],
         ],
         'custom_blocks' => [
             'actions' => [
@@ -190,6 +204,20 @@ return [
         'tools' => [
             'clear_formatting' => 'Formatni tozalash',
             'paragraph' => 'Oddiy matn',
+            'h2' => '2-daraja sarlavha',
+            'h3' => '3-daraja sarlavha',
+            'h4' => '4-daraja sarlavha',
+            'h5' => '5-daraja sarlavha',
+            'h6' => '6-daraja sarlavha',
+            'align_start' => 'Chapga tekislash',
+            'align_center' => 'O\'rtaga tekislash',
+            'align_end' => 'O\'ngga tekislash',
+            'align_justify' => 'Ikki chetga tekislash',
+            'bullet_list' => 'Belgili ro\'yxat',
+            'italic' => 'Kursiv',
+            'underline' => 'Tagi chizilgan',
+            'horizontal_rule' => 'Ajratuvchi chiziq',
+            'text_color' => 'Matn rangi',
             'grid' => 'Ustunlar',
             'grid_delete' => 'Ustunlarni o\'chirish',
             'table' => 'Jadval',
@@ -209,7 +237,7 @@ return [
     'tags_input' => [
         'actions' => [
             'delete' => [
-                'label' => 'O\'chirish',
+                'label' => 'Olib tashlash',
             ],
         ],
         'tag_added' => 'Qo\'shildi: :tag',

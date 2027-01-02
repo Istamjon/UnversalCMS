@@ -28,6 +28,7 @@ class SeoResolver
         return $this->build([
             'title' => $title,
             'description' => $description,
+            'keywords' => implode(', ', (array) ($seo['keywords'] ?? [])),
             'robots' => $seo['robots'] ?? 'index, follow',
             'canonical' => $seo['canonical'] ?? $url,
             'og_title' => $seo['og_title'] ?? $title,
@@ -196,6 +197,7 @@ class SeoResolver
             '@type' => 'Article',
             'headline' => Str::limit($t->title, 107),
             'description' => $description,
+            'keywords' => implode(', ', (array) ($t->seo['keywords'] ?? [])) ?: null,
             'image' => $image ? [url($image->url())] : null,
             'datePublished' => $t->published_at?->toIso8601String(),
             'dateModified' => ($t->updated_at ?? $t->published_at)?->toIso8601String(),

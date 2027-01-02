@@ -26,6 +26,28 @@ document.addEventListener('alpine:initialized', () => {
     const press = (box, tool, on) => box.querySelector(`[data-rich-editor-tool=${tool}]`)?.classList.toggle('fi-active', on);
 
     window.cmsEditor = {
+        /* Kursor turgan joydan keyin blok qo'yadi: matn shu yerda ikkiga bo'linadi. */
+        insert(el, block) {
+            const box = root(el), editor = tiptap(box), item = box?.closest('[x-sortable-item]')?.getAttribute('x-sortable-item');
+            if (!editor || !item) return;
+            const { $from } = editor.state.selection, key = box.dataset.richEditorKey;
+            const empty = $from.depth === 1 && $from.parent.type.name === 'paragraph' && !$from.parent.content.size;
+            if (box.classList.contains('cms-full')) this.fullscreen(el);
+            Livewire.find(box.closest('[wire\\:id]').getAttribute('wire:id'))
+                .mountAction('split', { item, index: $from.index(0) + (empty ? 0 : 1), block }, { schemaComponent: key.slice(0, key.indexOf(`.${item}.`)) });
+        },
+        /* Oyna darhol ochiladi, aks holda brauzer uni to'sib qo'yadi. Manzil nusxa olingach beriladi. */
+        async preview($wire, url) {
+            const tab = window.open('', '_blank');
+            try {
+                const { saved } = await $wire.autosave();
+                if (!saved) throw 0;
+                tab ? (tab.location = url) : (location.href = url);
+            } catch {
+                tab?.close();
+                new FilamentNotification().title('Ko\'rib chiqish ochilmadi').body('Qayta urinib ko\'ring.').danger().send();
+            }
+        },
         source(el) {
             const box = root(el), editor = tiptap(box);
             if (!editor) return;
@@ -56,10 +78,79 @@ document.addEventListener('alpine:initialized', () => {
         },
     };
 
+    /* Rang, havola yoki rasm oynasi yopilgach yozishda davom etiladi: fokus tugmada emas, matnda bo'ladi. */
+    window.addEventListener('run-rich-editor-commands', () => {
+        for (const wait of [350, 800]) setTimeout(() => {
+            const tool = document.activeElement?.closest?.('[data-rich-editor-tool]');
+            if (tool && !document.querySelector('.fi-modal-open')) tiptap(root(tool))?.commands.focus();
+        }, wait);
+    });
+
     document.addEventListener('keydown', (e) => {
         const box = e.key === 'Escape' && document.querySelector('.fi-async-component-content.cms-full');
         if (box && !document.querySelector('.fi-modal-open')) cmsEditor.fullscreen(box.firstElementChild);
     });
+
+    /* Yozish paytida: so'zlar soni, SEO bahosi va har 30 soniyada zaxira nusxa. */
+    document.addEventListener('alpine:init', () => Alpine.data('cmsDraft', () => ({
+        words: 0, left: null, saved: null, failed: false, busy: false,
+
+        init() {
+            const form = this.$root.closest('form');
+            this.count();
+            this.edited = (e) => {
+                if (e.target.closest?.('.fi-modal')) return;
+                this.left ??= 30;
+                clearTimeout(this.wait);
+                this.wait = setTimeout(() => this.count(), 300);
+            };
+            this.leave = (e) => this.left !== null && !this.busy && e.target.matches('input,textarea,.ProseMirror') && this.send(false);
+            form.addEventListener('input', this.edited);
+            form.addEventListener('keydown', this.edited);
+            form.addEventListener('focusout', this.leave);
+            this.timer = setInterval(() => {
+                if (this.left === null || this.busy) return;
+                this.left = Math.max(0, this.left - 1);
+                if (!this.left) this.send(true);
+            }, 1000);
+            // Boshqa amaldan keyin (blok qo'shish, tiklash, saqlash) son qayta sanaladi.
+            this.off = Livewire.hook('morphed', () => setTimeout(() => this.count(), 400));
+            this.clear = () => { this.left = null; this.saved = null; };
+            window.addEventListener('cms-saved', this.clear);
+        },
+        destroy() {
+            clearInterval(this.timer);
+            this.off?.();
+            window.removeEventListener('cms-saved', this.clear);
+        },
+        count() {
+            const text = [...document.querySelectorAll('.cms-blocks .ProseMirror')].map((e) => e.innerText || e.textContent).join(' ');
+            this.words = (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’‘ʻʼ`-]*/gu) ?? []).length;
+        },
+        async send(store) {
+            this.busy = true;
+            if (store) this.left = null;
+            try {
+                const { saved, seo } = await this.$wire.autosave(store);
+                window.dispatchEvent(new CustomEvent('cms-seo', { detail: seo }));
+                if (store) {
+                    this.saved = saved;
+                    this.failed = !saved;
+                }
+            } catch {
+                if (store) {
+                    this.failed = true;
+                    this.left = 30;
+                }
+            }
+            this.busy = false;
+        },
+        label() {
+            if (this.failed) return 'Zaxira nusxa olinmadi';
+            if (this.left !== null) return 'Zaxira nusxa: 0:' + String(this.left).padStart(2, '0');
+            return this.saved ? 'Zaxira nusxa olindi, ' + this.saved : 'Zaxira nusxa yoqilgan';
+        },
+    })));
 
     document.addEventListener('alpine:init', () => Alpine.data('cmsInsert', () => ({
         visible: false, open: false, top: 0, left: 0,

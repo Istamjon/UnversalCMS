@@ -25,6 +25,7 @@ return [
     'pages' => 'Pages',
     'path' => 'Breadcrumb',
     'photo' => 'Photo',
+    'map' => 'Map',
     'footer_menu' => 'Footer menu',
     'form' => [
         'contact_hint' => 'Phone or email is enough.',

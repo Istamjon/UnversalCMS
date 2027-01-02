@@ -17,6 +17,7 @@ Route::middleware('web')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::get('/preview/{translation}', PreviewController::class)->name('preview')->whereNumber('translation');
+        Route::get('/preview/draft/{type}/{locale}/{entry?}', [PreviewController::class, 'draft'])->name('preview.draft')->whereNumber('entry');
         Route::get('/system/backups/{file}', [SystemController::class, 'backup'])->name('backup.download')->where('file', '[A-Za-z0-9_\-]+\.zip');
     });
 });
