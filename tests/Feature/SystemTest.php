@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Cms\Install\EnvFile;
 use App\Cms\Media\MediaService;
+use App\Cms\Panel\Preferences;
 use App\Cms\System\Signer;
 use App\Cms\System\UpdateService;
 use App\Cms\Theme\ThemeInstaller;
 use Dotenv\Dotenv;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,6 +95,29 @@ class SystemTest extends TestCase
                 $this->assertStringContainsString($message, $e->getMessage());
             }
         }
+    }
+
+    public function test_update_page_speaks_every_panel_language(): void
+    {
+        $php = fn (string $code) => Process::run([PHP_BINARY, '-r', $code, public_path('update.php')])->output();
+        $texts = json_decode($php('ob_start(); require $argv[1]; ob_end_clean(); echo json_encode(CmsUpdater::TEXTS);'), true);
+        $this->assertSame(array_keys(Preferences::LOCALES), array_keys($texts));
+        $uz = Arr::dot($texts['uz']);
+        foreach ($texts as $locale => $lines) {
+            $lines = Arr::dot($lines);
+            $this->assertSame(array_keys($uz), array_keys($lines));
+            foreach ($lines as $key => $line) {
+                $this->assertSame([substr_count($uz[$key], ':value'), substr_count($uz[$key], ':error')], [substr_count($line, ':value'), substr_count($line, ':error')], "{$locale}: {$key}");
+            }
+            $page = $php('$_GET["lang"] = "'.$locale.'"; require $argv[1];');
+            $this->assertStringContainsString('<html lang="'.$locale.'">', $page);
+            $this->assertStringContainsString($lines['ui.running'], $page);
+            $denied = $php('$_SERVER["REQUEST_METHOD"] = "POST"; $_POST = ["token" => "x", "lang" => "'.$locale.'"]; require $argv[1];');
+            $this->assertSame($lines['token'], json_decode($denied, true)['error']);
+        }
+        $this->assertStringContainsString('<html lang="ru">', $php('$_GET["lang"] = ["x"]; $_SERVER["HTTP_ACCEPT_LANGUAGE"] = "fr-FR,ru;q=0.9"; require $argv[1];'));
+        preg_match_all("/->text\\('([a-z_]+)'/", file_get_contents(public_path('update.php')), $used);
+        $this->assertSame([], array_diff($used[1], array_keys($texts['uz'])));
     }
 
     public function test_env_values_survive_quoting(): void
