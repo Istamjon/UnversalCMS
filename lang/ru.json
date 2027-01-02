@@ -426,8 +426,6 @@
     "Bu rol bilan o'zingizda yo'q tilni bera olmaysiz. Tillarni tanlang.": "С этой ролью нельзя выдать язык, которого нет у вас. Выберите языки.",
     "Bo'sh bo'lsa, hammasi. Administratorga ta'sir qilmaydi.": "Если пусто, все. На администратора не действует.",
     "Kontenti qoladi, muallifi ko'rsatilmaydi. Tiklab bo'lmaydi.": "Контент останется, автор не будет показан. Восстановить нельзя.",
-    "Blok qo'shish": "Добавить блок",
-    "Shu yerga blok qo'shish": "Добавить блок здесь",
     "Bu blok sahifada bitta bo'ladi": "Такой блок на странице может быть один",
     "Iqtibos": "Цитата",
     "Rasm": "Изображение",
@@ -910,5 +908,17 @@
     "Birozdan keyin qayta kiring.": "Зайдите чуть позже.",
     "Serverda xato": "Ошибка на сервере",
     "Birozdan keyin qayta urinib ko'ring. Xato jurnalga yozildi.": "Попробуйте чуть позже. Ошибка записана в журнал.",
-    "Asosiy panel": "Панель"
+    "Asosiy panel": "Панель",
+    "Blok": "Блок",
+    "Matn rangi": "Цвет текста",
+    "Matn foni": "Фон текста",
+    "Istalgan rang": "Любой цвет",
+    "Rang kodi": "Код цвета",
+    "To'q sariq": "Оранжевый",
+    "Rang kodi noto'g'ri. Masalan: #1f5fbf": "Неверный код цвета. Например: #1f5fbf",
+    "Bu matn va fon rangi birga yomon o'qiladi.": "Такой текст на этом фоне плохо читается.",
+    "Bu rang yomon o'qiladi.": "Этот цвет плохо читается.",
+    "Oq fonda yomon o'qiladi.": "Плохо читается на белом фоне.",
+    "Qorong'i mavzuda yomon o'qiladi.": "Плохо читается в тёмной теме.",
+    "Bu blok shu yerda tahrirlanmaydi, lekin saqlanib qoladi.": "Этот блок здесь не редактируется, но сохранится."
 }

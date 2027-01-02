@@ -16,9 +16,10 @@ class Sanitizer
             ->allowRelativeLinks()->allowRelativeMedias()
             ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
             ->allowMediaSchemes(['http', 'https'])
+            ->allowElement('mark')
             ->allowAttribute('style', ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'])
             ->allowAttribute('class', ['span'])
-            ->allowAttribute('data-color', ['span'])
+            ->allowAttribute('data-color', ['span', 'mark'])
             ->withAttributeSanitizer(new StyleSanitizer)
             ->withMaxInputLength(2_000_000));
 
