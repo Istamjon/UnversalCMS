@@ -25,7 +25,7 @@ PHP 8.3 yoki yangiroq (pdo_mysql, gd, mbstring, intl, zip, fileinfo, sodium), My
 1. Loyihani `home` ichidagi alohida papkaga oling va kutubxonalarni o'rnating (Open Server konsolida):
 
    ```
-   git clone -b cms-v1 https://github.com/Istamjon/UnversalCMS.git cms.local
+   git clone https://github.com/Istamjon/UnversalCMS.git cms.local
    cd cms.local
    composer install --no-dev
    ```
