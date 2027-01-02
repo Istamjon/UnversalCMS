@@ -13,6 +13,7 @@ class Language extends Model
 
     protected static function booted(): void
     {
+        AuditLog::watch(self::class, 'language', 'name');
         static::saving(function (self $language) {
             if ($language->is_default) {
                 $language->is_active = true;

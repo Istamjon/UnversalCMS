@@ -16,6 +16,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -39,7 +40,8 @@ class EntryService
         return DB::transaction(function () use ($user, $type, $entry, $locale, $shared, $data) {
             $seoOnly = ! $this->canWrite($user, $type, $entry);
             $translation = $entry ? EntryTranslation::where(['entry_id' => $entry->id, 'locale' => $locale])->first() : null;
-            $before = $translation && $entry ? $this->livePaths($entry) : [];
+            // Yangi tarjima ham ichki sahifalar manzilini o'zgartiradi: ota sahifa slug'i ularning yo'liga qo'shiladi
+            $before = $entry ? $this->livePaths($this->branch($entry)) : [];
             $snapshot = $translation ? $this->snapshot($translation) : null;
 
             if ($seoOnly) {
@@ -60,7 +62,7 @@ class EntryService
                 $this->storeRevision($translation, $user);
             }
 
-            $this->handleMoves($entry, $before, (bool) ($data['redirect'] ?? true));
+            $this->handleMoves($this->branch($entry), $before, (bool) ($data['redirect'] ?? true));
             AuditLog::record($snapshot ? 'entry.updated' : 'entry.created', "{$type->label('uz')} [{$locale}]: {$translation->title}");
             DB::afterCommit(fn () => PageCache::flush(array_values(array_unique([...array_values($before), Urls::path($translation)]))));
 
@@ -87,14 +89,41 @@ class EntryService
 
     public function delete(User $user, Entry $entry): void
     {
-        $own = $user->allows('content.own', $entry->type) && $entry->user_id === $user->id && ! $this->hasPublished($entry);
-        if (! $user->allows('content.delete', $entry->type) && ! $own) {
-            throw new AuthorizationException;
-        }
+        Gate::forUser($user)->authorize('delete', $entry->load('translations'));
         $label = $entry->label();
+        $paths = array_values($this->livePaths([$entry->id]));
         $entry->delete();
         AuditLog::record('entry.deleted', $label);
-        PageCache::flush();
+        DB::afterCommit(fn () => PageCache::flush($paths));
+    }
+
+    /** Savatdan qaytarish. Manzilini egallagan redirect olib tashlanadi, aks holda sahifa ochilmaydi. */
+    public function untrash(User $user, Entry $entry): void
+    {
+        Gate::forUser($user)->authorize('restore', $entry->load('translations'));
+        DB::transaction(function () use ($entry) {
+            $entry->restore();
+            $this->handleMoves([$entry->id], [], false);
+            AuditLog::record('entry.restored', $entry->label());
+        });
+        DB::afterCommit(fn () => PageCache::flush(array_values($this->livePaths([$entry->id]))));
+    }
+
+    /** Butunlay o'chirish. Ichki sahifalar yuqoriga ko'tariladi va manzili o'zgaradi. */
+    public function purge(User $user, Entry $entry): void
+    {
+        Gate::forUser($user)->authorize('forceDelete', $entry->load('translations'));
+        $before = DB::transaction(function () use ($entry) {
+            $children = array_values(array_diff($this->branch($entry), [$entry->id]));
+            $before = $this->livePaths($children);
+            $label = $entry->label();
+            $entry->forceDelete();
+            $this->handleMoves($children, $before, true);
+            AuditLog::record('entry.purged', $label);
+
+            return $before;
+        });
+        DB::afterCommit(fn () => PageCache::flush(array_values($before)));
     }
 
     public function hasPublished(Entry $entry): bool
@@ -176,10 +205,12 @@ class EntryService
             ? [...config('cms.reserved'), ...array_filter(array_map(fn (EntryType $c) => $c->prefix(), EntryType::cases())), ...Languages::codes()]
             : [];
         $slug = in_array($base, $blocked, true) ? $base.'-2' : $base;
-        for ($i = 2; EntryTranslation::where(['type' => $t->type->value, 'locale' => $t->locale, 'slug' => $slug])
-            ->when($t->exists, fn ($q) => $q->whereKeyNot($t->id))->exists(); $i++) {
+        for ($i = 2; $taken = EntryTranslation::where(['type' => $t->type->value, 'locale' => $t->locale, 'slug' => $slug])
+            ->when($t->exists, fn ($q) => $q->whereKeyNot($t->id))->with('entry')->first(); $i++) {
             if ($wanted !== '' && $wanted === $slug) {
-                throw ValidationException::withMessages(['data.slug' => __('Bu slug shu tilda band. Boshqasini yozing.')]);
+                throw ValidationException::withMessages(['data.slug' => $taken->entry?->trashed()
+                    ? __('Bu slug savatdagi yozuvda band: :title. Uni butunlay o\'chiring yoki boshqa slug yozing.', ['title' => $taken->title])
+                    : __('Bu slug shu tilda band. Boshqasini yozing.')]);
             }
             $slug = "{$base}-{$i}";
         }
@@ -225,19 +256,23 @@ class EntryService
         Revision::whereIn('id', $old)->delete();
     }
 
-    /** @return array<int, string> nashrdagi tarjima id => yo'l (ichki sahifalar bilan) */
-    private function livePaths(Entry $entry): array
+    /** @return list<int> yozuv va uning ichki sahifalari */
+    private function branch(Entry $entry): array
     {
-        $ids = [$entry->id, ...($entry->type === EntryType::Page ? Urls::descendantIds($entry) : [])];
+        return [$entry->id, ...($entry->type === EntryType::Page ? Urls::descendantIds($entry) : [])];
+    }
 
+    /** @param list<int> $ids @return array<int, string> nashrdagi tarjima id => yo'l */
+    private function livePaths(array $ids): array
+    {
         return EntryTranslation::live()->with('entry')->whereIn('entry_id', $ids)->get()
             ->mapWithKeys(fn (EntryTranslation $t) => [$t->id => Urls::path($t)])->all();
     }
 
-    /** @param array<int, string> $before */
-    private function handleMoves(Entry $entry, array $before, bool $redirect): void
+    /** @param list<int> $ids @param array<int, string> $before */
+    private function handleMoves(array $ids, array $before, bool $redirect): void
     {
-        $after = $this->livePaths($entry);
+        $after = $this->livePaths($ids);
         foreach ($after as $id => $path) {
             RedirectService::release($path);
             if ($redirect && isset($before[$id]) && $before[$id] !== $path) {

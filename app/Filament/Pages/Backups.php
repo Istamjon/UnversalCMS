@@ -121,6 +121,7 @@ class Backups extends Page
                 } finally {
                     Cache::flush();
                 }
+                AuditLog::record('backup.restored', $file);
                 Notification::make()->success()->title(__('Baza qaytarildi'))->send();
             });
     }

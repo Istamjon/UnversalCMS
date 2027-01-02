@@ -39,10 +39,11 @@ class Sitemap
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
         foreach ($rows as $t) {
-            if (str_contains((string) ($t->seo['robots'] ?? ''), 'noindex') || ! empty($t->seo['canonical'])) {
+            $url = Urls::absolute(Urls::path($t));
+            if (str_contains((string) ($t->seo['robots'] ?? ''), 'noindex') || rtrim($t->seo['canonical'] ?? $url, '/') !== rtrim($url, '/')) {
                 continue;
             }
-            $xml .= '  <url><loc>'.e(Urls::absolute(Urls::path($t))).'</loc><lastmod>'.$t->updated_at->toIso8601String().'</lastmod>';
+            $xml .= '  <url><loc>'.e($url).'</loc><lastmod>'.$t->updated_at->toIso8601String().'</lastmod>';
             foreach ($resolver->alternates($siblings->get($t->entry_id, collect())) as $lang => $href) {
                 $xml .= '<xhtml:link rel="alternate" hreflang="'.e($lang).'" href="'.e($href).'"/>';
             }

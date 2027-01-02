@@ -80,6 +80,9 @@ class ApiController extends Controller
         if ($hit = RedirectService::match($path)) {
             return response()->json(['redirect' => ['to' => $hit['to'], 'code' => $hit['code']]]);
         }
+        if (($canonical = Urls::canonicalPath(RedirectService::normalize($path))) !== null) {
+            return response()->json(['redirect' => ['to' => $canonical, 'code' => 301]]);
+        }
         $t = Urls::find($path);
         abort_unless((bool) $t, 404);
 

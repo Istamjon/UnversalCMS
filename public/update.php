@@ -116,6 +116,10 @@ final class CmsUpdater
 
     private function extract(): void
     {
+        // Uzoq to'xtab qolgan yangilashda sayt o'zi ochilgan: shundan keyin zaxira eski, davom etib bo'lmaydi.
+        if (! is_file($this->root.'/storage/framework/maintenance.php')) {
+            throw new RuntimeException('Yangilash uzoq to\'xtab qoldi. Uni admin paneldan qaytadan boshlang.');
+        }
         $zip = new ZipArchive;
         if ($zip->open($this->state['zip']) !== true) {
             throw new RuntimeException('Yangilash ZIP fayli ochilmadi.');

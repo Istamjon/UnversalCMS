@@ -51,7 +51,7 @@ class SystemHealth extends Page
     {
         $done = function (string $what) {
             AuditLog::record('cache.cleared', $what);
-            Notification::make()->success()->title($what.' tozalandi')->send();
+            Notification::make()->success()->title(__(':value tozalandi', ['value' => $what]))->send();
         };
 
         return [

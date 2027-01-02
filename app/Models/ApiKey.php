@@ -13,6 +13,11 @@ class ApiKey extends Model
 
     protected $casts = ['last_used_at' => 'datetime'];
 
+    protected static function booted(): void
+    {
+        AuditLog::watch(self::class, 'apikey', 'name', updates: false);
+    }
+
     /** @return array{0: self, 1: string} Kalit matni faqat shu yerda ko'rinadi, bazada xeshi saqlanadi. */
     public static function issue(string $name, int $rateLimit = 120): array
     {

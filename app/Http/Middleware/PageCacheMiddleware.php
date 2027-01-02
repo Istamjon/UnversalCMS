@@ -2,11 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Cms\Content\Urls;
 use App\Cms\PageCache;
 use App\Cms\Settings;
+use App\Enums\EntryType;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,9 +19,14 @@ class PageCacheMiddleware
             return $next($request);
         }
 
-        // Kalitga faqat ma'noli parametrlar kiradi: utm belgilari keshni ko'paytirmaydi.
-        $query = Arr::only($request->query(), ['page', 'category']);
-        $key = PageCache::key($request->getSchemeAndHttpHost().$request->getPathInfo().'?'.http_build_query(array_filter($query, 'is_string')));
+        // Kalitga faqat ma'noli parametrlar kiradi: utm belgilari yoki ?page=abc keshni ko'paytirmaydi.
+        $query = [];
+        if (in_array(Urls::splitLocale($request->path())[1], array_filter(array_map(fn (EntryType $t) => $t->prefix(), EntryType::cases())), true)) {
+            $page = (int) filter_var($request->query('page'), FILTER_VALIDATE_INT);
+            $category = $request->query('category');
+            $query = array_filter(['page' => $page > 1 ? $page : null, 'category' => is_string($category) ? $category : null]);
+        }
+        $key = PageCache::key($request->getSchemeAndHttpHost().$request->getPathInfo().'?'.http_build_query($query));
 
         if ($hit = Cache::get($key)) {
             return response($hit['body'], 200, ['Content-Type' => $hit['type'], 'X-Cache' => 'HIT']);

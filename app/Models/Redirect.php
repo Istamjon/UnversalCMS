@@ -13,6 +13,7 @@ class Redirect extends Model
 
     protected static function booted(): void
     {
+        AuditLog::watch(self::class, 'redirect', 'from_path');
         static::saving(function (self $redirect) {
             $redirect->from_path = RedirectService::normalize($redirect->from_path);
             $redirect->from_hash = sha1($redirect->from_path);

@@ -89,6 +89,14 @@ class UpdateService
         PageCache::flush();
         File::put(storage_path('framework/maintenance.php'), <<<'PHP'
         <?php
+        // Fayllar tayyorlanayotgan bosqichda sahifa yopilib qolsa, sayt abadiy yopiq qolmasin: hali hech narsa almashmagan.
+        $file = dirname(__DIR__).'/app/private/updates/state.json';
+        clearstatcache();
+        if (is_file($file) && time() - filemtime($file) > 900 && (json_decode((string) file_get_contents($file), true)['phase'] ?? '') === 'extract') {
+            @unlink(__FILE__);
+
+            return;
+        }
         http_response_code(503);
         header('Retry-After: 120');
         header('Content-Type: text/html; charset=utf-8');

@@ -7,7 +7,6 @@ use App\Cms\Content\EntryService;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Menus;
-use App\Cms\PageCache;
 use App\Enums\EntryType;
 use App\Enums\Status;
 use App\Filament\Resources\Categories\CategoryResource;
@@ -322,8 +321,16 @@ abstract class EntryResource extends Resource
 
                         return true;
                     })->modalDescription(fn (Entry $record) => Menus::warning($record, __('Savatga o\'tadi, keyin tiklash mumkin.'))),
-                    RestoreAction::make()->after(fn () => PageCache::flush()),
-                    ForceDeleteAction::make(),
+                    RestoreAction::make()->using(function (Entry $record) {
+                        app(EntryService::class)->untrash(auth()->user(), $record);
+
+                        return true;
+                    }),
+                    ForceDeleteAction::make()->using(function (Entry $record) {
+                        app(EntryService::class)->purge(auth()->user(), $record);
+
+                        return true;
+                    }),
                 ]),
             ]);
     }

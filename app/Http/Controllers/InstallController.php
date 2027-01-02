@@ -98,8 +98,8 @@ class InstallController extends Controller
             return "Baza versiyasi eski: {$version}. MySQL 5.7.8 yoki MariaDB 10.3 dan yangisi kerak.";
         }
 
-        $tables = $pdo->query('show tables')->fetchAll(PDO::FETCH_COLUMN);
-        if (array_intersect($tables, ['users', 'entries', 'settings', 'migrations', 'media'])) {
+        // Zaxiradan qaytarish bazani to'liq almashtiradi, shuning uchun u faqat CMS niki bo'lishi shart.
+        if ($pdo->query('show tables')->fetchColumn() !== false) {
             return 'Bu bazada boshqa saytning jadvallari bor. Ma\'lumot yo\'qolmasligi uchun bo\'sh baza tanlang.';
         }
 

@@ -13,10 +13,16 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect Trailing Slashes If Not A Folder...
+    # Domen CMS papkasining o'ziga qaragan hostingda /public/sahifa dublikat manzil bo'lmasin
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond $1::%{THE_REQUEST} ^(.*)::[A-Z]+\s/public/\1[?\s]
+    RewriteRule ^((?:[^/\\].*)?)$ /$1 [L,R=301]
+
+    # Oxirgi "/" olib tashlanadi. Manzil brauzer so'raganidan olinadi: REQUEST_URI ichida ichki "/public" ham bor
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    RewriteCond %{THE_REQUEST} \s(/[^/\\?\s][^\\?\s]*?)/+[?\s]
+    RewriteRule ^ %1 [L,NE,R=301]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

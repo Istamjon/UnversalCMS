@@ -64,8 +64,29 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 - Keys-stadilar va Vakansiyalar: panel bo'limlari, `/cases` va `/careers` sahifalari, API turlari, sitemap, title shablonlari va JobPosting
 
+### Xavfsizlik
+
+- Domen CMS papkasiga qaratilgan hostingda `/vendor/fayl.php/public/` ko'rinishidagi manzil `public` dan tashqaridagi PHP faylni ishga tushirardi
+- Bitta tilga cheklangan xodim yozuvni hamma tildagi matni bilan o'chira olmaydi
+- O'rnatgich faqat bo'sh bazani qabul qiladi: zaxiradan qaytarish boshqa dasturning jadvallarini o'chirib yuborishi mumkin edi
+- Amallar jurnaliga API kalit, til, redirect, tiklash, butunlay o'chirish va bazani qaytarish ham yoziladi
+
 ### Tuzatildi
 
+- Oxirida `/` bor manzil `/public/...` ga burilib, dublikat sahifa ochilardi. Endi toza manzilga o'tadi
+- Ota sahifa boshqa tilga tarjima qilinsa yoki butunlay o'chirilsa, ichki sahifalarning eski havolalari 404 bo'lmaydi, yangi manzilga buriladi
+- Bosh sahifa qilib tanlangan sahifaning eski manzili `/` ga buriladi
+- Rejadagi nashr vaqti kelganda webhook yuboriladi, sahifalar keshi to'liq tezlikka qaytadi, manzildagi eski redirect sahifani to'sib qo'ymaydi
+- Ikki kundan ortiq ochiq turgan sahifadan yuborilgan ariza yo'qolardi, lekin "qabul qilindi" deyilardi. Endi 30 kungacha qabul qilinadi, undan keyin xato chiqadi
+- Eskirgan kesh fayllari har soatda tozalanadi, `?page=...` keshni ko'paytirmaydi
+- Yangilash fayllar tayyorlanayotganda tashlab ketilsa, sayt 15 daqiqadan keyin o'zi ochiladi
+- Redirect halqasi asosiy til prefiksi va to'liq manzil orqali ham topiladi
+- Yangi til kodi bor sahifa manzilini to'sib qo'ymaydi, ikki tilga bitta hreflang yozilmaydi
+- Sitemap: canonical o'ziga qaragan sahifa tushib qolmaydi. Savol-javob bloki uchun FAQPage sxemasi
+- Blogda hali chiqmagan matnli kategoriya ko'rinmaydi
+- API: `resolve` asosiy til prefiksi va bosh sahifa slug'ini redirect qilib beradi
+- Zaxira: `uploads` papkasi bo'lmasa ham olinadi, katta matnli baza qismlab qaytariladi
+- Band slug xabari yozuv savatda ekanini aytadi, buzuq `theme.json` tushunarli xabar beradi
 - Yangi yozuvda "Blok qo'shish" ro'yxati sarlavha qatori ostida qolib ketishi
 - Kontrast, kichik tugmalar, nomsiz havolalar va klaviatura bilan ishlash
 - Majburiy maydon xabari brauzer tilida chiqishi

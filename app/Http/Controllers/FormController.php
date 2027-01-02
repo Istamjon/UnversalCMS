@@ -20,6 +20,9 @@ use Throwable;
  */
 class FormController extends Controller
 {
+    /** Sahifa telefonda bir necha kun ochiq turishi mumkin, shuning uchun muddat uzun. */
+    private const MAX_AGE = 30 * 86400;
+
     /** Formalar bo'limida tuzilgan forma. */
     public function submit(Request $request, Form $form)
     {
@@ -34,8 +37,12 @@ class FormController extends Controller
         }
         $success = FormSchema::say($form->settings['success'] ?? [], $locale) ?: __('site.form.success');
         $redirect = FormSchema::say($form->settings['redirect'] ?? [], $locale);
-        // Robotga ham "yuborildi" deyiladi, lekin hech narsa saqlanmaydi.
-        if (! $this->looksLikeBot($request)) {
+        // Robotga ham "yuborildi" deyiladi, lekin hech narsa saqlanmaydi. Juda eski sahifadan yuborgan odamga esa xato aytiladi.
+        $age = $this->formAge($request);
+        if ($age > self::MAX_AGE) {
+            return $this->reply($request, $locale, false, __('site.form.expired'));
+        }
+        if ($age >= 2) {
             FormSubmitter::store($form, $result['values'], $locale, $this->page($request));
         }
         if ($redirect !== '' && ! $request->expectsJson()) {
@@ -68,7 +75,11 @@ class FormController extends Controller
         if ($validator->fails()) {
             return $this->reply($request, $locale, false, __('site.form.error'), $validator->errors()->toArray());
         }
-        if (! $this->looksLikeBot($request)) {
+        $age = $this->formAge($request);
+        if ($age > self::MAX_AGE) {
+            return $this->reply($request, $locale, false, __('site.form.expired'));
+        }
+        if ($age >= 2) {
             FormSubmitter::notify(FormSubmission::create([...$validator->validated(), 'form_id' => Form::pick(null)?->id, 'locale' => $locale, 'page_url' => $this->page($request)]));
         }
 
@@ -88,18 +99,17 @@ class FormController extends Controller
         return is_string($page = $request->input('page')) && $page !== '' ? mb_substr($page, 0, 500) : null;
     }
 
-    private function looksLikeBot(Request $request): bool
+    /** Forma necha soniya oldin ochilgan. Robot belgisi bo'lsa -1. */
+    private function formAge(Request $request): int
     {
         if ($request->filled('website')) {
-            return true;
+            return -1;
         }
         try {
-            $age = time() - (int) Crypt::decryptString(is_string($token = $request->input('_t')) ? $token : '');
+            return time() - (int) Crypt::decryptString(is_string($token = $request->input('_t')) ? $token : '');
         } catch (Throwable) {
-            return true;
+            return -1;
         }
-
-        return $age < 2 || $age > 172800;
     }
 
     private function reply(Request $request, string $locale, bool $ok, string $message, array $errors = [], array $extra = [])

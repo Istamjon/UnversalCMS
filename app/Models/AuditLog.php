@@ -16,6 +16,14 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Paneldan qo'shilgan, o'zgargan va o'chirilgan yozuvlar jurnalga o'zi tushadi. @param class-string<Model> $model */
+    public static function watch(string $model, string $name, string $label, bool $updates = true): void
+    {
+        foreach (['created', 'deleted', ...($updates ? ['updated'] : [])] as $event) {
+            $model::$event(fn (Model $record) => auth()->check() && ! $record->getAttribute('is_auto') && static::record($name.'.'.$event, (string) $record->getAttribute($label)));
+        }
+    }
+
     public static function record(string $action, ?string $subject = null): void
     {
         static::create([

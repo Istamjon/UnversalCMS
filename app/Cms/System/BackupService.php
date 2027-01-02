@@ -127,7 +127,7 @@ class BackupService
             $state['phase'] = 'files';
             $state['files'] = ['@database'];
             if ($state['media']) {
-                foreach (File::allFiles(public_path('uploads')) as $file) {
+                foreach (is_dir(public_path('uploads')) ? File::allFiles(public_path('uploads')) : [] as $file) {
                     $state['files'][] = 'public/uploads/'.str_replace('\\', '/', $file->getRelativePathname());
                 }
                 foreach (array_diff(array_map('basename', glob(base_path('themes/*'), GLOB_ONLYDIR) ?: []), ['default']) as $theme) {
@@ -201,7 +201,9 @@ class BackupService
             }
             $table = null;
             $batch = [];
-            $flush = function () use (&$table, &$batch) {
+            $bytes = 0;
+            $flush = function () use (&$table, &$batch, &$bytes) {
+                $bytes = 0;
                 if ($batch) {
                     DB::table($table)->insert($batch);
                     $batch = [];
@@ -219,7 +221,9 @@ class BackupService
                     continue;
                 }
                 $batch[] = array_map(fn ($v) => is_array($v) ? base64_decode($v['b64']) : $v, $item['row']);
-                if (count($batch) >= 50) {
+                $bytes += strlen($line);
+                // Bitta so'rov hajmi ham cheklanadi: hostingda max_allowed_packet kichik bo'lishi mumkin
+                if (count($batch) >= 50 || $bytes > 1048576) {
                     $flush();
                 }
             }

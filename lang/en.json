@@ -873,5 +873,18 @@
     "Formalarni tuzadi va ko'rinishini sozlaydi": "Builds forms and sets how they look",
     "Forma yaratildi": "Form created",
     "Forma o'zgardi": "Form changed",
-    "Forma o'chirildi": "Form deleted"
+    "Forma o'chirildi": "Form deleted",
+    "Bu slug savatdagi yozuvda band: :title. Uni butunlay o'chiring yoki boshqa slug yozing.": "This slug belongs to an item in the trash: :title. Delete it forever or enter another slug.",
+    "Yozuv butunlay o'chirildi": "Entry deleted forever",
+    "Baza zaxiradan qaytarildi": "Database restored from backup",
+    ":value tozalandi": "Cleared: :value",
+    "Shu slug bilan sahifa bor, u ochilmay qoladi. Avval sahifa slug'ini o'zgartiring.": "A page has this slug and would stop opening. Change the page slug first.",
+    "API kalit yaratildi": "API key created",
+    "API kalit o'chirildi": "API key deleted",
+    "Til qo'shildi": "Language added",
+    "Til o'zgardi": "Language changed",
+    "Til o'chirildi": "Language deleted",
+    "Redirect yaratildi": "Redirect created",
+    "Redirect o'zgardi": "Redirect changed",
+    "Redirect o'chirildi": "Redirect deleted"
 }
