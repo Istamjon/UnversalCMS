@@ -11,11 +11,11 @@
             <table class="cms-table cms-table-actions"><tbody>
                 @foreach ($backups as $b)
                     <tr wire:key="{{ $b['name'] }}"><th scope="row">{{ $b['name'] }}<small>{{ \Illuminate\Support\Carbon::createFromTimestamp($b['time'])->inSiteTime()->format('d.m.Y H:i') }}, {{ \Illuminate\Support\Number::fileSize($b['size'], 1) }}</small></th>
-                        <td class="cms-row cms-end"><x-filament::link :href="route('backup.download', $b['name'])">{{ __('Yuklab olish') }}</x-filament::link>{{ ($this->restoreAction)(['file' => $b['name']]) }}{{ ($this->deleteAction)(['file' => $b['name']]) }}</td></tr>
+                        <td class="cms-row cms-end"><x-filament::link icon="heroicon-m-arrow-down-tray" :href="route('backup.download', $b['name'])">{{ __('Yuklab olish') }}</x-filament::link>{{ ($this->restoreAction)(['file' => $b['name']]) }}{{ ($this->deleteAction)(['file' => $b['name']]) }}</td></tr>
                 @endforeach
             </tbody></table>
         @else
-            <p class="cms-empty"><b>{{ __('Zaxira: hali yo\'q') }}</b>{{ __('Nusxaga baza, fayllar va temalar kiradi.') }}</p>
+            <p class="cms-empty"><b>{{ __('Zaxira nusxa hali yo\'q') }}</b>{{ __('Nusxaga baza, fayllar va temalar kiradi.') }}</p>
         @endif
     </x-filament::section>
 </x-filament-panels::page>

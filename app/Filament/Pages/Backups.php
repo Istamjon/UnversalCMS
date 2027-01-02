@@ -85,7 +85,7 @@ class Backups extends Page
 
     public function deleteAction(): Action
     {
-        return Action::make('delete')->label(__('O\'chirish'))->color('danger')->link()->requiresConfirmation()->modalDescription(__('Tiklab bo\'lmaydi.'))
+        return Action::make('delete')->label(__('O\'chirish'))->icon(Heroicon::Trash)->color('danger')->link()->requiresConfirmation()->modalDescription(__('Tiklab bo\'lmaydi.'))
             ->action(function (array $arguments) {
                 $file = basename((string) $arguments['file']);
                 if (in_array($file, array_column(app(BackupService::class)->all(), 'name'), true)) {
@@ -97,7 +97,7 @@ class Backups extends Page
 
     public function restoreAction(): Action
     {
-        return Action::make('restore')->databaseTransaction(false)->label(__('Bazani qaytarish'))->color('warning')->link()->requiresConfirmation()
+        return Action::make('restore')->databaseTransaction(false)->label(__('Bazani qaytarish'))->icon(Heroicon::ArrowUturnLeft)->color('warning')->link()->requiresConfirmation()
             ->modalDescription(__('Kontent, foydalanuvchilar va sozlamalar nusxadagi holatga qaytadi. Avval joriy bazadan nusxa olinadi. Fayllar o\'zgarmaydi.'))->modalSubmitActionLabel(__('Qaytarish'))
             ->action(function (array $arguments) {
                 $backups = app(BackupService::class);

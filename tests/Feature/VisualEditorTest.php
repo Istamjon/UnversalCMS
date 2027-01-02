@@ -54,10 +54,30 @@ class VisualEditorTest extends TestCase
         $this->assertStringNotContainsString('url(', Sanitizer::html('<span class="color" data-color="url(//x)">a</span>'));
     }
 
+    public function test_any_text_and_background_colour_is_kept(): void
+    {
+        $this->actingAs($this->user());
+        $html = '<p><mark data-color="#ffee00">sariq fon</mark> <mark data-color="#102030"><span class="color" data-color="#ff00aa">ikkalasi</span></mark> <span class="color" data-color="#abcd">shaffof</span></p>';
+        Livewire::test(CreatePost::class)->set('data.title', 'Ranglar')->set('data.blocks', [['type' => 'text', 'data' => ['html' => $html]]])->call('create')->assertHasNoFormErrors();
+        $t = EntryTranslation::firstOrFail();
+        $saved = $t->blocks[0]['data']['html'];
+
+        $this->assertStringContainsString('<mark data-color="#ffee00" class="on-light" style="background-color: #ffee00; color: #10262b">sariq fon</mark>', $saved);
+        $this->assertStringContainsString('<mark data-color="#102030" class="on-dark" style="background-color: #102030; color: #ffffff"><span data-color="#ff00aa" class="color" style="color: #ff00aa;', $saved);
+        $this->assertStringContainsString('data-color="#abcd"', $saved);
+
+        // Qayta ochib saqlashda ham, saytda ham o'sha rang.
+        Livewire::withQueryParams(['lang' => 'uz'])->test(EditPost::class, ['record' => $t->entry_id])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($saved, $t->fresh()->blocks[0]['data']['html']);
+        foreach (['url(//x)', 'red;position:fixed', '#12345', 'pink'] as $bad) {
+            $this->assertStringContainsString('<mark>a</mark>', Sanitizer::html('<mark data-color="'.$bad.'" style="background:url(//x)">a</mark>'));
+        }
+    }
+
     public function test_empty_text_block_is_not_saved(): void
     {
         $this->actingAs($this->user());
-        Livewire::test(CreatePost::class)->assertCount('data.blocks', 1)->fillForm(['title' => 'Bo\'sh post'])->call('create')->assertHasNoFormErrors();
+        Livewire::test(CreatePost::class)->assertCount('data.blocks.content', 1)->fillForm(['title' => 'Bo\'sh post'])->call('create')->assertHasNoFormErrors();
 
         $this->assertSame([], EntryTranslation::firstOrFail()->blocks);
     }

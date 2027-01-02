@@ -42,8 +42,8 @@
                     <div><dt>{{ __('Tillar') }}</dt><dd>@if (count($open = Roles::localesOf($slug, [])) < Languages::all()->count()){{ Languages::marks($open) }}@else {{ __('Hammasi') }} @endif</dd></div>
                 </dl>
                 <div class="cms-role-actions">
-                    <x-filament::link size="sm" :href="EditRole::getUrl(['role' => $slug])">{{ $locked ? __('Ko\'rish') : __('Tahrirlash') }}<span class="fi-sr-only">: {{ $role['name'] }}</span></x-filament::link>
-                    <x-filament::link size="sm" color="gray" :href="EditRole::getUrl(['role' => 'new', 'from' => $slug])">{{ __('Nusxa olish') }}<span class="fi-sr-only">: {{ $role['name'] }}</span></x-filament::link>
+                    <x-filament::link size="sm" :icon="$locked ? 'heroicon-m-eye' : 'heroicon-m-pencil-square'" :href="EditRole::getUrl(['role' => $slug])">{{ $locked ? __('Ko\'rish') : __('Tahrirlash') }}<span class="fi-sr-only">: {{ $role['name'] }}</span></x-filament::link>
+                    <x-filament::link size="sm" color="gray" icon="heroicon-m-document-duplicate" :href="EditRole::getUrl(['role' => 'new', 'from' => $slug])">{{ __('Nusxa olish') }}<span class="fi-sr-only">: {{ $role['name'] }}</span></x-filament::link>
                     @if (! $locked && ($role['builtin'] ? $role['changed'] : ! $n)){{ ($this->removeAction)(['role' => $slug]) }}@endif
                 </div>
             </section>

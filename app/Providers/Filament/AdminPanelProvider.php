@@ -4,7 +4,13 @@ namespace App\Providers\Filament;
 
 use App\Filament\Livewire\Inbox;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\EditRole;
 use App\Filament\Pages\MyProfile;
+use App\Filament\Pages\Roles;
+use App\Filament\Resources\Forms\FormResource;
+use App\Filament\Resources\Forms\Pages\EditForm;
+use App\Filament\Resources\Menus\MenuResource;
+use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Support\LocalAvatar;
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Widgets\Overview;
@@ -71,6 +77,9 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script>window.cmsLang='.Js::from(PanelDefaults::scriptTexts()).'</script><script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn () => auth()->check() ? view('filament.topbar-tools') : '')
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.back', ['url' => MenuResource::getUrl(), 'label' => __('Menyular')]), EditMenu::class)
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.back', ['url' => FormResource::getUrl(), 'label' => __('Formalar')]), EditForm::class)
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, fn () => view('filament.back', ['url' => Roles::getUrl(), 'label' => __('Rollar')]), EditRole::class)
             ->livewireComponents([Inbox::class])
             ->authenticatedRoutes(fn () => Route::post('/locale', LocaleController::class)->name('locale'))
             ->unsavedChangesAlerts()

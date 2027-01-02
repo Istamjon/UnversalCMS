@@ -34,6 +34,12 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Menyu havolasi tekshiriladi: `sayt.uz` ga `https://` qo'shiladi, noto'g'ri manzil saqlanmaydi
 - Saytda ota band ko'rinmasa, ichki bandlari yo'qolmaydi. Tarjimasiz havola asosiy tildagi matni bilan chiqadi
 - Standart tema 1.6.0: yuqori va pastki menyuda uch daraja, pastki menyuda yangi oynada ochish, ichki menyu ekrandan chiqib ketmaydi, Escape yopadi
+- Bir xil tizim: bo'limlar, saqlash qatori va orqaga qaytish strelkasi sozlamalar, rol, menyu va forma ekranlarida bir xil. Kategoriya va tillarda tartiblash tugmasi yozuvli, rol va zaxira amallarida belgi bor
+- Telefon: ro'yxat qatori ixcham (nomi chapda, qiymati o'ngda), sarlavha va tugma bir qatorda, blok tanlash oynasi ekranga sig'adi, ochiq bo'lim ko'rinib turadi, bosish maydoni kattalashdi
+- Xato sahifalari (403, 404, 419, 429, 500, 503) uch tilda, ikki mavzuda va qaytish tugmasi bilan
+- Standart tema 1.8.0: sahifalash tugmalari, pastki chiziq ustunga teng, tema kartasida rasm
+- Yozuv muharriri: matn va bloklar bitta muharrirda. Blok matn ichiga qo'yiladi, suriladi, nusxalanadi, tahrirlanadi va o'chiriladi, atrofidagi matn yozishga ochiq qoladi. Bazadagi va API'dagi ko'rinish o'zgarmagan
+- Matn va fon uchun istalgan rang: rang tanlagich, kod yoki inglizcha nom, yomon o'qilsa ogohlantirish. Standart tema 1.9.0 shu ranglarni ko'rsatadi
 
 ### Qo'shildi
 

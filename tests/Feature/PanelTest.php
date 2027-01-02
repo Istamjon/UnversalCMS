@@ -54,10 +54,14 @@ class PanelTest extends TestCase
         $page->callAction(TestAction::make('select')->schemaComponent('media_id'), ['selection' => (string) $second->id])->assertHasNoActionErrors();
         $this->assertEquals($second->id, $page->get('data.media_id'));
 
-        $key = array_key_first($page->get('data.blocks'));
-        $page->call('mountAction', 'detach', ['id' => $first->id], ['schemaComponent' => "form.blocks.{$key}.data.media_ids"]);
-        $this->assertEquals([$second->id], array_values($page->get("data.blocks.{$key}.data.media_ids")));
-        $page->call('save')->assertHasNoFormErrors();
+        // Galereya blokining oynasi: rasm olib tashlanadi, qolgani blokka qaytadi.
+        $config = $page->get('data.blocks')['content'][1]['attrs']['config'];
+        $page->mountAction(TestAction::make('customBlock')->schemaComponent('blocks')->arguments(['id' => 'gallery', 'mode' => 'edit', 'at' => 2, 'config' => $config]));
+        $page->call('mountAction', 'detach', ['id' => $first->id], ['schemaComponent' => 'mountedActionSchema0.media_ids']);
+        $this->assertEquals([$second->id], array_values($page->get('mountedActions.0.data.media_ids')));
+        $page->callMountedAction()->assertHasNoActionErrors();
+        $attrs = collect($page->effects['dispatches'])->firstWhere('name', 'run-rich-editor-commands')['params']['commands'][1]['arguments'][1];
+        $page->set('data.blocks.content.1.attrs', $attrs)->call('save')->assertHasNoFormErrors();
         $this->assertEquals([$second->id], $t->fresh()->blocks[0]['data']['media_ids']);
     }
 
