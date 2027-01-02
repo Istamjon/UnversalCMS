@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Enums\Role;
+use App\Cms\Access\Roles;
 use App\Models\User;
 
 class UserPolicy
@@ -17,10 +17,10 @@ class UserPolicy
         return $user->allows('users.manage');
     }
 
-    /** Administrator bosh administratorning hisobiga tegina olmaydi. */
+    /** O'zidan ko'p huquqli hisobga hech kim tegina olmaydi. */
     public function update(User $user, User $target): bool
     {
-        return $user->allows('users.manage') && ($target->role !== Role::SuperAdmin || $user->role === Role::SuperAdmin);
+        return $user->allows('users.manage') && ($target->is($user) || Roles::canGrant($user, $target->role, $target->locales ?? []));
     }
 
     public function delete(User $user, User $target): bool

@@ -7,19 +7,20 @@ enum EntryType: string
     case Page = 'page';
     case Post = 'post';
 
-    public function label(): string
+    /** Til berilmasa, panelning joriy tilida. */
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Page => 'Sahifa',
-            self::Post => 'Post',
+            self::Page => __('Sahifa', [], $locale),
+            self::Post => __('Post', [], $locale),
         };
     }
 
     public function plural(): string
     {
         return match ($this) {
-            self::Page => 'Sahifalar',
-            self::Post => 'Postlar',
+            self::Page => __('Sahifalar'),
+            self::Post => __('Postlar'),
         };
     }
 

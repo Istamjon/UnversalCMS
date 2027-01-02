@@ -13,7 +13,7 @@ abstract class ListEntries extends ListRecords
 {
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Yangi '.mb_strtolower(static::$resource::getModelLabel()))];
+        return [CreateAction::make()->label(__('Yangi :value', ['value' => mb_strtolower(static::$resource::getModelLabel())]))];
     }
 
     /** Holat har til uchun alohida, shuning uchun yozuv kamida bitta tilda shu holatda bo'lsa bo'limga tushadi. */
@@ -26,11 +26,11 @@ abstract class ListEntries extends ListRecords
             ->modifyQueryUsing(fn (Builder $query) => $filter($query, $match));
 
         return [
-            'all' => $tab('Hammasi'),
-            'published' => $tab('Nashrda', fn ($q) => $q->where('status', Status::Published->value)->where('published_at', '<=', now())),
-            'draft' => $tab('Qoralama', fn ($q) => $q->where('status', Status::Draft->value)),
-            'review' => $tab('Tekshiruvda', fn ($q) => $q->where('status', Status::Review->value)),
-            'scheduled' => $tab('Rejada', fn ($q) => $q->where('status', Status::Published->value)->where('published_at', '>', now())),
+            'all' => $tab(__('Hammasi')),
+            'published' => $tab(__('Nashrda'), fn ($q) => $q->where('status', Status::Published->value)->where('published_at', '<=', now())),
+            'draft' => $tab(__('Qoralama'), fn ($q) => $q->where('status', Status::Draft->value)),
+            'review' => $tab(__('Tekshiruvda'), fn ($q) => $q->where('status', Status::Review->value)),
+            'scheduled' => $tab(__('Rejada'), fn ($q) => $q->where('status', Status::Published->value)->where('published_at', '>', now())),
         ];
     }
 }

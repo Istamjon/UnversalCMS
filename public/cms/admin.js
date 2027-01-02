@@ -1,8 +1,11 @@
 /* Majburiy maydon xabari brauzer tilida emas, panel tilida chiqsin: tekshiruvni server qiladi. */
 document.addEventListener('focusin', (e) => e.target.form && (e.target.form.noValidate = true));
 
-/* Fayl yuklash oynasining yozuvlari: kutubxonada o'zbekcha tarjima yo'q. */
-document.addEventListener('FilePond:init', (e) => e.detail.pond.setOptions({
+/* Yozuvlar o'zbekcha, boshqa tildagi tarjimasi sahifada keladi: PanelDefaults::scriptTexts(). */
+const cmsText = (text, value = '') => (window.cmsLang?.[text] ?? text).replace(':value', value);
+
+/* Fayl yuklash oynasining yozuvlari: kutubxonada o'zbekcha tarjima yo'q, boshqa tillar bor. */
+document.addEventListener('FilePond:init', (e) => document.documentElement.lang === 'uz' && e.detail.pond.setOptions({
     labelFileLoading: 'Ochilmoqda', labelFileLoadError: 'Ochib bo\'lmadi', labelFileProcessing: 'Yuklanmoqda', labelFileProcessingComplete: 'Tayyor',
     labelFileProcessingAborted: 'To\'xtatildi', labelFileProcessingError: 'Yuklab bo\'lmadi', labelTapToCancel: 'bekor qilish', labelTapToRetry: 'qayta urinish', labelTapToUndo: 'olib tashlash',
     labelButtonRemoveItem: 'Olib tashlash', labelButtonAbortItemLoad: 'To\'xtatish', labelButtonAbortItemProcessing: 'To\'xtatish', labelButtonUndoItemProcessing: 'Olib tashlash',
@@ -45,7 +48,7 @@ document.addEventListener('alpine:initialized', () => {
                 tab ? (tab.location = url) : (location.href = url);
             } catch {
                 tab?.close();
-                new FilamentNotification().title('Ko\'rib chiqish ochilmadi').body('Qayta urinib ko\'ring.').danger().send();
+                new FilamentNotification().title(cmsText('Ko\'rib chiqish ochilmadi')).body(cmsText('Qayta urinib ko\'ring.')).danger().send();
             }
         },
         source(el) {
@@ -58,7 +61,7 @@ document.addEventListener('alpine:initialized', () => {
                     area = document.createElement('textarea');
                     area.className = 'cms-source';
                     area.spellcheck = false;
-                    area.setAttribute('aria-label', 'HTML kodi');
+                    area.setAttribute('aria-label', cmsText('HTML kodi'));
                     // Har o'zgarish darhol muharrirga o'tadi: HTML rejimida turib saqlash ham ishlaydi.
                     area.addEventListener('input', () => editor.commands.setContent(area.value, { emitUpdate: true }));
                     box.querySelector('.fi-fo-rich-editor-main').after(area);
@@ -146,9 +149,9 @@ document.addEventListener('alpine:initialized', () => {
             this.busy = false;
         },
         label() {
-            if (this.failed) return 'Zaxira nusxa olinmadi';
-            if (this.left !== null) return 'Zaxira nusxa: 0:' + String(this.left).padStart(2, '0');
-            return this.saved ? 'Zaxira nusxa olindi, ' + this.saved : 'Zaxira nusxa yoqilgan';
+            if (this.failed) return cmsText('Zaxira nusxa olinmadi');
+            if (this.left !== null) return cmsText('Zaxira nusxa: :value', '0:' + String(this.left).padStart(2, '0'));
+            return this.saved ? cmsText('Zaxira nusxa olindi, :value', this.saved) : cmsText('Zaxira nusxa yoqilgan');
         },
     })));
 

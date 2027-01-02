@@ -20,7 +20,7 @@ class PreviewController extends Controller
     public function __invoke(Request $request, EntryTranslation $translation)
     {
         $user = $request->user();
-        abort_unless($user->is_active && $user->allows('content.view'), 403);
+        abort_unless($user->allows('content.view', $translation->type), 403);
 
         return $this->page($translation);
     }
@@ -29,7 +29,7 @@ class PreviewController extends Controller
     public function draft(Request $request, EntryType $type, string $locale, ?Entry $entry = null)
     {
         $user = $request->user();
-        abort_unless($user->is_active && $user->allows('content.view') && in_array($locale, Languages::codes(), true), 403);
+        abort_unless($user->allows('content.view', $type) && in_array($locale, Languages::codes(), true), 403);
         abort_if($entry && $entry->type !== $type, 404);
         $draft = Autosave::get($user->id, $type, $entry?->id, $locale);
         abort_unless((bool) $draft, 404);
@@ -41,7 +41,7 @@ class PreviewController extends Controller
         $entry->setRelation('categories', Category::with('translations')->whereKey((array) ($data['categories'] ?? []))->get());
         $translation = new EntryTranslation([
             'locale' => $locale, 'type' => $type->value, 'status' => 'draft', 'published_at' => $data['published_at'] ?? now(),
-            'title' => trim((string) ($data['title'] ?? '')) ?: 'Sarlavhasiz', 'excerpt' => $data['excerpt'] ?? null,
+            'title' => trim((string) ($data['title'] ?? '')) ?: __('Sarlavhasiz'), 'excerpt' => $data['excerpt'] ?? null,
             'slug' => EntryService::slugify((string) (($data['slug'] ?? '') ?: ($data['title'] ?? ''))) ?: 'qoralama',
             'blocks' => array_values(Sanitizer::blocks(ContentText::of($data['blocks'] ?? [])->blocks())),
             'seo' => array_filter(Arr::except((array) ($data['seo'] ?? []), 'canonical')),

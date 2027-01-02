@@ -32,6 +32,10 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Panel o'zbek, rus va ingliz tilida, tanlov har foydalanuvchi uchun eslab qolinadi
+- Bildirishnomalar: yangi arizalar, tekshiruv kutayotgan matnlar, yuborilmagan xat va webhook, hosting muammolari. Har kim o'z ruxsatiga mosini ko'radi
+- Rollar sahifasi: rol yaratish, nusxalash va tahrirlash, ruxsatlar sahifa va postlar uchun alohida, tillar bo'yicha cheklov. O'zida yo'q ruxsatni hech kim bera olmaydi, oxirgi bosh administratorni olib tashlab bo'lmaydi
 - Media kutubxonasi oynasi: rasm tanlanadigan hamma joyda ko'rish, qidirish, filtr, yuklash va tanlash
 - Media va arizalarni bir yo'la o'chirish, arizani telefon va email bo'yicha qidirish, foydalanuvchilarda rol filtri
 - Faylni o'chirishda ogohlantirish galereya, matn ichidagi rasm, SEO rasmi va sozlamalarni ham hisobga oladi

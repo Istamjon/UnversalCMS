@@ -61,7 +61,7 @@ trait SavesEntry
             $this->form->fill([...$this->form->getRawState(), ...Arr::only($draft['data'], [
                 'title', 'slug', 'excerpt', 'blocks', 'seo', 'media_id', 'categories', 'parent_id', 'published_at',
             ])]);
-            Notification::make()->success()->title('Matn tiklandi')->body('Saqlashni unutmang.')->send();
+            Notification::make()->success()->title(__('Matn tiklandi'))->body(__('Saqlashni unutmang.'))->send();
         }
         $this->draftAt = null;
     }
@@ -80,9 +80,9 @@ trait SavesEntry
     /** Tugma avval yozilgan matnni nusxalaydi, keyin o'sha nusxani yangi oynada ochadi. */
     protected function previewAction(): Action
     {
-        return Action::make('preview')->label('Ko\'rib chiqish')->color('gray')->icon(Heroicon::OutlinedEye)
+        return Action::make('preview')->label(__('Ko\'rib chiqish'))->color('gray')->icon(Heroicon::OutlinedEye)
             ->alpineClickHandler(fn () => 'cmsEditor.preview($wire, '.Js::from($this->previewUrl()).')')
-            ->tooltip('Yozilgan holatni ochadi')->extraAttributes(['class' => 'cms-preview']);
+            ->tooltip(__('Yozilgan holatni ochadi'))->extraAttributes(['class' => 'cms-preview']);
     }
 
     /** @return array{int, EntryType, ?int, string} */
@@ -131,7 +131,7 @@ trait SavesEntry
 
             return $saved;
         } catch (AuthorizationException $e) {
-            Notification::make()->danger()->title('Saqlab bo\'lmadi')->body($e->getMessage())->send();
+            Notification::make()->danger()->title(__('Saqlab bo\'lmadi'))->body($e->getMessage())->send();
             throw (new Halt)->rollBackDatabaseTransaction();
         }
     }

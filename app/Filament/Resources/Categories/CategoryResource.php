@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Categories;
 use App\Cms\Content\EntryService;
 use App\Cms\Languages;
 use App\Cms\PageCache;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Category;
 use App\Models\CategoryTranslation;
 use BackedEnum;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class CategoryResource extends Resource
 {
+    use TranslatedResource;
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $model = Category::class;
@@ -41,10 +44,10 @@ class CategoryResource extends Resource
     {
         return $schema->columns(1)->components([
             ...collect(Languages::options())->map(fn ($name, $code) => Fieldset::make(Languages::mark($code))->schema([
-                TextInput::make("t.{$code}.name")->label('Nomi')->maxLength(160)->required($code === Languages::default()),
-                TextInput::make("t.{$code}.slug")->label('Slug')->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->helperText('Bo\'sh bo\'lsa, nomidan olinadi'),
+                TextInput::make("t.{$code}.name")->label(__('Nomi'))->maxLength(160)->required($code === Languages::default()),
+                TextInput::make("t.{$code}.slug")->label(__('Slug'))->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->helperText(__('Bo\'sh bo\'lsa, nomidan olinadi')),
             ]))->values()->all(),
-            TextInput::make('sort')->label('Tartib')->numeric()->default(0),
+            TextInput::make('sort')->label(__('Tartib'))->numeric()->default(0),
         ]);
     }
 
@@ -52,9 +55,9 @@ class CategoryResource extends Resource
     {
         return $table->modifyQueryUsing(fn ($query) => $query->with('translations')->withCount('entries'))->defaultSort('sort')->reorderable('sort')
             ->columns([
-                TextColumn::make('name')->label('Nomi')->state(fn (Category $r) => $r->label()),
-                TextColumn::make('langs')->label('Tillar')->html()->state(fn (Category $r) => Languages::marks($r->translations->pluck('locale'))),
-                TextColumn::make('entries_count')->label('Postlar'),
+                TextColumn::make('name')->label(__('Nomi'))->state(fn (Category $r) => $r->label()),
+                TextColumn::make('langs')->label(__('Tillar'))->html()->state(fn (Category $r) => Languages::marks($r->translations->pluck('locale'))),
+                TextColumn::make('entries_count')->label(__('Postlar')),
             ])
             ->recordActions([
                 EditAction::make()

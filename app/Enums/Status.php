@@ -14,9 +14,9 @@ enum Status: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Draft => 'Qoralama',
-            self::Review => 'Tekshiruvda',
-            self::Published => 'Nashrda',
+            self::Draft => __('Qoralama'),
+            self::Review => __('Tekshiruvda'),
+            self::Published => __('Nashrda'),
         };
     }
 

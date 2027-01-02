@@ -33,10 +33,17 @@ class Settings
     /** @param array<string, mixed> $values */
     public static function put(array $values): void
     {
+        static::putQuietly($values);
+        PageCache::flush();
+    }
+
+    /** Saytga aloqasi yo'q sozlama: sahifalar keshi va webhook tegmaydi. @param array<string, mixed> $values */
+    public static function putQuietly(array $values): void
+    {
         foreach ($values as $key => $value) {
             DB::table('settings')->updateOrInsert(['key' => $key], ['value' => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
         }
-        static::flush();
+        Cache::forget('cms.settings');
     }
 
     public static function flush(): void

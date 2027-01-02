@@ -52,9 +52,9 @@ class MediaUsage
 
     public static function warning(Media $media): string
     {
-        $places = array_filter([($n = self::entries($media)) ? "{$n} ta sahifada" : null, self::inSettings($media) ? 'sayt sozlamalarida' : null]);
+        $places = array_filter([($n = self::entries($media)) ? __(':n ta sahifada', ['n' => $n]) : null, self::inSettings($media) ? __('sayt sozlamalarida') : null]);
 
-        return $places ? Str::ucfirst(implode(' va ', $places)).' ishlatilgan, u yerda ko\'rinmay qoladi. Tiklab bo\'lmaydi.' : 'Tiklab bo\'lmaydi.';
+        return $places ? __(':value ishlatilgan, u yerda ko\'rinmay qoladi. Tiklab bo\'lmaydi.', ['value' => Str::ucfirst(implode(__(' va '), $places))]) : __('Tiklab bo\'lmaydi.');
     }
 
     private static function has(mixed $node, int $id, string $file): bool

@@ -48,21 +48,21 @@ class ManageMedia extends ManageRecords
     {
         return [
             ActionGroup::make([
-                $this->modeAction('grid', 'Katak ko\'rinishi', Heroicon::OutlinedSquares2x2),
-                $this->modeAction('list', 'Ro\'yxat ko\'rinishi', Heroicon::OutlinedListBullet),
+                $this->modeAction('grid', __('Katak ko\'rinishi'), Heroicon::OutlinedSquares2x2),
+                $this->modeAction('list', __('Ro\'yxat ko\'rinishi'), Heroicon::OutlinedListBullet),
             ])->buttonGroup(),
-            Action::make('folders')->label('Papkalar')->color('gray')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
+            Action::make('folders')->label(__('Papkalar'))->color('gray')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
                 ->fillForm(fn () => ['folders' => MediaFolder::orderBy('name')->get(['id', 'name'])->toArray()])
-                ->schema([Repeater::make('folders')->hiddenLabel()->reorderable(false)->addActionLabel('Papka qo\'shish')->addActionAlignment('start')->defaultItems(0)->compact()->table([TableColumn::make('Nomi')])->schema([Hidden::make('id'), TextInput::make('name')->label('Nomi')->required()->maxLength(120)])])
-                ->modalDescription('Papka o\'chsa, fayllari papkasiz qoladi.')->modalSubmitActionLabel('Saqlash')->modalWidth('2xl')
+                ->schema([Repeater::make('folders')->hiddenLabel()->reorderable(false)->addActionLabel(__('Papka qo\'shish'))->addActionAlignment('start')->defaultItems(0)->compact()->table([TableColumn::make(__('Nomi'))])->schema([Hidden::make('id'), TextInput::make('name')->label(__('Nomi'))->required()->maxLength(120)])])
+                ->modalDescription(__('Papka o\'chsa, fayllari papkasiz qoladi.'))->modalSubmitActionLabel(__('Saqlash'))->modalWidth('2xl')
                 ->action(function (array $data) {
                     $rows = collect($data['folders']);
                     MediaFolder::whereNotIn('id', $rows->pluck('id')->filter())->get()->each->delete();
                     $rows->each(fn ($r) => ! empty($r['id']) ? MediaFolder::whereKey($r['id'])->update(['name' => $r['name']]) : MediaFolder::create(['name' => $r['name']]));
-                    Notification::make()->success()->title('Saqlandi')->send();
+                    Notification::make()->success()->title(__('Saqlandi'))->send();
                 }),
-            Action::make('upload')->label('Fayl yuklash')->icon(Heroicon::OutlinedArrowUpTray)->visible(fn () => auth()->user()->can('create', Media::class))
-                ->modalSubmitActionLabel('Yuklash')
+            Action::make('upload')->label(__('Fayl yuklash'))->icon(Heroicon::OutlinedArrowUpTray)->visible(fn () => auth()->user()->can('create', Media::class))
+                ->modalSubmitActionLabel(__('Yuklash'))
                 ->schema(MediaSelect::uploadForm())->modalWidth('lg')
                 ->action(fn (array $data) => MediaSelect::saveAll($data)),
         ];

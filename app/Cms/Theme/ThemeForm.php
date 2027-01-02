@@ -21,13 +21,13 @@ class ThemeForm
     /** @return list<Section> */
     public static function components(array $manifest): array
     {
-        return array_map(fn (array $group) => Section::make($group['title'] ?? 'Sozlamalar')->columns(2)
+        return array_map(fn (array $group) => Section::make(__($group['title'] ?? 'Sozlamalar'))->columns(2)
             ->schema(array_values(array_map(fn ($f) => static::field($f), $group['fields'] ?? []))), array_values($manifest['settings'] ?? []));
     }
 
     private static function field(array $f): mixed
     {
-        $label = $f['label'] ?? $f['key'];
+        $label = __($f['label'] ?? $f['key']);
         if (! empty($f['translatable'])) {
             $default = $f['default'] ?? null;
             $field = Fieldset::make($label)->columnSpanFull()->schema(collect(Languages::options())
@@ -38,7 +38,7 @@ class ThemeForm
                 $field->default($f['default']);
             }
             if (! empty($f['help'])) {
-                $field->helperText($f['help']);
+                $field->helperText(__($f['help']));
             }
         }
 
@@ -63,7 +63,7 @@ class ThemeForm
             'textarea' => Textarea::make($name)->rows(3)->maxLength(2000),
             'number' => TextInput::make($name)->numeric(),
             'color' => ColorPicker::make($name)->regex('/^#[0-9a-fA-F]{6}$/'),
-            'select' => Select::make($name)->options($f['options'] ?? [])->selectablePlaceholder(false)->live(),
+            'select' => Select::make($name)->options(array_map(fn ($o) => __((string) $o), $f['options'] ?? []))->selectablePlaceholder(false)->live(),
             'toggle' => Toggle::make($name)->inline(false)->live(),
             'media' => MediaSelect::make($name),
             default => TextInput::make($name)->maxLength(500),

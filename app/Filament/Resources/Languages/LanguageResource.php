@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Languages;
 
 use App\Cms\Languages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\EntryTranslation;
 use App\Models\Language;
 use BackedEnum;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class LanguageResource extends Resource
 {
+    use TranslatedResource;
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $model = Language::class;
@@ -39,26 +42,26 @@ class LanguageResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Nomi')->required()->maxLength(60),
-            TextInput::make('code')->label('Kod')->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
-                ->helperText('uz, ru, en. Keyin o\'zgarmaydi.'),
-            TextInput::make('hreflang')->label('Hreflang')->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('uz-Latn, ru, en-US'),
-            TextInput::make('sort')->label('Tartib')->numeric()->default(0),
-            Toggle::make('is_active')->label('Faol')->default(true),
-            Toggle::make('is_default')->label('Asosiy til')->disabled(fn (?Language $record) => (bool) $record?->is_default)
-                ->helperText('Almashsa, hamma sahifa manzili o\'zgaradi.'),
+            TextInput::make('name')->label(__('Nomi'))->required()->maxLength(60),
+            TextInput::make('code')->label(__('Kod'))->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
+                ->helperText(__('uz, ru, en. Keyin o\'zgarmaydi.')),
+            TextInput::make('hreflang')->label(__('Hreflang'))->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('uz-Latn, ru, en-US'),
+            TextInput::make('sort')->label(__('Tartib'))->numeric()->default(0),
+            Toggle::make('is_active')->label(__('Faol'))->default(true),
+            Toggle::make('is_default')->label(__('Asosiy til'))->disabled(fn (?Language $record) => (bool) $record?->is_default)
+                ->helperText(__('Almashsa, hamma sahifa manzili o\'zgaradi.')),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table->defaultSort('sort')->reorderable('sort')->columns([
-            TextColumn::make('flag')->label('Bayroq')->html()->state(fn (Language $record) => Languages::mark($record->code)),
-            TextColumn::make('name')->label('Nomi')->weight('medium'),
-            TextColumn::make('code')->label('Kod')->badge(),
-            TextColumn::make('hreflang')->label('Hreflang'),
-            IconColumn::make('is_default')->label('Asosiy')->boolean(),
-            IconColumn::make('is_active')->label('Faol')->boolean(),
+            TextColumn::make('flag')->label(__('Bayroq'))->html()->state(fn (Language $record) => Languages::mark($record->code)),
+            TextColumn::make('name')->label(__('Nomi'))->weight('medium'),
+            TextColumn::make('code')->label(__('Kod'))->badge(),
+            TextColumn::make('hreflang')->label(__('Hreflang')),
+            IconColumn::make('is_default')->label(__('Asosiy'))->boolean(),
+            IconColumn::make('is_active')->label(__('Faol'))->boolean(),
         ])->recordActions([
             EditAction::make(),
             DeleteAction::make()->hidden(fn (Language $record) => $record->is_default || EntryTranslation::where('locale', $record->code)->exists()),

@@ -14,6 +14,8 @@ use Filament\Schemas\Schema;
 /** Bitta formadan iborat sahifalar asosi. @property-read Schema $form */
 abstract class SettingsPage extends Page
 {
+    use Translated;
+
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
@@ -37,7 +39,7 @@ abstract class SettingsPage extends Page
     {
         return $schema->components([
             Form::make([EmbeddedSchema::make('form')])->id('form')->livewireSubmitHandler('save')
-                ->footer([Actions::make([Action::make('save')->label('Saqlash')->submit('save')->keyBindings(['mod+s'])])->sticky()]),
+                ->footer([Actions::make([Action::make('save')->label(__('Saqlash'))->submit('save')->keyBindings(['mod+s'])])->sticky()]),
         ]);
     }
 
@@ -45,8 +47,8 @@ abstract class SettingsPage extends Page
     {
         abort_unless(static::canAccess(), 403);
         $this->store($this->form->getState());
-        AuditLog::record('settings.updated', (string) $this->getTitle());
+        AuditLog::record('settings.updated', (string) static::$title);
         $this->form->fill($this->load());
-        Notification::make()->success()->title('Saqlandi')->send();
+        Notification::make()->success()->title(__('Saqlandi'))->send();
     }
 }

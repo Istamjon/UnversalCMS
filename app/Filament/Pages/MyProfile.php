@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Cms\Access\Roles;
 use App\Cms\Languages;
 use Filament\Auth\Pages\EditProfile;
 use Filament\Forms\Components\TextInput;
@@ -26,14 +27,14 @@ class MyProfile extends EditProfile
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Shaxsiy ma\'lumot')->columns(2)->schema([
+            Section::make(__('Shaxsiy ma\'lumot'))->columns(2)->schema([
                 $this->getNameFormComponent()->maxLength(120),
                 $this->getEmailFormComponent()->maxLength(190)->live(onBlur: true),
-                TextEntry::make('role')->label('Rol')->state(fn () => $this->getUser()->role->label()),
-                TextEntry::make('languages')->label('Ruxsat etilgan tillar')->html()
-                    ->state(fn () => $this->getUser()->locales ? new HtmlString(Languages::marks($this->getUser()->locales)) : 'Hammasi'),
+                TextEntry::make('role')->label(__('Rol'))->state(fn () => $this->getUser()->roleLabel()),
+                TextEntry::make('languages')->label(__('Ruxsat etilgan tillar'))->html()
+                    ->state(fn () => count($open = Roles::localesOf($this->getUser()->role, $this->getUser()->locales ?? [])) < Languages::all()->count() ? new HtmlString(Languages::marks($open)) : __('Hammasi')),
             ]),
-            Section::make('Parol')->description('O\'zgartirmasangiz, bo\'sh qoldiring.')->columns(2)->schema([
+            Section::make(__('Parol'))->description(__('O\'zgartirmasangiz, bo\'sh qoldiring.'))->columns(2)->schema([
                 $this->getPasswordFormComponent(),
                 $this->getPasswordConfirmationFormComponent(),
             ]),
@@ -43,8 +44,8 @@ class MyProfile extends EditProfile
 
     protected function getPasswordFormComponent(): Component
     {
-        return TextInput::make('password')->label('Yangi parol')->password()->revealable()->autocomplete('new-password')
-            ->rule(Password::default())->maxLength(190)->helperText('Kamida 10 ta belgi')->live(onBlur: true)
+        return TextInput::make('password')->label(__('Yangi parol'))->password()->revealable()->autocomplete('new-password')
+            ->rule(Password::default())->maxLength(190)->helperText(__('Kamida 10 ta belgi'))->live(onBlur: true)
             ->dehydrated(fn (#[SensitiveParameter] $state): bool => filled($state))
             ->dehydrateStateUsing(fn (#[SensitiveParameter] $state): string => Hash::make($state));
     }
@@ -52,7 +53,7 @@ class MyProfile extends EditProfile
     protected function getPasswordConfirmationFormComponent(): Component
     {
         // Moslik xatosi shu maydonda chiqadi. Maydon doim ko'rinadi, forma yozish paytida sakramaydi.
-        return TextInput::make('passwordConfirmation')->label('Yangi parolni takrorlang')->password()->revealable()->autocomplete('new-password')
-            ->required(fn (Get $get): bool => filled($get('password')))->same('password')->validationMessages(['same' => 'Parollar mos kelmadi.'])->dehydrated(false);
+        return TextInput::make('passwordConfirmation')->label(__('Yangi parolni takrorlang'))->password()->revealable()->autocomplete('new-password')
+            ->required(fn (Get $get): bool => filled($get('password')))->same('password')->validationMessages(['same' => __('Parollar mos kelmadi.')])->dehydrated(false);
     }
 }

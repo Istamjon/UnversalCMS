@@ -32,22 +32,22 @@ class SeoHealth
         $range = fn (int $n, int $from, int $to, int $min, int $max) => $n >= $from && $n <= $to ? 1.0 : ($n >= $min && $n <= $max ? 0.5 : 0.0);
 
         $n = mb_strlen($title);
-        $add(15, $range($n, 30, 65, 15, 80), 'Title uzunligi yaxshi', $n ? "Title {$n} belgi, 30-65 bo'lsin" : 'Sarlavha yo\'q');
+        $add(15, $range($n, 30, 65, 15, 80), __('Title uzunligi yaxshi'), $n ? __('Title :n belgi, 30-65 bo\'lsin', ['n' => $n]) : __('Sarlavha yo\'q'));
         $n = mb_strlen($description);
-        $add(15, $range($n, 120, 165, 60, 200), 'Meta description uzunligi yaxshi', $n ? "Meta description {$n} belgi, 120-160 bo'lsin" : 'Meta description yo\'q');
-        $add(15, $words >= 300 ? 1.0 : ($words >= 120 ? 0.5 : 0.0), "Matn yetarli: {$words} so'z", $words ? "Matn qisqa: {$words} so'z, kamida 300 bo'lsin" : 'Matn yo\'q');
-        $add(5, $keyword !== '', 'Kalit so\'z bor', 'Kalit so\'z yo\'q');
-        $add(10, $keyword !== '' && ContentText::contains($title, $keyword), 'Kalit so\'z title ichida', 'Title ichida kalit so\'z yo\'q');
-        $add(10, $keyword !== '' && ContentText::contains($description, $keyword), 'Kalit so\'z meta description ichida', 'Meta description ichida kalit so\'z yo\'q');
-        $add(10, $keyword !== '' && ContentText::contains($content->plain(), $keyword), 'Kalit so\'z matnda', 'Matnda kalit so\'z yo\'q');
-        $add(5, $content->headings() > 0, 'Ichki sarlavhalar bor', 'Ichki sarlavha (H2, H3) yo\'q');
-        $add(5, ! empty($data['media_id']) || ! empty($seo['og_media_id']), 'Asosiy rasm bor', 'Asosiy rasm yo\'q');
+        $add(15, $range($n, 120, 165, 60, 200), __('Meta description uzunligi yaxshi'), $n ? __('Meta description :n belgi, 120-160 bo\'lsin', ['n' => $n]) : __('Meta description yo\'q'));
+        $add(15, $words >= 300 ? 1.0 : ($words >= 120 ? 0.5 : 0.0), __('Matn yetarli: :words so\'z', ['words' => $words]), $words ? __('Matn qisqa: :words so\'z, kamida 300 bo\'lsin', ['words' => $words]) : __('Matn yo\'q'));
+        $add(5, $keyword !== '', __('Kalit so\'z bor'), __('Kalit so\'z yo\'q'));
+        $add(10, $keyword !== '' && ContentText::contains($title, $keyword), __('Kalit so\'z title ichida'), __('Title ichida kalit so\'z yo\'q'));
+        $add(10, $keyword !== '' && ContentText::contains($description, $keyword), __('Kalit so\'z meta description ichida'), __('Meta description ichida kalit so\'z yo\'q'));
+        $add(10, $keyword !== '' && ContentText::contains($content->plain(), $keyword), __('Kalit so\'z matnda'), __('Matnda kalit so\'z yo\'q'));
+        $add(5, $content->headings() > 0, __('Ichki sarlavhalar bor'), __('Ichki sarlavha (H2, H3) yo\'q'));
+        $add(5, ! empty($data['media_id']) || ! empty($seo['og_media_id']), __('Asosiy rasm bor'), __('Asosiy rasm yo\'q'));
         if ($words || $noAlt) {
-            $add(5, $noAlt === 0, 'Rasmlar alt matni joyida', "{$noAlt} ta rasmda alt matn yo'q");
+            $add(5, $noAlt === 0, __('Rasmlar alt matni joyida'), __(':noalt ta rasmda alt matn yo\'q', ['noalt' => $noAlt]));
         }
-        $add(5, $content->links() > 0, 'Havolalar bor', 'Matnda havola yo\'q');
+        $add(5, $content->links() > 0, __('Havolalar bor'), __('Matnda havola yo\'q'));
         if (str_contains((string) ($seo['robots'] ?? ''), 'noindex')) {
-            array_unshift($items, ['ok' => false, 'text' => 'Sahifa qidiruvdan yopilgan (noindex)']);
+            array_unshift($items, ['ok' => false, 'text' => __('Sahifa qidiruvdan yopilgan (noindex)')]);
         }
         usort($items, fn ($a, $b) => $a['ok'] <=> $b['ok']);
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Cms\Languages;
+use App\Cms\Panel\Failures;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Settings;
 use App\Cms\Theme\Site;
@@ -79,8 +80,10 @@ class FormController extends Controller
                     $mail->replyTo($s->email, $s->name);
                 }
             });
+            Failures::clear(Failures::MAIL);
         } catch (Throwable $e) {
             // Ariza bazada saqlangan, pochta xatosi mijozga ko'rinmaydi.
+            Failures::record(Failures::MAIL, $e->getMessage());
             Log::error('Ariza xabari yuborilmadi: '.$e->getMessage());
         }
     }

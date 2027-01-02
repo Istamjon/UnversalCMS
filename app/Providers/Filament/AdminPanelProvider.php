@@ -2,11 +2,14 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Livewire\Inbox;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\MyProfile;
 use App\Filament\Support\LocalAvatar;
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Widgets\Overview;
+use App\Http\Controllers\LocaleController;
+use App\Http\Middleware\SetPanelLocale;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -24,7 +27,9 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -64,17 +69,20 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
-            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn () => new HtmlString('<script>window.cmsLang='.Js::from(PanelDefaults::scriptTexts()).'</script><script src="/cms/admin.js?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.js')).'"></script>'))
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn () => auth()->check() ? view('filament.topbar-tools') : '')
+            ->livewireComponents([Inbox::class])
+            ->authenticatedRoutes(fn () => Route::post('/locale', LocaleController::class)->name('locale'))
             ->unsavedChangesAlerts()
             ->databaseTransactions()
             ->navigationGroups([
-                NavigationGroup::make('Kontent')->collapsible(false),
-                NavigationGroup::make('Boshqaruv')->collapsible(false),
-                NavigationGroup::make('Sozlamalar')->icon(Heroicon::OutlinedCog6Tooth)->collapsed(),
-                NavigationGroup::make('Tizim')->icon(Heroicon::OutlinedServerStack)->collapsed(),
+                'Kontent' => NavigationGroup::make(fn () => __('Kontent'))->collapsible(false),
+                'Boshqaruv' => NavigationGroup::make(fn () => __('Boshqaruv'))->collapsible(false),
+                'Sozlamalar' => NavigationGroup::make(fn () => __('Sozlamalar'))->icon(Heroicon::OutlinedCog6Tooth)->collapsed(),
+                'Tizim' => NavigationGroup::make(fn () => __('Tizim'))->icon(Heroicon::OutlinedServerStack)->collapsed(),
             ])
             ->userMenuItems([
-                Action::make('site')->label('Saytni ochish')->icon(Heroicon::OutlinedGlobeAlt)->url('/', shouldOpenInNewTab: true),
+                Action::make('site')->label(fn () => __('Saytni ochish'))->icon(Heroicon::OutlinedGlobeAlt)->url('/', shouldOpenInNewTab: true),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -88,6 +96,7 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                SetPanelLocale::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])

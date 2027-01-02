@@ -35,7 +35,7 @@ class MediaService
         }
         $ext = self::TYPES[$mime] ?? null;
         if (! $ext) {
-            throw ValidationException::withMessages(['file' => "Bu fayl turi qabul qilinmaydi: {$mime}"]);
+            throw ValidationException::withMessages(['file' => __('Bu fayl turi qabul qilinmaydi: :mime', ['mime' => $mime])]);
         }
 
         $base = Str::limit(Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'fayl', 60, '');
@@ -47,7 +47,7 @@ class MediaService
             $sanitizer->removeRemoteReferences(true);
             $clean = $sanitizer->sanitize((string) file_get_contents($source));
             if (! $clean) {
-                throw ValidationException::withMessages(['file' => 'SVG faylni o\'qib bo\'lmadi.']);
+                throw ValidationException::withMessages(['file' => __('SVG faylni o\'qib bo\'lmadi.')]);
             }
             $disk->put($path, $clean);
         } else {
@@ -117,7 +117,7 @@ class MediaService
         $need = ($width * $height + 2 * $top * (int) ceil($height * $top / $width)) * 5;
         $limit = self::bytes((string) ini_get('memory_limit'));
         if ($limit > 0 && memory_get_usage(true) + $need > $limit * 0.9) {
-            $media->note = "Rasm juda katta ({$width}x{$height}), xotira yetmagani uchun siqilmadi.";
+            $media->note = __('Rasm juda katta (:width × :height), xotira yetmagani uchun siqilmadi.', ['width' => $width, 'height' => $height]);
 
             return [];
         }

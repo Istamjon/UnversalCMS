@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Media;
 
 use App\Cms\Languages;
 use App\Cms\Media\MediaUsage;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Media;
 use App\Models\MediaFolder;
 use BackedEnum;
@@ -31,6 +32,8 @@ use UnitEnum;
 
 class MediaResource extends Resource
 {
+    use TranslatedResource;
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $model = Media::class;
@@ -50,10 +53,10 @@ class MediaResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Nomi')->required()->maxLength(240),
-            Select::make('folder_id')->label('Papka')->options(fn () => static::folders())->placeholder('Papkasiz')
+            TextInput::make('name')->label(__('Nomi'))->required()->maxLength(240),
+            Select::make('folder_id')->label(__('Papka'))->options(fn () => static::folders())->placeholder(__('Papkasiz'))
                 ->visible(fn () => auth()->user()->allows('media.manage')),
-            Fieldset::make('Alt matn')->columns(1)->visible(fn (?Media $record) => (bool) $record?->isImage())->schema(
+            Fieldset::make(__('Alt matn'))->columns(1)->visible(fn (?Media $record) => (bool) $record?->isImage())->schema(
                 collect(Languages::options())->map(fn ($name, $code) => TextInput::make('alt.'.$code)->label(Languages::mark($code))->validationAttribute($name)->maxLength(250))->values()->all()),
         ]);
     }
@@ -72,26 +75,26 @@ class MediaResource extends Resource
             ->contentGrid($list ? null : ['md' => 2, 'xl' => 4, '2xl' => 5])
             ->columns($list ? static::listColumns() : static::gridColumns())
             ->filters([
-                SelectFilter::make('folder_id')->label('Papka')->options(fn () => static::folders()),
-                Filter::make('no_alt')->label('Alt matni yo\'q')->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')->where(function ($q) {
+                SelectFilter::make('folder_id')->label(__('Papka'))->options(fn () => static::folders()),
+                Filter::make('no_alt')->label(__('Alt matni yo\'q'))->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')->where(function ($q) {
                     foreach (Languages::codes() as $code) {
                         $q->orWhereNull('alt->'.$code)->orWhere('alt->'.$code, '');
                     }
                 })),
-                Filter::make('images')->label('Faqat rasmlar')->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')),
+                Filter::make('images')->label(__('Faqat rasmlar'))->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')),
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('open')->label('Ochish')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->iconButton()->tooltip('Ochish')->url(fn (Media $r) => $r->url(), true),
-                DeleteAction::make()->iconButton()->tooltip('O\'chirish')->modalDescription(fn (Media $record) => MediaUsage::warning($record)),
+                Action::make('open')->label(__('Ochish'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->iconButton()->tooltip(__('Ochish'))->url(fn (Media $r) => $r->url(), true),
+                DeleteAction::make()->iconButton()->tooltip(__('O\'chirish'))->modalDescription(fn (Media $record) => MediaUsage::warning($record)),
             ])
             ->toolbarActions([
-                BulkAction::make('move')->label('Papkaga ko\'chirish')->modalSubmitActionLabel('Ko\'chirish')->modalWidth('md')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
-                    ->schema([Select::make('folder_id')->label('Papka')->options(fn () => static::folders())->placeholder('Papkasiz')])
+                BulkAction::make('move')->label(__('Papkaga ko\'chirish'))->modalSubmitActionLabel(__('Ko\'chirish'))->modalWidth('md')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
+                    ->schema([Select::make('folder_id')->label(__('Papka'))->options(fn () => static::folders())->placeholder(__('Papkasiz'))])
                     ->action(fn ($records, array $data) => Media::whereKey($records->modelKeys())->update(['folder_id' => $data['folder_id']]))
-                    ->successNotificationTitle('Ko\'chirildi')->after(fn (BulkAction $action) => $action->success())->deselectRecordsAfterCompletion(),
+                    ->successNotificationTitle(__('Ko\'chirildi'))->after(fn (BulkAction $action) => $action->success())->deselectRecordsAfterCompletion(),
                 DeleteBulkAction::make()->modalDescription(fn ($records) => ($n = $records->filter(fn (Media $r) => MediaUsage::isUsed($r))->count())
-                    ? "{$n} ta fayl saytda ishlatilgan, u yerda ko'rinmay qoladi. Tiklab bo'lmaydi." : 'Tiklab bo\'lmaydi.'),
+                    ? __(':n ta fayl saytda ishlatilgan, u yerda ko\'rinmay qoladi. Tiklab bo\'lmaydi.', ['n' => $n]) : __('Tiklab bo\'lmaydi.')),
             ]);
     }
 
@@ -113,20 +116,20 @@ class MediaResource extends Resource
     private static function listColumns(): array
     {
         return [
-            TextColumn::make('name')->label('Nomi')->searchable()->sortable()->html()->wrap()->formatStateUsing(fn (Media $record) => new HtmlString(
+            TextColumn::make('name')->label(__('Nomi'))->searchable()->sortable()->html()->wrap()->formatStateUsing(fn (Media $record) => new HtmlString(
                 '<span class="cms-entry"><span class="cms-tile"><img src="'.e($record->isImage() ? $record->thumb() : '/cms/file.svg').'" alt="" loading="lazy"></span><span><b>'.e($record->name).'</b></span></span>')),
-            TextColumn::make('type')->label('Turi')->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION))),
-            TextColumn::make('size')->label('Hajmi')->sortable()->formatStateUsing(fn (int $state) => Number::fileSize($state)),
-            TextColumn::make('width')->label('O\'lchami')->formatStateUsing(fn (Media $record) => "{$record->width}x{$record->height}")->placeholder('-')->toggleable(),
-            TextColumn::make('folder.name')->label('Papka')->placeholder('Papkasiz')->toggleable(),
-            static::missingAlt()->label('Alt matn'),
-            TextColumn::make('created_at')->label('Yuklangan')->date('d.m.Y')->sortable()->toggleable(),
+            TextColumn::make('type')->label(__('Turi'))->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION))),
+            TextColumn::make('size')->label(__('Hajmi'))->sortable()->formatStateUsing(fn (int $state) => Number::fileSize($state)),
+            TextColumn::make('width')->label(__('O\'lchami'))->formatStateUsing(fn (Media $record) => "{$record->width}x{$record->height}")->placeholder('-')->toggleable(),
+            TextColumn::make('folder.name')->label(__('Papka'))->placeholder(__('Papkasiz'))->toggleable(),
+            static::missingAlt()->label(__('Alt matn')),
+            TextColumn::make('created_at')->label(__('Yuklangan'))->date('d.m.Y')->sortable()->toggleable(),
         ];
     }
 
     private static function missingAlt(): TextColumn
     {
-        return TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">Alt yo\'q: '.Languages::marks($m).'</span>') : null);
+        return TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">'.e(__('Alt yo\'q')).': '.Languages::marks($m).'</span>') : null);
     }
 
     public static function info(Media $media): string

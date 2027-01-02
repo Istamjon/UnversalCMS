@@ -15,7 +15,7 @@ class EntryPolicy
 
     public function view(User $user, Entry $entry): bool
     {
-        return $user->allows('content.view');
+        return $user->allows('content.view', $entry->type);
     }
 
     public function create(User $user): bool
@@ -25,24 +25,24 @@ class EntryPolicy
 
     public function update(User $user, Entry $entry): bool
     {
-        return $user->allows('content.edit') || $user->allows('seo.edit')
-            || ($user->allows('content.own') && $entry->user_id === $user->id);
+        return $user->allows('content.edit', $entry->type) || $user->allows('seo.edit', $entry->type)
+            || ($user->allows('content.own', $entry->type) && $entry->user_id === $user->id);
     }
 
     public function delete(User $user, Entry $entry): bool
     {
-        return $user->allows('content.delete')
-            || ($user->allows('content.own') && $entry->user_id === $user->id && ! $entry->translations->contains('status', Status::Published));
+        return $user->allows('content.delete', $entry->type)
+            || ($user->allows('content.own', $entry->type) && $entry->user_id === $user->id && ! $entry->translations->contains('status', Status::Published));
     }
 
     public function restore(User $user, Entry $entry): bool
     {
-        return $user->allows('content.delete');
+        return $user->allows('content.delete', $entry->type);
     }
 
     public function forceDelete(User $user, Entry $entry): bool
     {
-        return $user->allows('content.delete');
+        return $user->allows('content.delete', $entry->type);
     }
 
     public function deleteAny(User $user): bool

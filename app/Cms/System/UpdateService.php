@@ -36,37 +36,37 @@ class UpdateService
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
-            throw new RuntimeException('ZIP faylni ochib bo\'lmadi.');
+            throw new RuntimeException(__('ZIP faylni ochib bo\'lmadi.'));
         }
         $json = $zip->getFromName('cms-release.json');
         $signature = $zip->getFromName('cms-release.sig');
         $zip->close();
         if ($json === false || $signature === false) {
-            throw new RuntimeException('Bu CMS yangilash paketi emas.');
+            throw new RuntimeException(__('Bu CMS yangilash paketi emas.'));
         }
         if (config('cms.public_key') === '') {
-            throw new RuntimeException('cms-public.key fayli yo\'q, imzoni tekshirib bo\'lmaydi.');
+            throw new RuntimeException(__('cms-public.key fayli yo\'q, imzoni tekshirib bo\'lmaydi.'));
         }
         if (! $this->signer->verify($json, trim($signature))) {
-            throw new RuntimeException('Paket imzosi mos kelmadi. U o\'rnatilmaydi.');
+            throw new RuntimeException(__('Paket imzosi mos kelmadi. U o\'rnatilmaydi.'));
         }
         $manifest = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         if (($manifest['product'] ?? '') !== 'universal-cms') {
-            throw new RuntimeException('Bu boshqa dastur paketi.');
+            throw new RuntimeException(__('Bu boshqa dastur paketi.'));
         }
         if (version_compare($manifest['version'], config('cms.version'), '<=')) {
-            throw new RuntimeException("Paketdagi versiya {$manifest['version']}, sizda ".config('cms.version').' o\'rnatilgan. Faqat yangiroq versiyaga o\'tish mumkin.');
+            throw new RuntimeException(__('Paketdagi versiya :value, sizda :value2 o\'rnatilgan. Faqat yangiroq versiyaga o\'tish mumkin.', ['value' => $manifest['version'], 'value2' => config('cms.version')]));
         }
         if (version_compare(PHP_VERSION, $manifest['php'], '<')) {
-            throw new RuntimeException("Yangi versiya PHP {$manifest['php']} ni talab qiladi, serverda ".PHP_VERSION.'.');
+            throw new RuntimeException(__('Yangi versiya PHP :value ni talab qiladi, serverda :value2.', ['value' => $manifest['php'], 'value2' => PHP_VERSION]));
         }
         $free = @disk_free_space(base_path());
         if ($free !== false && $free < $manifest['bytes'] * 1.3) {
-            throw new RuntimeException('Diskda joy yetmaydi: kamida '.round($manifest['bytes'] * 1.3 / 1048576).' MB bo\'sh bo\'lsin.');
+            throw new RuntimeException(__('Diskda joy yetmaydi: kamida :value MB bo\'sh bo\'lsin.', ['value' => round($manifest['bytes'] * 1.3 / 1048576)]));
         }
         foreach (['', 'public', 'themes', 'bootstrap', 'app', 'vendor', 'storage/framework'] as $path) {
             if (! is_writable(base_path($path))) {
-                throw new RuntimeException('Yozish ruxsati yo\'q: '.($path ?: 'CMS papkasi').'. Hosting panelida ruxsatni tuzating.');
+                throw new RuntimeException(__('Yozish ruxsati yo\'q: :value. Hosting panelida ruxsatni tuzating.', ['value' => $path ?: 'CMS papkasi']));
             }
         }
 

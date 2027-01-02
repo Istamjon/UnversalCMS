@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Cms\Languages;
 use App\Cms\Media\MediaService;
 use App\Cms\PageCache;
+use App\Cms\Panel\Failures;
 use App\Cms\Settings;
 use App\Filament\Support\MediaSelect;
 use App\Filament\Support\SettingsPage;
@@ -111,76 +112,76 @@ class SiteSettings extends SettingsPage
         $f = fn (string $key) => self::k($key);
         $optimize = fn (Get $get) => (bool) $get($f('media.optimize'));
         $size = fn (string $key, string $label) => TextInput::make($f($key))->label($label)->integer()->minValue(160)->maxValue(4000)->required()->suffix('px')
-            ->validationMessages(['gt' => 'Oldingi o\'lchamdan katta bo\'lsin.']);
+            ->validationMessages(['gt' => __('Oldingi o\'lchamdan katta bo\'lsin.')]);
 
         return $schema->statePath('data')->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make('Sayt')->columns(2)->schema([
-                    $each('site.title', 'Sayt nomi'),
-                    $each('site.description', 'Sayt tavsifi'),
-                    Select::make($f('site.home_id'))->label('Bosh sahifa')->searchable()->placeholder('Tanlanmagan')
+                Tab::make(__('Sayt'))->columns(2)->schema([
+                    $each('site.title', __('Sayt nomi')),
+                    $each('site.description', __('Sayt tavsifi')),
+                    Select::make($f('site.home_id'))->label(__('Bosh sahifa'))->searchable()->placeholder(__('Tanlanmagan'))
                         ->options(fn () => Entry::with('translations')->where('type', 'page')->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
-                    Select::make($f('site.timezone'))->label('Vaqt mintaqasi')->searchable()->required()->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list())),
-                    MediaSelect::make($f('site.logo_id'))->label('Logotip'),
-                    MediaSelect::make($f('site.logo_dark_id'))->label('Logotip, qorong\'i mavzu'),
-                    MediaSelect::make($f('site.favicon_id'))->label('Favicon'),
+                    Select::make($f('site.timezone'))->label(__('Vaqt mintaqasi'))->searchable()->required()->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list())),
+                    MediaSelect::make($f('site.logo_id'))->label(__('Logotip')),
+                    MediaSelect::make($f('site.logo_dark_id'))->label(__('Logotip, qorong\'i mavzu')),
+                    MediaSelect::make($f('site.favicon_id'))->label(__('Favicon')),
                 ]),
-                Tab::make('Aloqa')->columns(2)->schema([
-                    TextInput::make($f('org.legal_name'))->label('Yuridik nomi')->maxLength(200),
-                    TextInput::make($f('org.phone'))->label('Telefon')->tel()->maxLength(60),
-                    TextInput::make($f('org.email'))->label('Ochiq email')->email(),
-                    TextInput::make($f('contact.recipient'))->label('Arizalar uchun email')->email()->helperText('Saytda ko\'rinmaydi'),
-                    $each('org.address', 'Manzil'),
-                    Repeater::make($f('org.socials'))->label('Ijtimoiy tarmoqlar')->columnSpanFull()->defaultItems(0)->columns(2)->addActionLabel('Qo\'shish')->schema([
-                        TextInput::make('name')->label('Nomi')->required()->maxLength(60), TextInput::make('url')->label('Havola')->url()->required(),
+                Tab::make(__('Aloqa'))->columns(2)->schema([
+                    TextInput::make($f('org.legal_name'))->label(__('Yuridik nomi'))->maxLength(200),
+                    TextInput::make($f('org.phone'))->label(__('Telefon'))->tel()->maxLength(60),
+                    TextInput::make($f('org.email'))->label(__('Ochiq email'))->email(),
+                    TextInput::make($f('contact.recipient'))->label(__('Arizalar uchun email'))->email()->helperText(__('Saytda ko\'rinmaydi')),
+                    $each('org.address', __('Manzil')),
+                    Repeater::make($f('org.socials'))->label(__('Ijtimoiy tarmoqlar'))->columnSpanFull()->defaultItems(0)->columns(2)->addActionLabel(__('Qo\'shish'))->schema([
+                        TextInput::make('name')->label(__('Nomi'))->required()->maxLength(60), TextInput::make('url')->label(__('Havola'))->url()->required(),
                     ]),
                 ]),
-                Tab::make('SEO')->columns(2)->schema([
-                    Toggle::make($f('seo.discourage'))->label('Saytni qidiruvdan yopish')->helperText('Yoqilsa, butun sayt noindex bo\'ladi.')->columnSpanFull(),
-                    $each('seo.template.page', 'Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.post', 'Title: postlar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.archive', 'Title: bo\'lim ro\'yxatlari', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    MediaSelect::make($f('seo.default_media_id'))->label('Standart OG rasm'),
-                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText('Sitemap avtomatik qo\'shiladi.')->extraInputAttributes(['class' => 'cms-mono']),
+                Tab::make(__('SEO'))->columns(2)->schema([
+                    Toggle::make($f('seo.discourage'))->label(__('Saytni qidiruvdan yopish'))->helperText(__('Yoqilsa, butun sayt noindex bo\'ladi.'))->columnSpanFull(),
+                    $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.post', __('Title: postlar'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
+                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText(__('Sitemap avtomatik qo\'shiladi.'))->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
-                Tab::make('Pochta')->columns(2)->schema([
-                    Select::make($f('mail.mailer'))->label('Yuborish usuli')->live()->selectablePlaceholder(false)->options(['log' => 'O\'chiq (faqat jurnal)', 'smtp' => 'SMTP', 'sendmail' => 'Hosting pochtasi (sendmail)']),
-                    TextInput::make($f('mail.from'))->label('Kimdan (email)')->email()->required(fn (Get $get) => $get($f('mail.mailer')) !== 'log' && blank($get($f('org.email'))))
-                        ->helperText('Bo\'sh bo\'lsa, Aloqa bo\'limidagi ochiq email ishlatiladi'),
-                    TextInput::make($f('mail.host'))->label('SMTP host')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required(),
-                    TextInput::make($f('mail.port'))->label('Port')->integer()->minValue(1)->maxValue(65535)->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
-                    TextInput::make($f('mail.username'))->label('Foydalanuvchi')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->autocomplete('off'),
-                    TextInput::make($f('mail.password'))->label('Parol')->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
-                        ->placeholder(fn () => Settings::get('mail.password') ? 'Saqlangan' : ''),
+                Tab::make(__('Pochta'))->columns(2)->schema([
+                    Select::make($f('mail.mailer'))->label(__('Yuborish usuli'))->live()->selectablePlaceholder(false)->options(['log' => __('O\'chiq (faqat jurnal)'), 'smtp' => __('SMTP'), 'sendmail' => __('Hosting pochtasi (sendmail)')]),
+                    TextInput::make($f('mail.from'))->label(__('Kimdan (email)'))->email()->required(fn (Get $get) => $get($f('mail.mailer')) !== 'log' && blank($get($f('org.email'))))
+                        ->helperText(__('Bo\'sh bo\'lsa, Aloqa bo\'limidagi ochiq email ishlatiladi')),
+                    TextInput::make($f('mail.host'))->label(__('SMTP host'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required(),
+                    TextInput::make($f('mail.port'))->label(__('Port'))->integer()->minValue(1)->maxValue(65535)->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
+                    TextInput::make($f('mail.username'))->label(__('Foydalanuvchi'))->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->autocomplete('off'),
+                    TextInput::make($f('mail.password'))->label(__('Parol'))->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
+                        ->placeholder(fn () => Settings::get('mail.password') ? __('Saqlangan') : ''),
                 ]),
-                Tab::make('Headless')->columns(2)->schema([
-                    Select::make($f('site.mode'))->label('Sayt rejimi')->live()->selectablePlaceholder(false)->options(['blade' => 'Blade tema', 'headless' => 'Headless (Next.js, React)']),
-                    TextInput::make($f('site.headless_url'))->label('Tashqi sayt manzili')->url()->placeholder('https://example.com')->required(fn (Get $get) => $get($f('site.mode')) === 'headless')
+                Tab::make(__('Headless'))->columns(2)->schema([
+                    Select::make($f('site.mode'))->label(__('Sayt rejimi'))->live()->selectablePlaceholder(false)->options(['blade' => __('Blade tema'), 'headless' => __('Headless (Next.js, React)')]),
+                    TextInput::make($f('site.headless_url'))->label(__('Tashqi sayt manzili'))->url()->placeholder('https://example.com')->required(fn (Get $get) => $get($f('site.mode')) === 'headless')
                         ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless'),
-                    TextInput::make($f('site.preview_path'))->label('Preview yo\'li')->placeholder('/api/preview')->startsWith('/')
-                        ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless')->helperText('?token= avtomatik qo\'shiladi'),
-                    TextInput::make($f('webhook.url'))->label('Webhook URL')->url()->helperText('Kontent o\'zgarganda POST yuboriladi'),
-                    TextInput::make($f('webhook.secret'))->label('Webhook kaliti')->password()->revealable()->minLength(16)->autocomplete('off')
-                        ->placeholder(fn () => Settings::get('webhook.secret') ? 'Saqlangan' : '')->helperText('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi'),
+                    TextInput::make($f('site.preview_path'))->label(__('Preview yo\'li'))->placeholder('/api/preview')->startsWith('/')
+                        ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless')->helperText(__('?token= avtomatik qo\'shiladi')),
+                    TextInput::make($f('webhook.url'))->label(__('Webhook URL'))->url()->helperText(__('Kontent o\'zgarganda POST yuboriladi')),
+                    TextInput::make($f('webhook.secret'))->label(__('Webhook kaliti'))->password()->revealable()->minLength(16)->autocomplete('off')
+                        ->placeholder(fn () => Settings::get('webhook.secret') ? __('Saqlangan') : '')->helperText(__('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi')),
                 ]),
-                Tab::make('Media')->schema([
-                    Section::make('Rasmlarni siqish')->compact()->columns(['default' => 1, 'md' => 2])->schema([
-                        Toggle::make($f('media.optimize'))->label('Yuklanganda avtomatik siqish')->live()->columnSpanFull()
-                            ->helperText('Katta rasm kichraytiriladi, yengil WebP nusxalari yaratiladi.'),
-                        TextInput::make($f('media.quality'))->label('Sifat')->integer()->minValue(50)->maxValue(95)->required()->suffix('%')->helperText('Kichik son yengil fayl beradi. Tavsiya: 82')->visible($optimize),
-                        TextInput::make($f('media.max_width'))->label('Eng katta kenglik')->integer()->minValue(1200)->maxValue(6000)->required()->suffix('px')->helperText('Bundan keng rasm shu o\'lchamgacha kichrayadi.')->visible($optimize),
+                Tab::make(__('Media'))->schema([
+                    Section::make(__('Rasmlarni siqish'))->compact()->columns(['default' => 1, 'md' => 2])->schema([
+                        Toggle::make($f('media.optimize'))->label(__('Yuklanganda avtomatik siqish'))->live()->columnSpanFull()
+                            ->helperText(__('Katta rasm kichraytiriladi, yengil WebP nusxalari yaratiladi.')),
+                        TextInput::make($f('media.quality'))->label(__('Sifat'))->integer()->minValue(50)->maxValue(95)->required()->suffix('%')->helperText(__('Kichik son yengil fayl beradi. Tavsiya: 82'))->visible($optimize),
+                        TextInput::make($f('media.max_width'))->label(__('Eng katta kenglik'))->integer()->minValue(1200)->maxValue(6000)->required()->suffix('px')->helperText(__('Bundan keng rasm shu o\'lchamgacha kichrayadi.'))->visible($optimize),
                     ]),
-                    Section::make('Nusxa o\'lchamlari')->compact()->description('Telefon kichik nusxani, katta ekran katta nusxani yuklaydi.')->columns(['default' => 1, 'md' => 3])->visible($optimize)->schema([
-                        $size('media.small', 'Kichik'), $size('media.medium', 'O\'rta')->gt($f('media.small')), $size('media.large', 'Katta')->gt($f('media.medium')),
+                    Section::make(__('Nusxa o\'lchamlari'))->compact()->description(__('Telefon kichik nusxani, katta ekran katta nusxani yuklaydi.'))->columns(['default' => 1, 'md' => 3])->visible($optimize)->schema([
+                        $size('media.small', __('Kichik')), $size('media.medium', __('O\'rta'))->gt($f('media.small')), $size('media.large', __('Katta'))->gt($f('media.medium')),
                     ]),
-                    Section::make('Ko\'rsatish')->compact()->schema([
-                        Toggle::make($f('media.lazy'))->label('Rasmlarni kechiktirib yuklash')->helperText('Ekrandan pastdagi rasm unga yaqinlashganda yuklanadi.'),
+                    Section::make(__('Ko\'rsatish'))->compact()->schema([
+                        Toggle::make($f('media.lazy'))->label(__('Rasmlarni kechiktirib yuklash'))->helperText(__('Ekrandan pastdagi rasm unga yaqinlashganda yuklanadi.')),
                     ]),
                     View::make('filament.media-storage'),
                 ]),
-                Tab::make('Tezlik')->schema([
-                    Toggle::make($f('cache.pages'))->label('Sahifalar keshi')->helperText('Kontent o\'zgarsa, avtomatik yangilanadi.'),
-                    Toggle::make($f('perf.lazy_iframes'))->label('Video va xaritalarni kechiktirib yuklash')->helperText('YouTube va xaritalar unga yaqinlashganda yuklanadi.'),
+                Tab::make(__('Tezlik'))->schema([
+                    Toggle::make($f('cache.pages'))->label(__('Sahifalar keshi'))->helperText(__('Kontent o\'zgarsa, avtomatik yangilanadi.')),
+                    Toggle::make($f('perf.lazy_iframes'))->label(__('Video va xaritalarni kechiktirib yuklash'))->helperText(__('YouTube va xaritalar unga yaqinlashganda yuklanadi.')),
                 ]),
             ]),
         ]);
@@ -192,9 +193,9 @@ class SiteSettings extends SettingsPage
         $free = function_exists('disk_free_space') ? @disk_free_space(public_path()) : false;
 
         return array_filter([
-            'Fayllar' => Media::count().' ta, '.Number::fileSize((int) Media::sum('size'), maxPrecision: 1),
-            'Diskda bo\'sh joy' => $free ? Number::fileSize($free, maxPrecision: 1) : '',
-            'Yuklash chegarasi' => 'bitta fayl '.ini_get('upload_max_filesize'),
+            __('Fayllar') => __(':count ta', ['count' => Media::count()]).', '.Number::fileSize((int) Media::sum('size'), maxPrecision: 1),
+            __('Diskda bo\'sh joy') => $free ? Number::fileSize($free, maxPrecision: 1) : '',
+            __('Yuklash chegarasi') => __('bitta fayl :value', ['value' => ini_get('upload_max_filesize')]),
         ]);
     }
 
@@ -228,10 +229,10 @@ class SiteSettings extends SettingsPage
     public static function mailHint(string $error): string
     {
         $hint = match (true) {
-            (bool) preg_match('/authenticat|\b535\b|credentials/i', $error) => 'Foydalanuvchi nomi yoki parol noto\'g\'ri.',
-            (bool) preg_match('/getaddrinfo|could not be established|refused|timed out|No such host/i', $error) => 'Serverga ulanib bo\'lmadi. Host va portni tekshiring.',
-            (bool) preg_match('/certificate|\bSSL\b|\bTLS\b/i', $error) => 'Xavfsiz ulanish o\'rnatilmadi. Portni tekshiring.',
-            default => 'Pochta serveri xatni qabul qilmadi.',
+            (bool) preg_match('/authenticat|\b535\b|credentials/i', $error) => __('Foydalanuvchi nomi yoki parol noto\'g\'ri.'),
+            (bool) preg_match('/getaddrinfo|could not be established|refused|timed out|No such host/i', $error) => __('Serverga ulanib bo\'lmadi. Host va portni tekshiring.'),
+            (bool) preg_match('/certificate|\bSSL\b|\bTLS\b/i', $error) => __('Xavfsiz ulanish o\'rnatilmadi. Portni tekshiring.'),
+            default => __('Pochta serveri xatni qabul qilmadi.'),
         };
 
         return $hint.' '.Str::limit(mb_scrub($error), 220);
@@ -240,16 +241,17 @@ class SiteSettings extends SettingsPage
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('testMail')->label('Sinov xati')->color('gray')->icon(Heroicon::OutlinedPaperAirplane)
-                ->schema([TextInput::make('to')->label('Email')->email()->required()->default(auth()->user()->email)])
-                ->modalDescription('Saqlangan sozlamalar ishlatiladi.')->modalSubmitActionLabel('Yuborish')->modalWidth('md')
+            Action::make('testMail')->label(__('Sinov xati'))->color('gray')->icon(Heroicon::OutlinedPaperAirplane)
+                ->schema([TextInput::make('to')->label(__('Email'))->email()->required()->default(auth()->user()->email)])
+                ->modalDescription(__('Saqlangan sozlamalar ishlatiladi.'))->modalSubmitActionLabel(__('Yuborish'))->modalWidth('md')
                 ->action(function (array $data) {
                     AppServiceProvider::applySettings();
                     try {
-                        Mail::raw('Pochta sozlamalari ishlayapti.', fn ($m) => $m->to($data['to'])->subject('CMS: sinov xati'));
-                        Notification::make()->success()->title(config('mail.default') === 'log' ? 'Pochta o\'chiq, xat jurnalga yozildi' : 'Xat yuborildi')->send();
+                        Mail::raw(__('Pochta sozlamalari ishlayapti.'), fn ($m) => $m->to($data['to'])->subject('CMS: sinov xati'));
+                        Failures::clear(Failures::MAIL);
+                        Notification::make()->success()->title(config('mail.default') === 'log' ? __('Pochta o\'chiq, xat jurnalga yozildi') : __('Xat yuborildi'))->send();
                     } catch (Throwable $e) {
-                        Notification::make()->danger()->title('Yuborilmadi')->body(self::mailHint($e->getMessage()))->persistent()->send();
+                        Notification::make()->danger()->title(__('Yuborilmadi'))->body(self::mailHint($e->getMessage()))->persistent()->send();
                     }
                 }),
         ];

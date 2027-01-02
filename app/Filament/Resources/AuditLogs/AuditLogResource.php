@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AuditLogs;
 
+use App\Filament\Support\TranslatedResource;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -12,6 +13,8 @@ use UnitEnum;
 
 class AuditLogResource extends Resource
 {
+    use TranslatedResource;
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $model = AuditLog::class;
@@ -31,6 +34,7 @@ class AuditLogResource extends Resource
     private const ACTIONS = [
         'entry.created' => 'Yozuv yaratildi', 'entry.updated' => 'Yozuv o\'zgardi', 'entry.deleted' => 'Yozuv o\'chirildi', 'entry.restored' => 'Yozuv tiklandi',
         'user.created' => 'Foydalanuvchi yaratildi', 'user.updated' => 'Foydalanuvchi o\'zgardi', 'user.deleted' => 'Foydalanuvchi o\'chirildi',
+        'role.created' => 'Rol yaratildi', 'role.updated' => 'Rol o\'zgardi', 'role.reset' => 'Rol asliga qaytdi', 'role.deleted' => 'Rol o\'chirildi',
         'backup.created' => 'Zaxira olindi', 'backup.deleted' => 'Zaxira o\'chirildi', 'backup.downloaded' => 'Zaxira yuklab olindi',
         'theme.installed' => 'Tema o\'rnatildi', 'theme.activated' => 'Tema yoqildi', 'theme.deleted' => 'Tema o\'chirildi',
         'settings.updated' => 'Sozlama o\'zgardi', 'cache.cleared' => 'Kesh tozalandi', 'update.started' => 'Yangilash boshlandi',
@@ -44,15 +48,15 @@ class AuditLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->modifyQueryUsing(fn ($query) => $query->with('user'))->defaultSort('id', 'desc')->columns([
-            TextColumn::make('created_at')->label('Vaqti')->dateTime('d.m.Y H:i:s'),
-            TextColumn::make('user.name')->label('Kim')->placeholder('Tizim'),
-            TextColumn::make('action')->label('Amal')->badge()
-                ->formatStateUsing(fn (string $state) => self::ACTIONS[$state] ?? $state)
+            TextColumn::make('created_at')->label(__('Vaqti'))->dateTime('d.m.Y H:i:s'),
+            TextColumn::make('user.name')->label(__('Kim'))->placeholder(__('Tizim')),
+            TextColumn::make('action')->label(__('Amal'))->badge()
+                ->formatStateUsing(fn (string $state) => __(self::ACTIONS[$state] ?? $state))
                 ->color(fn (string $state) => str_ends_with($state, 'deleted') ? 'danger' : 'gray')
                 ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q->where('action', 'like', '%'.addcslashes($search, '%_\\').'%')
-                    ->orWhereIn('action', array_keys(array_filter(self::ACTIONS, fn ($label) => mb_stripos($label, $search) !== false))))),
-            TextColumn::make('subject')->label('Nima')->wrap()->searchable(),
-            TextColumn::make('ip')->label('IP')->toggleable(),
+                    ->orWhereIn('action', array_keys(array_filter(self::ACTIONS, fn ($label) => mb_stripos(__($label), $search) !== false))))),
+            TextColumn::make('subject')->label(__('Nima'))->wrap()->searchable(),
+            TextColumn::make('ip')->label(__('IP'))->toggleable(),
         ]);
     }
 
