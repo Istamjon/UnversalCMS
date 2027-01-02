@@ -84,7 +84,8 @@ class MenuTest extends TestCase
         ];
         $menu = $this->menu($items);
         Livewire::actingAs($this->user())->test(EditMenu::class, ['record' => $menu->id])->call('save', json_decode(json_encode(Menus::describe($items)), true));
-        $this->assertSame($items, $menu->fresh()->items);
+        // MySQL JSON kalitlarini o'z tartibida qaytaradi, shuning uchun tartib solishtirilmaydi
+        $this->assertJsonStringEqualsJsonString(json_encode($items), json_encode($menu->fresh()->items));
     }
 
     public function test_bad_items_are_reported_and_nothing_is_saved(): void
