@@ -14,6 +14,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Renderless;
 
 /** Menyu quruvchi. Daraxt brauzerda o'zgaradi (public/cms/admin.js, cmsMenu), server faqat ro'yxat beradi va saqlaydi. */
@@ -51,7 +52,7 @@ class EditMenu extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('rename')->label(__('Nomi va joyi'))->color('gray')->modalWidth('md')->modalSubmitActionLabel(__('Saqlash'))
+            Action::make('rename')->label(__('Nomi va joyi'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->modalWidth('md')->modalSubmitActionLabel(__('Saqlash'))
                 ->schema(fn () => MenuResource::fields($this->getRecord()))
                 ->fillForm(fn () => $this->getRecord()->only(['name', 'location']))
                 ->action(function (array $data) {

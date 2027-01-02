@@ -19,7 +19,14 @@ document.addEventListener('alpine:initialized', () => {
     const label = document.querySelector('.fi-sidebar-group.fi-active.fi-collapsible')?.dataset.groupLabel;
     const sidebar = window.Alpine.store('sidebar');
     if (label && sidebar?.groupIsCollapsed(label)) sidebar.toggleCollapsedGroup(label);
-    setTimeout(() => document.querySelector('.fi-sidebar-item.fi-active')?.scrollIntoView({ block: 'nearest' }), 250);
+    setTimeout(() => {
+        document.querySelector('.fi-sidebar-item.fi-active')?.scrollIntoView({ block: 'nearest' });
+        // Telefonda ochiq bo'lim qatorning ko'rinmay qolgan qismida bo'lishi mumkin
+        document.querySelectorAll('.fi-tabs').forEach((row) => {
+            const tab = row.querySelector('.fi-tabs-item.fi-active');
+            if (tab && row.scrollWidth > row.clientWidth) row.scrollLeft += tab.getBoundingClientRect().right - row.getBoundingClientRect().right + 48;
+        });
+    }, 250);
 });
 
 /* Matn muharriri qo'shimchalari: HTML kodi, to'liq ekran va bo'sh satrga blok qo'yish. */

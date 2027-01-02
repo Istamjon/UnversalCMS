@@ -14,6 +14,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Renderless;
 
 /** Forma quruvchi. Tuzilish brauzerda o'zgaradi (public/cms/form-builder.js), server saqlaydi va ko'rinishini chizib beradi. */
@@ -63,7 +64,7 @@ class EditForm extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('rename')->label(__('Nomi'))->color('gray')->modalWidth('md')->modalHeading(__('Forma nomi'))->modalSubmitActionLabel(__('Saqlash'))
+            Action::make('rename')->label(__('Nomi'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->modalWidth('md')->modalHeading(__('Forma nomi'))->modalSubmitActionLabel(__('Saqlash'))
                 ->schema([FormResource::nameField()])->fillForm(fn () => $this->form()->only('name'))
                 ->action(function (array $data) {
                     $this->guard();

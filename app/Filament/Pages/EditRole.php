@@ -71,11 +71,6 @@ class EditRole extends Page
         return $this->lockedReason();
     }
 
-    protected function getHeaderActions(): array
-    {
-        return [Action::make('back')->label(__('Hamma rollar'))->color('gray')->url(Roles::getUrl())];
-    }
-
     public function form(Schema $schema): Schema
     {
         $locked = $this->lockedReason() !== null;

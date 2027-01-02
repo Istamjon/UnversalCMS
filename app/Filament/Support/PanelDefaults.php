@@ -20,8 +20,9 @@ class PanelDefaults
     {
         Table::configureUsing(fn (Table $table) => $table
             ->stackedOnMobile()
+            ->reorderRecordsTriggerAction(fn (Action $action, bool $isReordering) => $action->button()->color('gray')->label($isReordering ? __('Tayyor') : __('Tartiblash')))
             ->filtersTriggerAction(fn (Action $action) => $action->extraAttributes(fn (Table $table) => $table->getActiveFiltersCount() ? [] : ['class' => 'cms-no-filter']))
-            ->emptyStateHeading(fn (Table $table) => static::isNarrowed($table) ? __('Hech narsa topilmadi') : __(':value: hali yo\'q', ['value' => $table->getPluralModelLabel()]))
+            ->emptyStateHeading(fn (Table $table) => static::isNarrowed($table) ? __('Hech narsa topilmadi') : __(':value hali yo\'q', ['value' => $table->getPluralModelLabel()]))
             ->emptyStateDescription(static::emptyText(null)));
 
         CreateAction::configureUsing(fn (CreateAction $action) => $action->icon(Heroicon::Plus)->createAnother(false)->modalHeading(fn () => __('Yangi :value', ['value' => $action->getModelLabel()])));

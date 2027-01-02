@@ -6,7 +6,9 @@ use App\Cms\Panel\Failures;
 use App\Cms\Panel\Notices;
 use App\Cms\Panel\Preferences;
 use App\Filament\Livewire\Inbox;
+use App\Models\Form;
 use App\Models\FormSubmission;
+use App\Models\Menu;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -111,5 +113,21 @@ class PanelHeaderTest extends TestCase
 
         $page = $this->write($this->user());
         $this->get("/admin/pages/{$page->entry_id}/edit")->assertOk()->assertDontSee('Holat <img', false);
+    }
+
+    public function test_edit_screens_lead_back_to_their_list(): void
+    {
+        $this->actingAs($this->user());
+        $form = Form::query()->firstOrFail();
+        $menu = Menu::query()->firstOr(fn () => Menu::create(['name' => 'Yuqori', 'location' => 'header', 'items' => []]));
+        foreach (["/admin/menus/{$menu->id}/edit" => '/admin/menus', "/admin/forms/{$form->id}/edit" => '/admin/forms', '/admin/roles/editor' => '/admin/roles'] as $page => $list) {
+            $this->assertMatchesRegularExpression('~<a[^>]*href="[^"]*'.$list.'"[^>]*class="[^"]*cms-back~s', $this->get($page)->assertOk()->getContent());
+        }
+    }
+
+    public function test_error_page_speaks_the_panel_language_and_leads_home(): void
+    {
+        $this->actingAs($this->user());
+        $this->get('/admin/roles/yoq-rol')->assertNotFound()->assertSee('Sahifa topilmadi')->assertSee('href="/admin"', false);
     }
 }

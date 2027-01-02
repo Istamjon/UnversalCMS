@@ -139,7 +139,7 @@
 
 /* O'ng ustun: nashr, qisqa matn, rasm */
 .cms-aside .fi-input-wrp,.cms-aside .fi-fo-toggle-buttons .fi-btn{background-color:var(--c-card)}
-.cms-aside .fi-btn-group{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);width:100%;box-shadow:0 0 0 1px var(--c-line)}.cms-aside .fi-btn-group .fi-btn{padding-inline:.35rem;white-space:nowrap}
+.cms-aside .fi-btn-group{display:flex;flex-wrap:wrap;overflow:hidden;width:100%;box-shadow:0 0 0 1px var(--c-line)}.cms-aside .fi-btn-group .fi-btn{flex:1 1 auto;padding-inline:.35rem;white-space:nowrap}
 .cms-aside .fi-fo-toggle-buttons-input:checked+.fi-btn{background:var(--c-accent);color:var(--c-card)}
 .cms-note,.cms-live{display:block;font-size:.9rem;color:var(--c-mute);overflow-wrap:anywhere}.cms-live{color:var(--c-accent)}.cms-live span{display:block;color:#1d7d4f;font-weight:600}.dark .cms-live span{color:#7fd6a8}.cms-live:hover{text-decoration:underline}
 
@@ -276,3 +276,40 @@ img.cms-thumb{width:100%!important;height:150px!important;object-fit:contain!imp
 .cms-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.4rem 1.25rem}.cms-setup li{display:flex;align-items:center;gap:.6rem;min-height:2.5rem}.cms-setup svg{flex:none;width:1.4rem;height:1.4rem;color:var(--c-mute)}.cms-setup a{color:var(--c-accent);font-weight:500}.cms-setup a:hover{text-decoration:underline;text-underline-offset:3px}.cms-setup .is-done{color:var(--c-mute)}.cms-setup .is-done svg{color:#2ba05a}
 .cms-dash :is(a,button):focus-visible{outline:2px solid var(--c-accent);outline-offset:-2px;border-radius:.35rem}
 @media(max-width:640px){.cms-today{grid-template-columns:repeat(auto-fit,minmax(6rem,1fr))}.cms-today-item{padding:.9rem .75rem;grid-template-columns:1fr;align-content:start}.cms-today-item>span:last-child{font-size:.8125rem}.cms-setup .is-done{display:none}.cms-dash .cms-feed li>*{flex-wrap:nowrap}.cms-dash .cms-feed-text{flex:1}.cms-dash .cms-feed li>a>small{flex:none;max-width:5rem;text-align:right}.cms-today-item .cms-tile{display:none}.cms-dash .cms-feed li:nth-child(n+4){display:none}}
+/* Umumiy tizim: bo'limlar, saqlash qatori, orqaga qaytish va bosish maydoni hamma ekranda bir xil */
+.fi-sc-tabs:not(.fi-vertical)>.fi-tabs{justify-content:flex-start;gap:1.5rem;width:100%;margin:0;padding-block:0;border-bottom:1px solid var(--c-line);background:none;box-shadow:none;border-radius:0;overflow-y:hidden;scrollbar-width:none}.fi-sc-tabs>.fi-tabs.fi-contained{padding-inline:1.5rem}
+.fi-sc-tabs:not(.fi-vertical)>.fi-tabs .fi-tabs-item{min-height:3rem;padding:.6rem 0;border-radius:0;background:none!important;border-block:2px solid transparent}.fi-sc-tabs:not(.fi-vertical)>.fi-tabs .fi-tabs-item.fi-active{border-bottom-color:var(--c-accent)}.fi-sc-tabs>.fi-tabs .fi-tabs-item.fi-active .fi-tabs-item-label{color:var(--c-accent);font-weight:600}
+.cms-fb-tabs{flex-wrap:nowrap;gap:1.5rem;overflow-x:auto;scrollbar-width:none}.cms-fb-tabs button{flex:none;min-height:3rem;padding-inline:0;border-radius:0;font-size:.875rem;font-weight:500}.cms-fb-tabs button:hover{background:none}
+.fi-tabs-item:focus-visible,.cms-fb-tabs button:focus-visible{outline:2px solid var(--c-accent);outline-offset:-2px}
+/* Bo'limlar sig'masa, davomi borligi chetdagi so'nishdan bilinadi */
+@property --fade{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes cms-fade{0%,85%{--fade:3rem}100%{--fade:0px}}
+@supports(animation-timeline:scroll(self inline)){:is(.fi-tabs,.cms-fb-tabs){mask-image:linear-gradient(90deg,#000 calc(100% - var(--fade)),transparent);animation:cms-fade linear both;animation-timeline:scroll(self inline)}}
+.fi-sc-actions.fi-sticky .fi-ac,.cms-menu-save{bottom:0;padding:1rem;background:var(--c-canvas);border-top:1px solid var(--c-line);border-radius:0;box-shadow:none}
+.cms-menu-save .cms-note{font-size:.9rem}
+.fi-header:has(.cms-back)>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:.5rem}.fi-header:has(.cms-back) .fi-header-subheading{grid-column:2}.cms-back{width:2.5rem;height:2.5rem;margin:0 0 0 -.6rem}
+.fi-link:is(a,button),.cms-role-users,.cms-more a,.cms-setup a{padding-block:.5rem;margin-block:-.5rem}.cms-more{row-gap:1rem}
+.fi-fo-field-label-required-mark,.fi-fieldset-label-required-mark{top:0;font-size:1em;line-height:inherit;vertical-align:baseline}
+td .cms-flags,.cms-lang{vertical-align:middle}
+.cms-menu-list small{max-width:none;white-space:nowrap}
+.fi-ta-header-toolbar>.fi-ta-actions:not(:has(button,a)){display:none}
+.fi-fo-builder .fi-fo-builder-block-picker .fi-dropdown-panel{width:min(28rem,calc(100vw - 2rem));max-height:min(32rem,42dvh)}
+.cms-perm-groups input{flex:none}
+@media(min-width:1024px){.cms-table:not(.cms-table-actions) th[scope=row]{width:24rem}.cms-table:not(.cms-table-actions) td:last-child{text-align:left}}
+/* Telefon: sarlavha va tugma bir qatorda, ro'yxat qatori ixcham */
+@media(max-width:639px){
+.fi-header{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:.75rem}.fi-header>div:first-child{min-width:0}.fi-header .fi-header-heading{overflow-wrap:anywhere}
+.fi-header .fi-ac{gap:.5rem}.fi-header .fi-ac .fi-btn{padding-inline:.65rem}.fi-header:has(.cms-back) .fi-header-heading{font-size:1.35rem}.fi-ta-header-toolbar{padding:.75rem 1rem}.fi-ta-header-toolbar>.fi-ta-actions:not(:has(>:not([style*="display: none"]))){display:none}.fi-ta-header-toolbar>:has(.fi-ta-search-field){flex:1;min-width:0;margin:0}.fi-ta-search-field{flex:1}
+.fi-ta-table-stacked-on-mobile .fi-ta-row{padding-block:.85rem .6rem}
+.fi-ta-table-stacked-on-mobile .fi-ta-cell:has(>.fi-ta-cell-label){display:flex;align-items:baseline;gap:1rem;min-height:2rem}
+.fi-ta-table-stacked-on-mobile .fi-ta-cell>.fi-ta-cell-label{flex:none;width:6.5rem;padding:0;font-size:.875rem;font-weight:400;color:var(--c-mute)}.fi-ta-table-stacked-on-mobile .fi-ta-cell>.fi-ta-cell-content{flex:1;min-width:0}
+.fi-ta-table-stacked-on-mobile .fi-ta-cell>.fi-ta-cell-content :is(.fi-ta-text,.fi-ta-icon,.fi-ta-image,.fi-ta-toggle){padding-block:.2rem!important;overflow-wrap:anywhere;white-space:normal}
+.fi-ta-table-stacked-on-mobile .fi-ta-row>:nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell))>.fi-ta-cell-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fi-ta-table-stacked-on-mobile .fi-ta-row>:nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)){margin-bottom:.35rem;font-weight:600}.cms-entry small{font-weight:400}
+.fi-ta-table-stacked-on-mobile .fi-ta-row:has(>.fi-ta-selection-cell){position:relative}.fi-ta-table-stacked-on-mobile .fi-ta-row>.fi-ta-selection-cell{position:absolute;right:1rem;top:.9rem;width:auto;padding:0!important;z-index:1}.fi-ta-table-stacked-on-mobile .fi-ta-selection-cell .fi-ta-checkbox,.fi-ta-table-stacked-on-mobile .fi-ta-selection-cell .fi-checkbox-input{padding:0;margin:0}.fi-ta-table-stacked-on-mobile .fi-ta-row:has(>.fi-ta-selection-cell)>:nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)){padding-right:3.5rem}
+.fi-fieldset .fi-fieldset:not(.fi-fieldset-not-contained),.fi-section .fi-fieldset:not(.fi-fieldset-not-contained){padding:1rem}
+.cms-facts dt{width:6.5rem}.cms-node-actions button{flex:1 1 auto;padding-inline:.6rem}.cms-node-actions .is-danger{margin-left:0}
+.cms-dash .cms-today{grid-template-columns:repeat(auto-fit,minmax(5.25rem,1fr))}
+}
+@media(pointer:coarse){.fi-link:is(a,button){min-height:2.75rem;margin-block:-.65rem}.cms-menu-tabs button,.cms-node-actions button,.cms-seg button{min-height:2.75rem}}
+.fi-ta-header-cell-sort-btn{min-height:2rem;margin-block:-.4rem}.cms-role h2 a{display:inline-block;padding-block:.25rem;margin-block:-.25rem}

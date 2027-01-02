@@ -58,6 +58,7 @@ class Roles extends Page
 
         return Action::make('remove')->link()->color('danger')->size('sm')->requiresConfirmation()
             ->label(fn (array $arguments) => $builtin($arguments) ? __('Asliga qaytarish') : __('O\'chirish'))
+            ->icon(fn (array $arguments) => $builtin($arguments) ? Heroicon::ArrowUturnLeft : Heroicon::Trash)
             ->modalHeading(fn (array $arguments) => Registry::label($arguments['role'] ?? null))
             ->modalDescription(fn (array $arguments) => $builtin($arguments) ? __('Nomi va ruxsatlari dastlabki holatga qaytadi.') : __('Tiklab bo\'lmaydi.'))
             ->action(function (array $arguments) {
