@@ -1,6 +1,6 @@
 /* Forma quruvchi (filament/form-builder.blade.php). Har maydon va bosqich brauzerda o'z id siga ega, saqlashda u tushib qoladi. */
 document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (config) => {
-    let next = 0, call = 0, timer, box;
+    let next = 0, call = 0, timer, pause, box, past = [];
     const plain = (v) => JSON.parse(JSON.stringify(v));
     const words = (text) => Object.fromEntries(Object.entries(text ?? {}).filter(([, v]) => v?.trim?.()).sort());
     const stamp = (steps) => plain(steps).map((s) => ({ ...s, id: `s${++next}`, fields: s.fields.map((f) => ({ ...f, id: `f${++next}` })) }));
@@ -18,20 +18,27 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         mode: 'code', dim: [], chats: [], trying: false, tried: {},
         steps: stamp(source.steps), settings: plain(source.settings), style: plain(source.style),
         tab: 'fields', picked: null, errors: {}, said: '', dragging: false, saving: false, saved: '',
-        screen: 'desktop', scheme: 'light', locale: config.main, fixed: {},
+        at: 0, top: 0, aim: null,
+        screen: window.innerWidth > 640 ? 'desktop' : 'phone', scheme: 'light', locale: config.main, fixed: {},
 
         init() {
             box = this.$root;
             this.saved = bare(plain(this.data()));
+            this.forget();
             this.leave = (e) => this.dirty && e.preventDefault();
             window.addEventListener('beforeunload', this.leave);
             Alpine.effect(() => {
                 // Ro'yxat to'liq o'qiladi, shunda har qanday o'zgarish ko'rinishni yangilaydi
                 JSON.stringify(this.data()), this.locale;
+                clearTimeout(pause);
+                pause = setTimeout(() => this.note(), 350);
                 if (this.tab !== 'style') return;
                 clearTimeout(timer);
                 timer = setTimeout(() => this.draw(), 180);
             });
+            // Tor ustunda ham kompyuter ko'rinishi chiqsin: sahifa keng chiziladi, keyin kichraytiriladi
+            this.sizes = new ResizeObserver(([{ contentRect }]) => contentRect.width && this.$refs.frame.parentElement.style.setProperty('--k', Math.min(1, contentRect.width / 800)));
+            this.sizes.observe(this.$refs.frame.parentElement);
             this.$watch('scheme', () => {
                 this.paint();
                 this.draw();
@@ -39,10 +46,38 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         },
         destroy() {
             clearTimeout(timer);
+            clearTimeout(pause);
+            this.sizes.disconnect();
             window.removeEventListener('beforeunload', this.leave);
         },
         data() {
             return { steps: this.steps, settings: this.settings, style: this.style };
+        },
+        /* Qaytarish: holat nusxalari, ketma-ket yozish bitta qadam */
+        forget() {
+            past = [JSON.stringify(this.data())];
+            this.at = this.top = 0;
+        },
+        note() {
+            const now = JSON.stringify(this.data());
+            if (now === past[this.at]) return;
+            past = [...past.slice(0, this.at + 1), now].slice(-60);
+            this.at = this.top = past.length - 1;
+        },
+        travel(by) {
+            this.note();
+            if (! past[this.at + by]) return;
+            this.at += by;
+            Object.assign(this, JSON.parse(past[this.at]), { errors: {} });
+            if (! this.current) this.picked = null;
+            this.said = by < 0 ? texts.undone : texts.redone;
+        },
+        /* Matn maydonida brauzerning o'z qaytarishi ishlaydi */
+        keys(e) {
+            if (! (e.ctrlKey || e.metaKey) || e.altKey || ! ['z', 'y'].includes(e.key.toLowerCase())) return;
+            if (e.target.closest?.('.cm-editor, textarea, [role=dialog], input:not([type=checkbox], [type=range], [type=color])')) return;
+            e.preventDefault();
+            this.travel(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1);
         },
         get dirty() {
             return bare(plain(this.data())) !== this.saved;
@@ -64,6 +99,10 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
             const at = this.find(this.picked);
             return at ? { field: at.field } : null;
         },
+        /* Ro'yxatdan bosilgan maydon tushadigan bosqich */
+        get target() {
+            return this.steps.find((s) => s.id === this.aim) ?? this.steps[this.steps.length - 1];
+        },
         say: (text) => text[config.main]?.trim() || Object.values(text).find((v) => v?.trim()) || '',
         stepName(i) {
             return texts.step.replace(':value', i + 1);
@@ -76,6 +115,7 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         /* Tanlash */
         select(id) {
             this.picked = id;
+            this.aim = this.find(id)?.step.id ?? id;
             this.$nextTick(() => {
                 const head = box.querySelector('.cms-fb-side [data-focus]');
                 this.$refs.side.scrollTop = 0;
@@ -107,11 +147,10 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         make(type) {
             return { ...plain(blanks[type]), id: `f${++next}`, key: this.freeKey(type) };
         },
-        /* Yangi maydon tanlangan maydondan keyin yoki oxirgi bosqich oxiriga tushadi */
         add(type, step = null, index = null) {
             if (this.full) return;
             const field = this.make(type);
-            step ??= this.steps[this.steps.length - 1];
+            step ??= this.target;
             step.fields.splice(index ?? step.fields.length, 0, field);
             delete this.errors[step.id];
             this.tell(field.id);
@@ -128,6 +167,9 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
             step.fields.splice(index, 1);
             delete this.errors[id];
             this.picked = null;
+            this.said = texts.removed;
+            const near = step.fields[index] ?? step.fields[index - 1];
+            this.$nextTick(() => box.querySelector(near ? `[data-id="${near.id}"] .cms-fb-field` : '.cms-fb-palette button')?.focus({ preventScroll: true }));
         },
         can(id, by) {
             const at = this.find(id);
@@ -321,8 +363,9 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
         async save() {
             if (this.saving || ! this.dirty) return;
             this.saving = true;
+            const sent = plain(this.data());
             try {
-                const { errors, state } = await this.$wire.save(plain(this.data()));
+                const { errors, state } = await this.$wire.save(sent);
                 this.errors = Array.isArray(errors) ? {} : this.place(errors);
                 const first = Object.keys(this.errors)[0];
                 if (first) {
@@ -333,8 +376,11 @@ document.addEventListener('alpine:init', () => Alpine.data('cmsFormBuilder', (co
                 if (state) {
                     const at = this.current?.field?.key;
                     source = state;
+                    this.saved = bare(plain({ ...source, steps: stamp(source.steps) }));
+                    // Saqlash paytida yozilgani yo'qolmasin
+                    if (bare(plain(this.data())) !== bare(sent)) return;
                     this.reset();
-                    this.saved = bare(plain(this.data()));
+                    this.forget();
                     this.picked = this.steps.flatMap((s) => s.fields).find((f) => f.key === at)?.id ?? null;
                 }
             } finally {

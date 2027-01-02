@@ -91,7 +91,7 @@ class EditForm extends Page
                 'blanks' => collect(FormSchema::TYPES)->mapWithKeys(fn (string $type) => [$type => FormSchema::describe(new Form(['steps' => [['title' => [], 'fields' => [FormSchema::blank($type, $type)]]]]))['steps'][0]['fields'][0]])->all(),
                 'limits' => ['steps' => FormSchema::MAX_STEPS, 'fields' => FormSchema::MAX_FIELDS, 'options' => FormSchema::MAX_OPTIONS],
                 'hooks' => FormStyle::hooks(),
-                'texts' => ['step' => __(':value-bosqich'), 'option' => __('Variant'), 'sent' => __('Sinov xabari yuborildi.'), 'dim' => __(':value: matn fonda yomon o\'qiladi (:ratio). Kamida 4.5 bo\'lsin.')],
+                'texts' => ['removed' => __('O\'chirildi. Ctrl+Z qaytaradi.'), 'undone' => __('Qaytarildi'), 'redone' => __('Takrorlandi'), 'step' => __(':value-bosqich'), 'option' => __('Variant'), 'sent' => __('Sinov xabari yuborildi.'), 'dim' => __(':value: matn fonda yomon o\'qiladi (:ratio). Kamida 4.5 bo\'lsin.')],
             ],
         ];
     }

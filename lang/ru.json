@@ -997,5 +997,14 @@
     "Hamma javoblar": "Все ответы",
     "Panel havolasi": "Ссылка на панель",
     "Bo'sh bo'lsa, hamma javoblar yuboriladi. <b>, <i>, <a> teglari ishlaydi.": "Если пусто, отправляются все ответы. Теги <b>, <i>, <a> работают.",
-    "Tekshiruv": "Проверка"
+    "Tekshiruv": "Проверка",
+    "Qaysi bosqichga": "На какой шаг",
+    "Yuborish sozlamalari": "Настройки отправки",
+    "Bu formada CSS kodi bor. Ikkalasi bir joyni belgilasa, kod ustun turadi.": "У этой формы есть CSS-код. Если оба задают одно и то же, действует код.",
+    "Hammasini bekor qilish": "Отменить всё",
+    "Takrorlash": "Повторить",
+    "O'chirildi. Ctrl+Z qaytaradi.": "Удалено. Ctrl+Z вернёт.",
+    "Qaytarildi": "Отменено",
+    "Takrorlandi": "Повторено",
+    "Ortga qaytarish": "Отменить"
 }
