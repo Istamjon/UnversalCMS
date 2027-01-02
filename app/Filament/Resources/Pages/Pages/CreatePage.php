@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
-use App\Filament\Support\CreateEntry;
 use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Support\CreateEntry;
 
 class CreatePage extends CreateEntry
 {

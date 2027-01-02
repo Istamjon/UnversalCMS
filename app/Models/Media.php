@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Cms\Media\MediaService;
+use App\Cms\PageCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -17,8 +18,8 @@ class Media extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => \App\Cms\PageCache::flush());
-        static::deleted(fn () => \App\Cms\PageCache::flush());
+        static::saved(fn () => PageCache::flush());
+        static::deleted(fn () => PageCache::flush());
         static::deleted(fn (self $media) => app(MediaService::class)->deleteFiles($media));
     }
 

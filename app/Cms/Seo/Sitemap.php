@@ -6,6 +6,7 @@ use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
+use Illuminate\Support\Carbon;
 
 class Sitemap
 {
@@ -20,7 +21,7 @@ class Sitemap
             $last = (clone $query)->max('updated_at');
             for ($i = 1; $i <= $pages; $i++) {
                 $loc = e(Urls::absolute("/sitemap-{$type->value}-{$i}.xml"));
-                $xml .= "  <sitemap><loc>{$loc}</loc><lastmod>".\Illuminate\Support\Carbon::parse($last)->toIso8601String()."</lastmod></sitemap>\n";
+                $xml .= "  <sitemap><loc>{$loc}</loc><lastmod>".Carbon::parse($last)->toIso8601String()."</lastmod></sitemap>\n";
             }
         }
 

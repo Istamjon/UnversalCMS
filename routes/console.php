@@ -4,6 +4,7 @@ use App\Cms\System\ReleaseBuilder;
 use App\Cms\System\Signer;
 use App\Cms\Theme\ThemeManager;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 
 // Bu buyruqlar ishlab chiquvchi uchun. Sayt egasiga terminal kerak emas.
 
@@ -25,10 +26,19 @@ Artisan::command('cms:release {private : Maxfiy kalit fayli} {out? : Natija ZIP 
     $this->info("{$out}: {$count} fayl, ".round(filesize($out) / 1048576, 1).' MB');
 })->purpose('O\'rnatish va yangilash uchun imzolangan ZIP yig\'adi (toza nusxada, composer install --no-dev dan keyin)');
 
+Artisan::command('cms:verify {zip : Yig\'ilgan paket}', function (string $zip) {
+    $archive = new ZipArchive;
+    if ($archive->open($zip) !== true
+        || ! app(Signer::class)->verify((string) $archive->getFromName('cms-release.json'), trim((string) $archive->getFromName('cms-release.sig')))) {
+        return $this->fail('Imzo cms-public.key ga mos emas. Saytlar bu paketni qabul qilmaydi.');
+    }
+    $this->info('Imzo to\'g\'ri.');
+})->purpose('Paket imzosini cms-public.key bilan tekshiradi');
+
 Artisan::command('cms:sign-theme {theme : Tema papkasi nomi} {private : Maxfiy kalit fayli}', function (string $theme, string $private) {
     $root = app(ThemeManager::class)->root($theme);
     $hashes = [];
-    foreach (\Illuminate\Support\Facades\File::allFiles($root) as $file) {
+    foreach (File::allFiles($root) as $file) {
         $name = str_replace('\\', '/', $file->getRelativePathname());
         if ($name !== 'theme.sig') {
             $hashes[$name] = hash_file('sha256', $file->getPathname());

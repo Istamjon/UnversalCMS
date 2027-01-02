@@ -4,6 +4,7 @@ namespace App\Cms;
 
 use App\Enums\Status;
 use App\Models\EntryTranslation;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -30,6 +31,6 @@ class PageCache
         $next = Cache::remember('cms.next_publish', $max, fn () => EntryTranslation::where('status', Status::Published->value)
             ->where('published_at', '>', now())->min('published_at') ?? '');
 
-        return $next === '' ? $max : max(1, min($max, (int) now()->diffInSeconds(\Illuminate\Support\Carbon::parse($next), false)));
+        return $next === '' ? $max : max(1, min($max, (int) now()->diffInSeconds(Carbon::parse($next), false)));
     }
 }

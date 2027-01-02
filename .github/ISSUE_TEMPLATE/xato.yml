@@ -1,0 +1,15 @@
+name: Xato
+description: Biror narsa noto'g'ri ishlayapti
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Nima bo'ldi, description: Nima qildingiz, nimani kutdingiz va nima chiqdi }
+    validations: { required: true }
+  - type: input
+    attributes: { label: CMS versiyasi, placeholder: 0.1.0 }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Muhit, placeholder: "Open Server 6.5, PHP 8.4, MySQL 8.4" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Xato matni, description: "Tizim / Hosting salomatligi sahifasidagi jurnaldan. Parol va kalitlarni olib tashlang.", render: text }

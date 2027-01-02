@@ -1,0 +1,54 @@
+name: Versiya chiqarish
+
+# v0.1.0 kabi teg qo'yilganda imzolangan ZIP yig'iladi va GitHub Releases'ga chiqadi.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+      - name: Teg va versiya bir xilligini tekshirish
+        run: |
+          version="$(sed -n "s/^    'version' => '\(.*\)',$/\1/p" config/cms.php)"
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "::error::config/cms.php versiyasi $version, teg esa $GITHUB_REF_NAME"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Testlar
+        run: |
+          composer install --no-interaction --no-progress
+          vendor/bin/phpunit
+          composer install --no-dev --no-interaction --no-progress
+      - name: Imzolangan paket
+        env:
+          CMS_SIGNING_KEY: ${{ secrets.CMS_SIGNING_KEY }}
+        run: |
+          test -n "$CMS_SIGNING_KEY" || { echo "::error::CMS_SIGNING_KEY maxfiy qiymati qo'shilmagan (Settings, Environments, release)"; exit 1; }
+          umask 077
+          printf '%s' "$CMS_SIGNING_KEY" > "$RUNNER_TEMP/key"
+          php artisan cms:release "$RUNNER_TEMP/key" "$RUNNER_TEMP/cms-$VERSION.zip"
+          rm "$RUNNER_TEMP/key"
+          php artisan cms:verify "$RUNNER_TEMP/cms-$VERSION.zip"
+          cd "$RUNNER_TEMP" && sha256sum "cms-$VERSION.zip" > "cms-$VERSION.zip.sha256"
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '/^## \[/{on = index($0, "[" v "]") > 0; next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Universal CMS $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP/cms-$VERSION.zip" "$RUNNER_TEMP/cms-$VERSION.zip.sha256"

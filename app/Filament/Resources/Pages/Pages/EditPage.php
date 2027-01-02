@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
-use App\Filament\Support\EditEntry;
 use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Support\EditEntry;
 
 class EditPage extends EditEntry
 {

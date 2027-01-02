@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Cms\PageCache;
 use App\Cms\Settings;
 use App\Cms\Theme\ThemeForm;
 use App\Cms\Theme\ThemeInstaller;
@@ -115,7 +116,7 @@ class Themes extends SettingsPage
                     return;
                 }
                 AuditLog::record('theme.installed', $slug.($info['signed'] ? ' (imzolangan)' : ' (imzosiz)'));
-                \App\Cms\PageCache::flush();
+                PageCache::flush();
                 Notification::make()->success()->title('Tema o\'rnatildi')->body(implode("\n", $info['warnings']) ?: 'Endi uni yoqishingiz mumkin.')->send();
             });
     }

@@ -1,5 +1,10 @@
 <?php
 
+use App\Cms\System\BackupService;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
 /**
  * CMS yangilagichi. Laravel'dan mustaqil: u almashtiradigan fayllarga tayanmaydi.
  * Har so'rov bitta qisqa bosqichni bajaradi va holatni storage/app/private/updates/state.json ga yozadi.
@@ -190,7 +195,7 @@ final class CmsUpdater
         function_exists('opcache_reset') && @opcache_reset();
     }
 
-    private function boot(): Illuminate\Foundation\Application
+    private function boot(): Application
     {
         defined('LARAVEL_START') || define('LARAVEL_START', microtime(true));
         require_once $this->root.'/vendor/autoload.php';
@@ -201,7 +206,7 @@ final class CmsUpdater
     private function migrate(): void
     {
         $app = $this->boot();
-        $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+        $kernel = $app->make(Kernel::class);
         $kernel->bootstrap();
         // Shu belgidan keyin xato bo'lsa, faqat fayllar emas, baza ham qaytariladi.
         $this->state['migrated'] = true;
@@ -219,7 +224,7 @@ final class CmsUpdater
         $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
         $kernel->bootstrap();
         foreach (['/admin/login' => 400, '/' => 500] as $path => $limit) {
-            $response = $kernel->handle(Illuminate\Http\Request::create(rtrim((string) $app['config']->get('app.url'), '/').$path));
+            $response = $kernel->handle(Request::create(rtrim((string) $app['config']->get('app.url'), '/').$path));
             if ($response->getStatusCode() >= $limit) {
                 throw new RuntimeException("Yangi versiyada {$path} sahifasi ochilmadi (kod {$response->getStatusCode()}).");
             }
@@ -266,9 +271,9 @@ final class CmsUpdater
     {
         if (! empty($this->state['migrated'])) {
             $app = $this->boot();
-            $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+            $kernel = $app->make(Kernel::class);
             $kernel->bootstrap();
-            $app->make(App\Cms\System\BackupService::class)->restoreDatabase($this->state['backup']);
+            $app->make(BackupService::class)->restoreDatabase($this->state['backup']);
             $kernel->call('cache:clear');
         }
         @unlink($this->root.'/storage/framework/maintenance.php');

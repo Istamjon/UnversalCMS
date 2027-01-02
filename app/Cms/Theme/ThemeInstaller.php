@@ -4,6 +4,7 @@ namespace App\Cms\Theme;
 
 use App\Cms\System\Signer;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use RuntimeException;
 use ZipArchive;
 
@@ -85,7 +86,7 @@ class ThemeInstaller
         }
 
         $manifest = json_decode((string) $zip->getFromIndex($files['theme.json']), true);
-        $slug = strtolower((string) ($manifest['slug'] ?? \Illuminate\Support\Str::slug((string) ($manifest['name'] ?? ''))));
+        $slug = strtolower((string) ($manifest['slug'] ?? Str::slug((string) ($manifest['name'] ?? ''))));
         if (! is_array($manifest) || empty($manifest['name']) || empty($manifest['version'])) {
             throw new RuntimeException('theme.json ichida "name" va "version" bo\'lishi shart.');
         }

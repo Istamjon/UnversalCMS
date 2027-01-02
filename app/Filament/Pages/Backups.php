@@ -10,6 +10,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 use UnitEnum;
@@ -105,7 +107,7 @@ class Backups extends Page
                 $safety = $backups->run(false, 'qaytarishdan-oldin');
                 try {
                     $backups->restoreDatabase($backups->dir().'/'.$file);
-                    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+                    Artisan::call('migrate', ['--force' => true]);
                 } catch (Throwable $e) {
                     Log::error('Qaytarish xatosi: '.$e->getMessage());
                     $backups->restoreDatabase($safety);
@@ -113,7 +115,7 @@ class Backups extends Page
 
                     return;
                 } finally {
-                    \Illuminate\Support\Facades\Cache::flush();
+                    Cache::flush();
                 }
                 Notification::make()->success()->title('Baza qaytarildi')->send();
             });

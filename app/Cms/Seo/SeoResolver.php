@@ -8,6 +8,7 @@ use App\Cms\Settings;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
 use App\Models\Media;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /** SEO ma'lumoti bitta joyda hisoblanadi: Blade tema ham, API ham shundan oladi. */
@@ -218,7 +219,7 @@ class SeoResolver
             'title' => $t->title,
             'description' => $html !== '' ? $html : e($description),
             'datePosted' => $t->published_at?->toDateString(),
-            'validThrough' => ! empty($meta['valid_through']) ? \Illuminate\Support\Carbon::parse($meta['valid_through'], config('cms.timezone'))->endOfDay()->toIso8601String() : null,
+            'validThrough' => ! empty($meta['valid_through']) ? Carbon::parse($meta['valid_through'], config('cms.timezone'))->endOfDay()->toIso8601String() : null,
             'employmentType' => $meta['employment_type'] ?? null,
             'hiringOrganization' => ['@type' => 'Organization', 'name' => Settings::get('org.legal_name') ?: Settings::text('site.title', $t->locale), 'sameAs' => Urls::absolute('/')],
             'jobLocationType' => ! empty($meta['remote']) ? 'TELECOMMUTE' : null,

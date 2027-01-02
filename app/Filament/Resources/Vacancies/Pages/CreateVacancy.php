@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Vacancies\Pages;
 
-use App\Filament\Support\CreateEntry;
 use App\Filament\Resources\Vacancies\VacancyResource;
+use App\Filament\Support\CreateEntry;
 
 class CreateVacancy extends CreateEntry
 {

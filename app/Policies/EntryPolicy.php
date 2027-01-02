@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Status;
 use App\Models\Entry;
 use App\Models\User;
 
@@ -31,7 +32,7 @@ class EntryPolicy
     public function delete(User $user, Entry $entry): bool
     {
         return $user->allows('content.delete')
-            || ($user->allows('content.own') && $entry->user_id === $user->id && ! $entry->translations->contains('status', \App\Enums\Status::Published));
+            || ($user->allows('content.own') && $entry->user_id === $user->id && ! $entry->translations->contains('status', Status::Published));
     }
 
     public function restore(User $user, Entry $entry): bool

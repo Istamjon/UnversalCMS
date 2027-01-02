@@ -4,24 +4,24 @@ namespace App\Filament\Support;
 
 use App\Cms\Content\EntryService;
 use App\Cms\Languages;
+use App\Cms\PageCache;
 use App\Enums\EntryType;
 use App\Enums\Status;
 use App\Models\Category;
 use App\Models\Entry;
 use App\Models\User;
-use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -38,6 +38,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
@@ -68,7 +69,7 @@ abstract class EntryResource extends Resource
         return parent::getEloquentQuery()->withoutGlobalScope(SoftDeletingScope::class)->where('type', static::type()->value);
     }
 
-    public static function getRecordTitle(?\Illuminate\Database\Eloquent\Model $record): string
+    public static function getRecordTitle(?Model $record): string
     {
         return $record instanceof Entry ? $record->label() : static::getModelLabel();
     }
@@ -141,7 +142,7 @@ abstract class EntryResource extends Resource
         ]);
     }
 
-    /** @return list<\Filament\Schemas\Components\Component> */
+    /** @return list<Component> */
     protected static function metaFields(\Closure $locked): array
     {
         return [];
@@ -216,7 +217,7 @@ abstract class EntryResource extends Resource
 
                         return true;
                     }),
-                    RestoreAction::make()->after(fn () => \App\Cms\PageCache::flush()),
+                    RestoreAction::make()->after(fn () => PageCache::flush()),
                     ForceDeleteAction::make(),
                 ]),
             ])

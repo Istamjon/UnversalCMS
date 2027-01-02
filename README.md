@@ -1,5 +1,7 @@
 # Universal CMS
 
+[![CI](https://github.com/Istamjon/UnversalCMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Istamjon/UnversalCMS/actions/workflows/ci.yml)
+
 Korporativ saytlar uchun ko'p tilli CMS. Laravel 13 va Filament 5 asosida. Oddiy hostingda ishlaydi: Redis, navbat xizmati, cron va npm kerak emas.
 
 ## Nimasi bor
@@ -70,4 +72,6 @@ composer install
 vendor/bin/phpunit
 ```
 
-Yangi versiya paketi: `config/cms.php` dagi `version` ni oshiring, toza nusxada `composer install --no-dev` qiling, keyin `php artisan cms:release <maxfiy kalit fayli>`. Shu ZIP yangi hostingga o'rnatish uchun ham, yangilash uchun ham yaraydi. Maxfiy kalit repoga qo'yilmaydi. U yo'qolsa, o'rnatilgan saytlar yangi paketlarni qabul qilmaydi.
+Ish tartibi va versiya chiqarish [CONTRIBUTING.md](CONTRIBUTING.md) da, o'zgarishlar [CHANGELOG.md](CHANGELOG.md) da, zaiflik haqida xabar berish [SECURITY.md](SECURITY.md) da.
+
+Paketni qo'lda yig'ish: toza nusxada `composer install --no-dev` qiling, keyin `php artisan cms:release <maxfiy kalit fayli>`. Maxfiy kalit repoga qo'yilmaydi. U yo'qolsa, o'rnatilgan saytlar yangi paketlarni qabul qilmaydi.

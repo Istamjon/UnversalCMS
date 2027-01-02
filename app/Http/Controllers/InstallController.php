@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Cms\Install\DemoContent;
 use App\Cms\Install\EnvFile;
 use App\Cms\Install\Installation;
+use App\Cms\Languages;
 use App\Cms\Settings;
 use App\Cms\System\Health;
 use App\Enums\Role;
@@ -142,10 +144,10 @@ class InstallController extends Controller
                 'DB_DATABASE' => $db['db_name'], 'DB_USERNAME' => $db['db_user'], 'DB_PASSWORD' => $db['db_password'],
             ]);
             Settings::flush();
-            \App\Cms\Languages::flush();
+            Languages::flush();
             if ($request->boolean('demo')) {
                 // Namuna kontent qo'shimcha: u chiqmay qolsa ham o'rnatish bekor qilinmaydi.
-                rescue(fn () => DB::transaction(fn () => app(\App\Cms\Install\DemoContent::class)->create(User::firstOrFail())));
+                rescue(fn () => DB::transaction(fn () => app(DemoContent::class)->create(User::firstOrFail())));
             }
             Installation::lock();
         } catch (Throwable $e) {

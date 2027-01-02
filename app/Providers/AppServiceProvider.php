@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Cms\Install\Installation;
+use App\Cms\Languages;
 use App\Cms\Settings;
 use App\Cms\Theme\ThemeManager;
 use Filament\Auth\Notifications\ResetPassword;
@@ -75,7 +76,7 @@ class AppServiceProvider extends ServiceProvider
             config(['mail.default' => 'sendmail']);
         }
         if ($from = Settings::get('mail.from') ?: Settings::get('org.email')) {
-            config(['mail.from' => ['address' => $from, 'name' => Settings::text('site.title', \App\Cms\Languages::default(), 'CMS')]]);
+            config(['mail.from' => ['address' => $from, 'name' => Settings::text('site.title', Languages::default(), 'CMS')]]);
         }
         app(ThemeManager::class)->boot();
     }

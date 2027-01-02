@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Posts\Pages;
 
-use App\Filament\Support\CreateEntry;
 use App\Filament\Resources\Posts\PostResource;
+use App\Filament\Support\CreateEntry;
 
 class CreatePost extends CreateEntry
 {

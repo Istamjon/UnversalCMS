@@ -3,8 +3,14 @@
     "name": "istamjon/universal-cms",
     "type": "project",
     "description": "Korporativ saytlar uchun ko'p tilli CMS.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "keywords": [
+        "cms",
+        "laravel",
+        "filament",
+        "multilingual",
+        "headless"
+    ],
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
         "enshrined/svg-sanitize": "^1.1",
@@ -34,21 +40,9 @@
         }
     },
     "scripts": {
-        "setup": [
-            "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
-        ],
-        "dev": [
-            "Composer\\Config::disableProcessTimeout",
-            "@php artisan dev"
-        ],
         "test": [
-            "@php artisan config:clear --ansi @no_additional_args",
-            "@php artisan test"
+            "@php artisan config:clear --ansi",
+            "@php vendor/bin/phpunit"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -57,7 +51,9 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ]
+        ],
+        "lint": "pint --test",
+        "format": "pint"
     },
     "extra": {
         "laravel": {

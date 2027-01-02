@@ -5,6 +5,10 @@ namespace App\Filament\Widgets;
 use App\Cms\Languages;
 use App\Enums\EntryType;
 use App\Enums\Status;
+use App\Filament\Resources\CaseStudies\CaseStudyResource;
+use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Resources\Posts\PostResource;
+use App\Filament\Resources\Vacancies\VacancyResource;
 use App\Models\Entry;
 use App\Models\EntryTranslation;
 use App\Models\FormSubmission;
@@ -41,10 +45,10 @@ class Overview extends Widget
     public static function editUrl(EntryTranslation $t): string
     {
         $resource = match ($t->type) {
-            EntryType::Page => \App\Filament\Resources\Pages\PageResource::class,
-            EntryType::Post => \App\Filament\Resources\Posts\PostResource::class,
-            EntryType::CaseStudy => \App\Filament\Resources\CaseStudies\CaseStudyResource::class,
-            EntryType::Vacancy => \App\Filament\Resources\Vacancies\VacancyResource::class,
+            EntryType::Page => PageResource::class,
+            EntryType::Post => PostResource::class,
+            EntryType::CaseStudy => CaseStudyResource::class,
+            EntryType::Vacancy => VacancyResource::class,
         };
 
         return $resource::getUrl('edit', ['record' => $t->entry_id, 'lang' => $t->locale]);

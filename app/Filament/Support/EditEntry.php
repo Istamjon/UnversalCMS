@@ -7,6 +7,7 @@ use App\Cms\Content\PreviewToken;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Seo\SeoAuditor;
+use App\Cms\Seo\SeoResolver;
 use App\Models\EntryTranslation;
 use App\Models\Revision;
 use Filament\Actions\Action;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Radio;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
@@ -130,7 +132,7 @@ abstract class EditEntry extends EditRecord
                 ->tooltip('Oxirgi saqlangan holat ochiladi'),
             Action::make('audit')->label('SEO tekshiruvi')->color('gray')->icon(Heroicon::OutlinedClipboardDocumentCheck)->visible($this->hasTranslation)
                 ->modalHeading('SEO tekshiruvi')->modalSubmitAction(false)->modalCancelActionLabel('Yopish')
-                ->modalContent(fn () => view('filament.seo-audit', ['issues' => app(SeoAuditor::class)->check($this->translation()), 'seo' => app(\App\Cms\Seo\SeoResolver::class)->entry($this->translation())])),
+                ->modalContent(fn () => view('filament.seo-audit', ['issues' => app(SeoAuditor::class)->check($this->translation()), 'seo' => app(SeoResolver::class)->entry($this->translation())])),
             ActionGroup::make([
                 Action::make('revisions')->label('Oldingi versiyalar')->icon(Heroicon::OutlinedClock)->visible($this->hasTranslation && ! auth()->user()->allows('seo.edit') || auth()->user()->allows('content.edit'))
                     ->schema(fn () => [Radio::make('revision')->label('Qaysi versiya qaytarilsin?')->required()->options(
@@ -141,7 +143,7 @@ abstract class EditEntry extends EditRecord
                         $revision = Revision::where('entry_translation_id', $this->translation()->id)->findOrFail($data['revision']);
                         try {
                             app(EntryService::class)->restore(auth()->user(), $revision);
-                        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+                        } catch (AuthorizationException $e) {
                             Notification::make()->danger()->title($e->getMessage())->send();
 
                             return;

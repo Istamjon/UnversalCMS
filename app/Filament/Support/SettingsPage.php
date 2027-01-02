@@ -10,7 +10,6 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Gate;
 
 /** Bitta formadan iborat sahifalar asosi. @property-read Schema $form */
 abstract class SettingsPage extends Page

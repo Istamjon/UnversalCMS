@@ -16,10 +16,10 @@ use App\Models\Entry;
 use App\Models\FormSubmission;
 use App\Models\Redirect;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -60,7 +60,7 @@ class ContentTest extends TestCase
         $this->get('/ikki')->assertRedirect('/uch');
         $this->write($u, ['slug' => 'bir'], $t->entry);
         $this->get('/bir')->assertOk();
-        $this->assertSame(0, Redirect::where('from', '/bir')->count());
+        $this->assertSame(0, Redirect::where('from_path', '/bir')->count());
     }
 
     public function test_children_move_with_parent(): void
