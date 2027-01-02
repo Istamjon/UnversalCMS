@@ -71,7 +71,7 @@ abstract class EditEntry extends EditRecord
             'categories' => $this->record->categories()->pluck('categories.id')->all(),
             'redirect' => true,
             'title' => $t?->title, 'slug' => $t?->slug, 'excerpt' => $t?->excerpt,
-            'blocks' => $t?->blocks ?: BlockForms::blank(), 'status' => $t?->status->value ?? 'draft',
+            'blocks' => $t?->blocks ?? [], 'status' => $t?->status->value ?? 'draft',
             'published_at' => $t?->published_at, 'seo' => $t?->seo ?? [],
         ];
     }

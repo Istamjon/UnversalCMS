@@ -154,7 +154,7 @@ abstract class EntryResource extends Resource
                                 }
                             }),
                         Group::make([
-                            BlockForms::builder()->disabled($locked),
+                            BlockForms::editor()->disabled($locked),
                             View::make('filament.insert-menu')->visible(fn (?Entry $record) => ! $locked($record)),
                         ])->extraAttributes(['class' => 'cms-blocks']),
                         View::make('filament.editor-footer'),

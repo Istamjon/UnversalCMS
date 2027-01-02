@@ -38,7 +38,8 @@ class PanelDefaults
     /** public/cms/admin.js ichidagi yozuvlar. @return array<string, string> */
     public static function scriptTexts(): array
     {
-        $texts = ['Ko\'rib chiqish ochilmadi', 'Qayta urinib ko\'ring.', 'HTML kodi', 'Zaxira nusxa olinmadi', 'Zaxira nusxa: :value', 'Zaxira nusxa olindi, :value', 'Zaxira nusxa yoqilgan', 'Havola noto\'g\'ri. Masalan: /aloqa yoki https://sayt.uz', 'Havola matnini yozing.'];
+        $texts = ['Ko\'rib chiqish ochilmadi', 'Qayta urinib ko\'ring.', 'HTML kodi', 'Zaxira nusxa olinmadi', 'Zaxira nusxa: :value', 'Zaxira nusxa olindi, :value', 'Zaxira nusxa yoqilgan', 'Havola noto\'g\'ri. Masalan: /aloqa yoki https://sayt.uz', 'Havola matnini yozing.',
+            'Yuqoriga', 'Pastga', 'Nusxa olish', 'Matn rangi', 'Matn foni', 'Sariq', 'Yashil', 'Ko\'k', 'Qizil', 'Binafsha', 'To\'q sariq', 'Kulrang', 'Rang kodi noto\'g\'ri. Masalan: #1f5fbf', 'Bu matn va fon rangi birga yomon o\'qiladi.', 'Bu rang yomon o\'qiladi.', 'Oq fonda yomon o\'qiladi.', 'Qorong\'i mavzuda yomon o\'qiladi.'];
 
         return array_combine($texts, array_map(fn (string $text) => __($text), $texts));
     }

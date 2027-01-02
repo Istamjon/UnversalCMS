@@ -3,12 +3,11 @@
 namespace App\Cms\Content;
 
 use App\Models\Media;
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Support\Str;
 
 /**
  * Bloklardagi matnni o'qiydi: SEO bahosi, qisqa matn, meta description va kalit so'zlar shundan olinadi.
- * Saqlanmagan formadagi bloklar bilan ham ishlaydi: u yerda matn HTML emas, muharrirning hujjat daraxti bo'ladi.
+ * Saqlanmagan formadagi holat bilan ham ishlaydi: u yerda bloklar ro'yxati emas, muharrirning hujjati bo'ladi.
  */
 class ContentText
 {
@@ -23,6 +22,10 @@ class ContentText
     /** @param array<int|string, mixed>|null $blocks */
     public static function of(?array $blocks): self
     {
+        if (BlockDocument::is($blocks)) {
+            $blocks = BlockDocument::toBlocks($blocks);
+        }
+
         return new self(array_map(fn ($block) => is_array($block) ? ['type' => $block['type'] ?? '', 'data' => self::render((array) ($block['data'] ?? []))] : [], array_values($blocks ?? [])));
     }
 
@@ -185,7 +188,7 @@ class ContentText
     {
         foreach ($data as $key => $value) {
             if ($key === 'html' && is_array($value)) {
-                $data[$key] = ($value['type'] ?? '') === 'doc' ? RichContentRenderer::make($value)->toUnsafeHtml() : '';
+                $data[$key] = ($value['type'] ?? '') === 'doc' ? EditorRenderer::make($value)->toUnsafeHtml() : '';
             } elseif (is_array($value)) {
                 $data[$key] = self::render($value);
             }

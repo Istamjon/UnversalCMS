@@ -38,6 +38,8 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Telefon: ro'yxat qatori ixcham (nomi chapda, qiymati o'ngda), sarlavha va tugma bir qatorda, blok tanlash oynasi ekranga sig'adi, ochiq bo'lim ko'rinib turadi, bosish maydoni kattalashdi
 - Xato sahifalari (403, 404, 419, 429, 500, 503) uch tilda, ikki mavzuda va qaytish tugmasi bilan
 - Standart tema 1.8.0: sahifalash tugmalari, pastki chiziq ustunga teng, tema kartasida rasm
+- Yozuv muharriri: matn va bloklar bitta muharrirda. Blok matn ichiga qo'yiladi, suriladi, nusxalanadi, tahrirlanadi va o'chiriladi, atrofidagi matn yozishga ochiq qoladi. Bazadagi va API'dagi ko'rinish o'zgarmagan
+- Matn va fon uchun istalgan rang: rang tanlagich, kod yoki inglizcha nom, yomon o'qilsa ogohlantirish. Standart tema 1.9.0 shu ranglarni ko'rsatadi
 
 ### Qo'shildi
 
