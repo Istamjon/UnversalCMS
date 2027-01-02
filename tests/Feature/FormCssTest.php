@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Cms\Forms\FormCss;
+use App\Cms\Forms\FormParts;
 use App\Cms\Forms\FormSchema;
 use App\Filament\Resources\Forms\Pages\EditForm;
 use App\Models\ApiKey;
@@ -98,7 +99,10 @@ class FormCssTest extends TestCase
         $page->call('save', $state)->assertNotified('Saqlandi');
         $saved = $form->fresh()->style['parts'];
         $this->assertSame(['button', 'phone/input'], array_keys($saved));
-        $this->assertSame(['color' => '#fff', 'size' => 72, 'weight' => '700'], $saved['button']['base']);
+        // MySQL JSON kalitlarini o'z tartibida qaytaradi, CSS esa tartibga bog'liq emas
+        $this->assertEquals(['color' => '#fff', 'size' => 72, 'weight' => '700'], $saved['button']['base']);
+        $mixed = array_map(fn (array $look) => array_reverse(array_map(fn ($v) => is_array($v) ? array_reverse($v) : $v, $look)), array_reverse($saved));
+        $this->assertSame(FormParts::compile($saved, 'contact'), FormParts::compile($mixed, 'contact'));
 
         $html = $page->call('preview', $state, 'uz', 'button|hover')->effects['returns'][0]['html'];
         $button = '#form-contact .cf-button:where(:not(.cf-back))';
