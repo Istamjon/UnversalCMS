@@ -21,7 +21,7 @@ class PageCacheMiddleware
 
         // Kalitga faqat ma'noli parametrlar kiradi: utm belgilari yoki ?page=abc keshni ko'paytirmaydi.
         $query = [];
-        if (in_array(Urls::splitLocale($request->path())[1], array_filter(array_map(fn (EntryType $t) => $t->prefix(), EntryType::cases())), true)) {
+        if (in_array(Urls::splitLocale($request->path())[1], array_filter(array_map(fn (EntryType $t) => $t->prefix(), EntryType::active())), true)) {
             $page = (int) filter_var($request->query('page'), FILTER_VALIDATE_INT);
             $category = $request->query('category');
             $query = array_filter(['page' => $page > 1 ? $page : null, 'category' => is_string($category) ? $category : null]);

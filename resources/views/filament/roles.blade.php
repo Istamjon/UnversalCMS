@@ -11,7 +11,7 @@
             @php
                 $has = fn (string $ability) => in_array($ability, $role['abilities'], true);
                 $lines = [];
-                foreach (EntryType::cases() as $type) {
+                foreach (EntryType::active() as $type) {
                     $t = ':'.$type->value;
                     $lines[$type->plural()] = match (true) {
                         $has('content.edit'.$t) && $has('content.publish'.$t) => __('Yozadi va nashr qiladi'),

@@ -97,11 +97,14 @@ class Urls
         $segments = explode('/', $rest);
         $slug = end($segments);
 
-        foreach (EntryType::cases() as $type) {
+        foreach (EntryType::active() as $type) {
             if ($type !== EntryType::Page && $segments[0] === $type->prefix()) {
-                return count($segments) === 2
+                $found = count($segments) === 2
                     ? EntryTranslation::live()->with('entry')->where(['type' => $type->value, 'locale' => $locale, 'slug' => $slug])->first()
                     : null;
+                if ($found || ! $type->yieldsToPage()) {
+                    return $found;
+                }
             }
         }
 

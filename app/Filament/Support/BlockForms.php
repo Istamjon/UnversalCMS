@@ -156,8 +156,10 @@ class BlockForms
                     RichEditor::make('html')->label(__('Javob'))->required()->toolbarButtons([['bold', 'italic', 'link', 'bulletList', 'orderedList']]),
                 ]),
             ]],
-            'entries' => ['label' => __('Oxirgi postlar'), 'icon' => Heroicon::OutlinedNewspaper, 'schema' => [Grid::make(['default' => 1, 'sm' => 2])->schema([
-                $text('title', __('Sarlavha')),
+            'entries' => ['label' => __('Oxirgi yozuvlar'), 'icon' => Heroicon::OutlinedNewspaper, 'schema' => [Grid::make(['default' => 1, 'sm' => 2])->schema([
+                $text('title', __('Sarlavha'))->columnSpanFull(),
+                Select::make('type')->label(__('Turi'))->selectablePlaceholder(false)->default('post')->afterStateHydrated(fn (Select $component, $state) => $state ?: $component->state('post'))
+                    ->options(fn () => collect(EntryType::active())->filter(fn (EntryType $t) => $t->hasArchive())->mapWithKeys(fn (EntryType $t) => [$t->value => $t->plural()])),
                 TextInput::make('limit')->label(__('Nechta'))->numeric()->default(3)->minValue(1)->maxValue(12),
             ])]],
             'logos' => ['label' => __('Logotiplar'), 'icon' => Heroicon::OutlinedBuildingOffice2, 'schema' => [

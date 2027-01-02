@@ -26,11 +26,11 @@ use Illuminate\Validation\ValidationException;
  */
 class EntryService
 {
-    private const REVISIONED = ['title', 'slug', 'excerpt', 'blocks', 'status', 'published_at', 'seo'];
+    private const REVISIONED = ['title', 'slug', 'excerpt', 'blocks', 'status', 'published_at', 'seo', 'fields'];
 
     /**
      * @param  array<string, mixed>  $shared  parent_id, media_id, sort, meta, categories, user_id
-     * @param  array<string, mixed>  $data  title, slug, excerpt, blocks, status, published_at, seo, redirect
+     * @param  array<string, mixed>  $data  title, slug, excerpt, blocks, status, published_at, seo, fields, redirect
      */
     public function save(User $user, EntryType $type, ?Entry $entry, string $locale, array $shared, array $data): EntryTranslation
     {
@@ -160,7 +160,7 @@ class EntryService
         $entry->fill(Arr::only($shared, ['parent_id', 'media_id', 'sort']));
         $entry->sort ??= 0;
         if (array_key_exists('meta', $shared)) {
-            $entry->meta = Sanitizer::blocks($shared['meta'] ?? []);
+            $entry->meta = Fields::merge($type, $entry->meta, $shared['meta'] ?? [], false);
         }
         if ($user->allows('content.edit', $type) && ! empty($shared['user_id'])) {
             $entry->user_id = $shared['user_id'];
@@ -192,6 +192,9 @@ class EntryService
         $t->blocks = array_values(array_filter(Sanitizer::blocks($data['blocks'] ?? []), fn (array $block) => ($block['type'] ?? '') !== 'text'
             || preg_match('~<(?:img|hr|table|iframe)\b~i', (string) ($block['data']['html'] ?? '')) || ContentText::strip((string) ($block['data']['html'] ?? '')) !== ''));
         $t->seo = $this->cleanSeo($data['seo'] ?? []);
+        if (array_key_exists('fields', $data)) {
+            $t->fields = Fields::merge($t->type, $t->fields, $data['fields'] ?? [], true);
+        }
         $t->status = $status;
         $published = $data['published_at'] ?? null;
         $t->published_at = $published ? Carbon::parse($published) : ($status === Status::Published ? ($t->published_at ?? now()) : null);
@@ -204,7 +207,8 @@ class EntryService
         $blocked = $t->type === EntryType::Page
             ? [...config('cms.reserved'), ...array_filter(array_map(fn (EntryType $c) => $c->prefix(), EntryType::cases())), ...Languages::codes()]
             : [];
-        $slug = in_array($base, $blocked, true) ? $base.'-2' : $base;
+        // Shu manzilda oldindan turgan sahifa qayta saqlanganda ko'chib ketmaydi
+        $slug = in_array($base, $blocked, true) && ! ($t->exists && $t->getOriginal('slug') === $base) ? $base.'-2' : $base;
         for ($i = 2; $taken = EntryTranslation::where(['type' => $t->type->value, 'locale' => $t->locale, 'slug' => $slug])
             ->when($t->exists, fn ($q) => $q->whereKeyNot($t->id))->with('entry')->first(); $i++) {
             if ($wanted !== '' && $wanted === $slug) {
@@ -244,7 +248,7 @@ class EntryService
         return [
             ...Arr::only($t->attributesToArray(), ['title', 'slug', 'excerpt']),
             'blocks' => $t->blocks, 'status' => $t->status->value,
-            'published_at' => $t->published_at?->toIso8601String(), 'seo' => $t->seo,
+            'published_at' => $t->published_at?->toIso8601String(), 'seo' => $t->seo, 'fields' => $t->fields,
         ];
     }
 

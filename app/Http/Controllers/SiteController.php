@@ -15,6 +15,7 @@ use App\Cms\Theme\LazyLoad;
 use App\Cms\Theme\Site;
 use App\Enums\EntryType;
 use App\Models\CategoryTranslation;
+use App\Models\Entry;
 use App\Models\EntryTranslation;
 use App\Models\Redirect;
 use Illuminate\Http\Request;
@@ -43,8 +44,8 @@ class SiteController extends Controller
         }
 
         [$locale, $rest] = Urls::splitLocale($path);
-        foreach (EntryType::cases() as $type) {
-            if ($type->hasArchive() && $rest === $type->prefix()) {
+        foreach (EntryType::active() as $type) {
+            if ($type->hasArchive() && $rest === $type->prefix() && ! ($type->yieldsToPage() && (Urls::find($path) || ! Entry::where('type', $type->value)->exists()))) {
                 return $this->archive($request, $type, $locale);
             }
         }
@@ -99,6 +100,7 @@ class SiteController extends Controller
         }
         $items = EntryTranslation::live()->with(['entry.media', 'entry.author', 'entry.categories.translations'])
             ->where(['type' => $type->value, 'locale' => $locale])
+            ->when($type === EntryType::Job, fn ($q) => $q->open())
             ->when($category, fn ($q) => $q->whereHas('entry.categories', fn ($c) => $c->whereKey($category->category_id)))
             ->latest('published_at')->latest('id')->paginate(9)->withPath(Urls::archive($type, $locale))
             ->appends($category ? ['category' => $category->slug] : []);
@@ -114,6 +116,9 @@ class SiteController extends Controller
         if ($category) {
             $seo['canonical'] .= (str_contains($seo['canonical'], '?') ? '&' : '?').'category='.$category->slug;
             $seo['alternates'] = [];
+        }
+        if ($items->isEmpty() && $type->yieldsToPage()) {
+            $seo['robots'] = 'noindex, follow';
         }
         $categories = CategoryTranslation::used($type, $locale);
 
@@ -150,7 +155,7 @@ class SiteController extends Controller
 
     public function sitemapFile(Sitemap $sitemap, string $type, int $page)
     {
-        $type = EntryType::tryFrom($type);
+        $type = ($type = EntryType::tryFrom($type))?->enabled() ? $type : null;
         $xml = $type && $page > 0 ? $sitemap->file($type, $page) : null;
         abort_unless($xml, 404);
 

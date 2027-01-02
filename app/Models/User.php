@@ -68,7 +68,7 @@ class User extends Authenticatable implements FilamentUser
             return in_array($ability, $mine, true);
         }
 
-        return array_intersect(array_map(fn (EntryType $t) => $ability.':'.$t->value, $type ? [$type] : EntryType::cases()), $mine) !== [];
+        return array_intersect(array_map(fn (EntryType $t) => $ability.':'.$t->value, $type ? array_filter([$type], fn (EntryType $t) => $t->enabled()) : EntryType::active()), $mine) !== [];
     }
 
     public function isSuperAdmin(): bool

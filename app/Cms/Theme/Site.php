@@ -116,7 +116,7 @@ class Site
                 case 'archive':
                     $type = EntryType::tryFrom($item['archive'] ?? '') ?? EntryType::Post;
                     $url = Urls::archive($type, $this->locale);
-                    $label = $label ?: __("site.types.{$type->value}", [], $this->locale);
+                    $label = $type->enabled() ? ($label ?: __("site.types.{$type->value}", [], $this->locale)) : ''; // bo'lim o'chirilgan
                     break;
                 default:
                     $url = Sanitizer::url($item['url'] ?? '');

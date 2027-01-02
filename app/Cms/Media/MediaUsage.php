@@ -2,6 +2,7 @@
 
 namespace App\Cms\Media;
 
+use App\Cms\Content\Fields;
 use App\Cms\Settings;
 use App\Cms\Theme\ThemeManager;
 use App\Cms\Theme\Widgets;
@@ -18,6 +19,7 @@ class MediaUsage
     {
         $file = basename($media->path);
         $ids = Entry::withTrashed()->where('media_id', $media->id)->pluck('id')->all();
+        array_push($ids, ...Fields::entriesWithMedia($media->id));
 
         // LIKE faqat nomzodlarni saralaydi, aniq tekshiruv quyida.
         EntryTranslation::query()->select(['id', 'entry_id', 'blocks', 'seo'])

@@ -112,7 +112,8 @@ class Menus
 
     private static function archiveInfo(EntryType $type, array &$titles, array &$live): array
     {
-        foreach ($live = Languages::codes() as $code) {
+        $live = $type->enabled() ? Languages::codes() : [];
+        foreach (Languages::codes() as $code) {
             $titles[$code] = __("site.types.{$type->value}", [], $code);
         }
 

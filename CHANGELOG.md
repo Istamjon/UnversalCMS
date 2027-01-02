@@ -43,6 +43,8 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Keys-stadilar va Vakansiyalar bo'limlari: odatda o'chiq, Sozlamalar, Kontent turlari sahifasida yoqiladi. Vakansiyada maosh, muddat, masofadan ishlash va ariza formasi bor, muddati o'tgani ro'yxatdan chiqadi, Google uchun JobPosting qo'yiladi
+- Qo'shimcha maydonlar: har kontent turiga o'z maydonlari (matn, raqam, sana, havola, tanlov, rasm), tilga bo'lib yoki umumiy. Saytda va API'da (`fields`) chiqadi
 - "Ko'rinish" bo'limi: temalar, menyular, vidjetlar, tema sozlamalari, CSS kodi, HTML kodi va robots.txt bir joyda. Eski manzillar va saqlangan sozlamalar o'zgarmagan, robots.txt Umumiy sozlamalardan shu yerga ko'chdi
 - Vidjetlar: matn, havolalar, oxirgi postlar, kategoriyalar, aloqa ma'lumotlari va rasm, har tilda. Joylarni tema `theme.json` dagi `widgets` bilan belgilaydi, API `/site` javobida ham bor. Standart tema 1.10.0: sayt oxiri hamda post va ro'yxatlar yonidagi ustun
 - CSS kodi butun saytga qo'shiladi, yopilmagan qavs yoki izoh qator raqami bilan aytiladi. HTML kodi `<head>`, sahifa boshi va oxiriga qo'yiladi, uni faqat tizim ruxsati borlar o'zgartiradi, ko'rib chiqishda ishlamaydi
@@ -78,7 +80,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Olib tashlandi
 
-- Keys-stadilar va Vakansiyalar: panel bo'limlari, `/cases` va `/careers` sahifalari, API turlari, sitemap, title shablonlari va JobPosting
+- Keys-stadilar va Vakansiyalar endi odatda yo'q. Kerakli saytda Sozlamalar, Kontent turlari sahifasida yoqiladi
 
 ### Xavfsizlik
 

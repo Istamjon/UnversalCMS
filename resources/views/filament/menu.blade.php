@@ -1,6 +1,6 @@
 @php
     use function Filament\Support\generate_icon_html;
-    $tabs = ['page' => __('Sahifalar'), 'post' => __('Postlar'), 'category' => __('Kategoriyalar'), 'url' => __('Havola')];
+    $tabs = [...collect(\App\Enums\EntryType::active())->mapWithKeys(fn ($t) => [$t->value => $t->plural()]), 'category' => __('Kategoriyalar'), 'url' => __('Havola')];
 @endphp
 <x-filament-panels::page>
     {{-- Mantiq: public/cms/admin.js, cmsMenu --}}

@@ -58,7 +58,7 @@ class Notices
 
     private static function reviews(User $user): array
     {
-        $types = array_filter(EntryType::cases(), fn (EntryType $t) => $user->allows('content.publish', $t));
+        $types = array_filter(EntryType::active(), fn (EntryType $t) => $user->allows('content.publish', $t));
         $locales = array_filter(Languages::codes(), fn (string $c) => $user->canUseLocale($c));
 
         return EntryTranslation::with('entry')->whereHas('entry', fn ($q) => $q->whereNull('deleted_at'))->where('status', Status::Review->value)

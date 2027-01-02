@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Cms\Content\Autosave;
 use App\Cms\Content\ContentText;
 use App\Cms\Content\EntryService;
+use App\Cms\Content\Fields;
 use App\Cms\Content\Sanitizer;
 use App\Cms\Forms\FormPresenter;
 use App\Cms\Languages;
@@ -42,12 +43,14 @@ class PreviewController extends Controller
         $entry ??= new Entry(['type' => $type->value, 'user_id' => $user->id]);
         $entry->media_id = ($data['media_id'] ?? null) ?: null;
         $entry->parent_id = ($data['parent_id'] ?? null) ?: null;
+        $entry->meta = Fields::merge($type, $entry->meta, (array) ($data['meta'] ?? []), false);
         $entry->setRelation('categories', Category::with('translations')->whereKey((array) ($data['categories'] ?? []))->get());
         $translation = new EntryTranslation([
             'locale' => $locale, 'type' => $type->value, 'status' => 'draft', 'published_at' => $data['published_at'] ?? now(),
             'title' => trim((string) ($data['title'] ?? '')) ?: __('Sarlavhasiz'), 'excerpt' => $data['excerpt'] ?? null,
             'slug' => EntryService::slugify((string) (($data['slug'] ?? '') ?: ($data['title'] ?? ''))) ?: 'qoralama',
             'blocks' => array_values(Sanitizer::blocks(ContentText::of($data['blocks'] ?? [])->blocks())),
+            'fields' => Fields::merge($type, null, (array) ($data['fields'] ?? []), true),
             'seo' => array_filter(Arr::except((array) ($data['seo'] ?? []), 'canonical')),
         ]);
 

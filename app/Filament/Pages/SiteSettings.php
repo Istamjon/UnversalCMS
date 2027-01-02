@@ -7,6 +7,7 @@ use App\Cms\Media\MediaService;
 use App\Cms\PageCache;
 use App\Cms\Panel\Failures;
 use App\Cms\Settings;
+use App\Enums\EntryType;
 use App\Filament\Support\InLanguage;
 use App\Filament\Support\MediaSelect;
 use App\Filament\Support\SettingsPage;
@@ -56,7 +57,7 @@ class SiteSettings extends SettingsPage
     private const KEYS = [
         'site.title', 'site.description', 'site.timezone', 'site.home_id', 'site.logo_id', 'site.logo_dark_id', 'site.favicon_id',
         'org.legal_name', 'org.email', 'org.phone', 'org.address', 'org.socials', 'contact.recipient',
-        'seo.discourage', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.archive',
+        'seo.discourage', 'seo.default_media_id', 'seo.template.page', 'seo.template.post', 'seo.template.case', 'seo.template.vacancy', 'seo.template.archive',
         'mail.mailer', 'mail.host', 'mail.port', 'mail.username', 'mail.password', 'mail.from', 'telegram.token', 'telegram.chats', 'telegram.api',
         'site.mode', 'site.headless_url', 'site.preview_path', 'webhook.url', 'webhook.secret', 'cache.pages',
         'media.optimize', 'media.quality', 'media.max_width', 'media.small', 'media.medium', 'media.large', 'media.lazy', 'perf.lazy_iframes',
@@ -142,6 +143,8 @@ class SiteSettings extends SettingsPage
                     Toggle::make($f('seo.discourage'))->label(__('Saytni qidiruvdan yopish'))->helperText(__('Yoqilsa, butun sayt noindex bo\'ladi.'))->columnSpanFull(),
                     $each('seo.template.page', __('Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}'), '{title} | {site}'),
                     $each('seo.template.post', __('Title: postlar'), '{title} | {site}'),
+                    $each('seo.template.case', __('Title: keys-stadilar'), '{title} | {site}')->visible(EntryType::CaseStudy->enabled()),
+                    $each('seo.template.vacancy', __('Title: vakansiyalar'), '{title} | {site}')->visible(EntryType::Job->enabled()),
                     $each('seo.template.archive', __('Title: bo\'lim ro\'yxatlari'), '{title} | {site}'),
                     MediaSelect::make($f('seo.default_media_id'))->label(__('Standart OG rasm')),
                 ]),

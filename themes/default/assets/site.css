@@ -72,3 +72,6 @@ blockquote{margin:0;padding-left:24px;border-left:3px solid var(--accent)}blockq
 .widget li+li{margin-top:10px}.widget .rich li+li{margin-top:.35em}.widget time{display:block;font-size:.88rem;color:var(--muted)}.widget address{font-style:normal;display:grid;gap:8px;justify-items:start}.widget img{border-radius:var(--radius)}.widget .rich{font-size:1rem}
 .side{display:grid;align-content:start;gap:36px;padding-block:20px}.with-side .wrap{padding-inline:0;max-width:none}.with-side-main{min-width:0}
 @media (min-width:1000px){.with-side{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:56px}.side{position:sticky;top:96px;align-self:start;padding-block:36px 20px}}
+/* Keys-stadi, vakansiya va qo'shimcha maydonlar */
+.facts{display:grid;gap:16px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:8px 0 0;padding-block:20px;border-block:1px solid var(--line)}.facts dt{color:var(--muted);font-size:.9rem}.facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}.fact-long{display:grid;gap:8px}.fact-long h2,.result h2{font-size:1.2rem;letter-spacing:-.01em}.page-facts{display:grid;gap:24px}
+.result{padding:24px 28px;background:var(--soft);border-radius:var(--radius);display:grid;gap:8px}.result p{font-size:1.15rem}.notice{padding:14px 18px;background:var(--soft);border-radius:var(--radius)}.apply-form{margin-top:24px}

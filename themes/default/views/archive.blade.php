@@ -10,7 +10,7 @@
     </div>
     @if ($side->isNotEmpty())<div class="wrap with-side"><div class="with-side-main">@endif
     <div class="wrap section-tight">
-        @if ($items->isEmpty())<p class="lead">{{ __('site.empty') }}</p>@else
+        @if ($items->isEmpty())<p class="lead">{{ __($type->value === 'vacancy' ? 'site.jobs_empty' : 'site.empty') }}</p>@else
         <div class="grid">@foreach ($items as $item)@include('theme::partials.card', ['heading' => 'h2'])@endforeach</div>@endif
         @if ($items->hasPages())
             <nav class="pager" aria-label="{{ __('site.pages') }}">

@@ -37,7 +37,7 @@
             <table class="cms-perm-table">
                 <thead><tr><th scope="col">{{ __('Kontent') }}</th>@foreach ($columns as $label)<th scope="col">{{ $label }}</th>@endforeach</tr></thead>
                 <tbody>
-                    @foreach (EntryType::cases() as $type)
+                    @foreach (EntryType::active() as $type)
                         <tr><th scope="row">{{ $type->plural() }}</th>
                             @foreach ($columns as $ability => $label)
                                 @php $key = $ability.':'.$type->value; @endphp
