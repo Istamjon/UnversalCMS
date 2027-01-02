@@ -30,7 +30,7 @@
             @if (count($languages) > 1)
                 <ul class="langs" aria-label="{{ __('site.language') }}">
                     @foreach ($languages as $l)
-                        <li><a href="{{ $l['url'] }}" hreflang="{{ $l['code'] }}" lang="{{ $l['code'] }}" title="{{ $l['name'] }}" @if($l['current']) aria-current="true" @endif>{{ mb_strtoupper(mb_substr($l['code'], 0, 2)) }}</a></li>
+                        <li><a href="{{ $l['url'] }}" hreflang="{{ $l['code'] }}" lang="{{ $l['code'] }}" title="{{ $l['name'] }}" @if($l['current']) aria-current="true" @endif>@if ($l['flag'] ?? null)<img src="{{ $l['flag'] }}" alt="{{ $l['name'] }}" width="24" height="18">@else{{ mb_strtoupper($l['code']) }}@endif</a></li>
                     @endforeach
                 </ul>
             @endif

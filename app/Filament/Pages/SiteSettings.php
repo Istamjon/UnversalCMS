@@ -92,7 +92,7 @@ class SiteSettings extends SettingsPage
     public function form(Schema $schema): Schema
     {
         $each = fn (string $key, string $label, ?\Closure $make = null) => Fieldset::make($label)->columnSpanFull()->columns(3)->schema(
-            collect(Languages::options())->map(fn ($name, $code) => ($make ? $make(self::k($key).'.'.$code) : TextInput::make(self::k($key).'.'.$code)->maxLength(200))->label($name))->values()->all());
+            collect(Languages::options())->map(fn ($name, $code) => ($make ? $make(self::k($key).'.'.$code) : TextInput::make(self::k($key).'.'.$code)->maxLength(200))->label(Languages::mark($code))->validationAttribute($name))->values()->all());
         $f = fn (string $key) => self::k($key);
 
         return $schema->statePath('data')->components([

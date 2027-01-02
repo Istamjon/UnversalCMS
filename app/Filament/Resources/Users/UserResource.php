@@ -47,7 +47,7 @@ class UserResource extends Resource
                 ->helperText(fn (string $operation) => $operation === 'edit' ? 'O\'zgartirmaslik uchun bo\'sh qoldiring' : 'Kamida 10 ta belgi'),
             Select::make('role')->label('Rol')->required()->selectablePlaceholder(false)->default('author')->in(fn () => array_keys(static::roles()))
                 ->options(fn () => static::roles())->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
-            Select::make('locales')->label('Ruxsat etilgan tillar')->multiple()->options(fn () => Languages::options())->helperText('Bo\'sh bo\'lsa, hamma til. Administratorlarga ta\'sir qilmaydi.'),
+            Select::make('locales')->label('Ruxsat etilgan tillar')->multiple()->allowHtml()->options(fn () => Languages::markOptions())->helperText('Bo\'sh bo\'lsa, hamma til. Administratorlarga ta\'sir qilmaydi.'),
             Toggle::make('is_active')->label('Kirishi mumkin')->default(true)->inline(false)->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
         ]);
     }
@@ -69,7 +69,7 @@ class UserResource extends Resource
             TextColumn::make('name')->label('Ism')->searchable()->weight('medium'),
             TextColumn::make('email')->label('Email')->searchable(),
             TextColumn::make('role')->label('Rol')->badge()->formatStateUsing(fn (Role $state) => $state->label()),
-            TextColumn::make('locales')->label('Tillar')->state(fn (User $r) => $r->locales ? strtoupper(implode(', ', $r->locales)) : 'Hammasi')->color('gray'),
+            TextColumn::make('locales')->label('Tillar')->html()->state(fn (User $r) => $r->locales ? Languages::marks($r->locales) : 'Hammasi')->color('gray'),
             IconColumn::make('is_active')->label('Faol')->boolean(),
         ])->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Yozgan kontenti saqlanib qoladi, muallifi ko\'rsatilmaydi.')]);
     }

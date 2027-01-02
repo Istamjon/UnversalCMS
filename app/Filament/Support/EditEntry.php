@@ -15,10 +15,12 @@ use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Radio;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Locked;
 
 abstract class EditEntry extends EditRecord
@@ -106,10 +108,10 @@ abstract class EditEntry extends EditRecord
 
         return [
             ActionGroup::make($languages->map(fn ($name, $code) => Action::make('lang_'.preg_replace('/\W/', '_', $code))
-                ->label($name.': '.($existing->has($code) ? $existing[$code]->getLabel() : 'yo\'q'))
+                ->label(new HtmlString('<span class="cms-flags">'.Languages::mark($code).e($existing->has($code) ? $existing[$code]->getLabel() : 'Tarjima yo\'q').'</span>'))
                 ->icon($code === $this->lang ? Heroicon::Check : null)
                 ->url(static::getResource()::getUrl('edit', ['record' => $this->record, 'lang' => $code])))->values()->all())
-                ->label($languages[$this->lang] ?? $this->lang)->icon(Heroicon::OutlinedLanguage)->button()->color('gray')
+                ->label(Languages::mark($this->lang))->icon(Heroicon::ChevronDown)->iconPosition(IconPosition::After)->button()->color('gray')
                 ->visible($languages->count() > 1),
             Action::make('copy')->label('Asosiy tildan nusxa olish')->color('gray')->icon(Heroicon::OutlinedDocumentDuplicate)
                 ->visible(fn () => ! $this->hasTranslation && $existing->has(Languages::default()) && $this->lang !== Languages::default())

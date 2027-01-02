@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Languages;
 
+use App\Cms\Languages;
 use App\Models\EntryTranslation;
 use App\Models\Language;
 use BackedEnum;
@@ -52,6 +53,7 @@ class LanguageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('sort')->reorderable('sort')->columns([
+            TextColumn::make('flag')->label('Bayroq')->html()->state(fn (Language $record) => Languages::mark($record->code)),
             TextColumn::make('name')->label('Nomi')->weight('medium'),
             TextColumn::make('code')->label('Belgi')->badge(),
             TextColumn::make('hreflang')->label('Hreflang'),

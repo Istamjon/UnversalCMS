@@ -40,6 +40,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\Indicator;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -153,7 +154,7 @@ abstract class EntryResource extends Resource
                 ])->columnSpan(['lg' => 2]),
                 Group::make([
                     View::make('filament.entry-state')->viewData(['type' => static::type()]),
-                    ToggleButtons::make('status')->label(fn ($livewire) => 'Holat, '.(Languages::options()[$livewire->lang] ?? $livewire->lang))->required()->default('draft')
+                    ToggleButtons::make('status')->label(fn ($livewire) => new HtmlString('Holat '.Languages::mark($livewire->lang)))->validationAttribute('holat')->required()->default('draft')
                         ->grouped()->disabled($locked)
                         ->options(fn ($state) => $user->allows('content.publish') || in_array($state, ['published', Status::Published], true)
                             ? Status::class : ['draft' => 'Qoralama', 'review' => 'Tekshiruvda']),
@@ -215,7 +216,7 @@ abstract class EntryResource extends Resource
                         $t = $r->translation($code);
                         $state = ! $t ? 'none' : ($t->isScheduled() ? 'scheduled' : $t->status->value);
                         $title = $name.': '.(! $t ? 'tarjima yo\'q' : ($t->isScheduled() ? $t->published_at->inSiteTime()->format('d.m.Y H:i').' da chiqadi' : $t->status->getLabel()));
-                        $html .= '<a class="cms-lang cms-lang-'.$state.'" title="'.e($title).'" href="'.e(static::getUrl('edit', ['record' => $r, 'lang' => $code])).'">'.e(strtoupper($code)).'</a>';
+                        $html .= '<a class="cms-lang cms-lang-'.$state.'" title="'.e($title).'" aria-label="'.e($title).'" href="'.e(static::getUrl('edit', ['record' => $r, 'lang' => $code])).'">'.Languages::mark($code).'</a>';
                     }
 
                     return new HtmlString($html);
@@ -225,7 +226,7 @@ abstract class EntryResource extends Resource
             ])
             ->filters([
                 Filter::make('translation')->schema([
-                    Select::make('locale')->label('Til')->options(fn () => Languages::options()),
+                    Select::make('locale')->label('Til')->native(false)->allowHtml()->options(fn () => Languages::markOptions()),
                     Select::make('status')->label('Holat')->options(['missing' => 'Tarjima yo\'q'] + collect(Status::cases())->mapWithKeys(fn ($s) => [$s->value => $s->getLabel()])->all()),
                 ])->query(function (Builder $query, array $data) {
                     $match = fn ($q) => $q->when($data['locale'] ?? null, fn ($w, $l) => $w->where('locale', $l))
@@ -235,7 +236,7 @@ abstract class EntryResource extends Resource
                     }
 
                     return empty(array_filter($data)) ? $query : $query->whereHas('translations', $match);
-                })->indicateUsing(fn (array $data) => array_filter($data) ? 'Tarjima: '.implode(', ', array_filter($data)) : null),
+                })->indicateUsing(fn (array $data) => array_filter($data) ? Indicator::make(new HtmlString('<span class="cms-flags">Tarjima: '.(($data['locale'] ?? null) ? Languages::mark($data['locale']) : '').e(($data['status'] ?? null) === 'missing' ? 'yo\'q' : Status::tryFrom($data['status'] ?? '')?->getLabel()).'</span>')) : null),
                 ...(static::type() === EntryType::Post ? [SelectFilter::make('categories')->label('Kategoriya')
                     ->options(fn () => Category::with('translations')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()]))
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->whereHas('categories', fn ($q) => $q->whereKey($data['value'])) : $query)] : []),

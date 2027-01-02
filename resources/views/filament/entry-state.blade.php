@@ -1,14 +1,14 @@
 @php
     $livewire = $this;
-    $language = \App\Cms\Languages::options()[$livewire->lang] ?? $livewire->lang;
+    $language = \App\Cms\Languages::mark($livewire->lang);
     $translation = method_exists($livewire, 'translation') ? $livewire->translation() : null;
     $path = $translation ? \App\Cms\Content\Urls::path($translation) : null;
 @endphp
 <div class="cms-entry-state">
     @if (! $translation && method_exists($livewire, 'translation'))
-        <p class="cms-note">{{ $language }} tilida tarjima hali yo'q. To'ldirib saqlasangiz, yaratiladi.</p>
+        <p class="cms-note">{{ $language }} Bu tilda tarjima hali yo'q. To'ldirib saqlasangiz, yaratiladi.</p>
     @elseif (! $translation)
-        <p class="cms-note">Til: {{ $language }}. Boshqa tillar saqlangandan keyin qo'shiladi.</p>
+        <p class="cms-note">{{ $language }} Boshqa tillar saqlangandan keyin qo'shiladi.</p>
     @elseif ($translation->isScheduled())
         <p class="cms-note">{{ $translation->published_at->inSiteTime()->format('d.m.Y H:i') }} da nashr qilinadi: {{ $path }}</p>
     @elseif ($translation->isLive())

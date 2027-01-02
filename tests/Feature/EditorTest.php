@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Cms\Languages;
 use App\Enums\EntryType;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Pages\CreatePage;
@@ -107,5 +108,19 @@ class EditorTest extends TestCase
         Entry::findOrFail($gone->entry_id)->delete();
 
         $this->assertCount(1, PageResource::getGlobalSearchResults('narxlar'));
+    }
+
+    public function test_languages_are_shown_as_flags(): void
+    {
+        $this->assertSame('/cms/flags/gb.svg', Languages::flag('en'));
+        $this->assertStringContainsString('alt="', Languages::mark('uz')->toHtml());
+
+        // Bayroq fayli yo'q til va asosiysi bilan bir xil bayroqli til kod bilan ko'rinadi
+        $this->assertNull(Languages::flag('de'));
+        $this->assertNull(Languages::flag('uz-cyrl'));
+        $this->assertStringContainsString('>DE</abbr>', Languages::mark('de')->toHtml());
+
+        $this->editor([])->assertSee('/cms/flags/uz.svg', false);
+        $this->get('/')->assertOk()->assertSee('/cms/flags/gb.svg', false);
     }
 }

@@ -65,7 +65,7 @@ class Site
     public function languages(): array
     {
         return Languages::active()->map(fn ($l) => [
-            'code' => $l['code'], 'name' => $l['name'],
+            'code' => $l['code'], 'name' => $l['name'], 'flag' => Languages::flag($l['code']),
             'url' => $this->links[$l['code']] ?? Urls::home($l['code']),
             'current' => $l['code'] === $this->locale,
         ])->all();

@@ -111,8 +111,12 @@
 .cms-aside-shared{border-top:1px solid var(--c-line);padding-top:1.25rem}
 .cms-note,.cms-live{display:block;font-size:.9rem;color:var(--c-mute);overflow-wrap:anywhere}.cms-live{color:var(--c-accent)}.cms-live span{display:block;color:#1d7d4f;font-weight:600}.dark .cms-live span{color:#7fd6a8}.cms-live:hover{text-decoration:underline}
 
-.cms-lang{display:inline-block;padding:.1rem .4rem;margin-right:.25rem;border-radius:.3rem;font-size:.75rem;font-weight:600;border:1px solid var(--c-line)}
-.cms-lang-published{background:#1d7d4f;border-color:#1d7d4f;color:#fff}.cms-lang-review{background:#f3d28b;border-color:#f3d28b;color:#4d3200}.cms-lang-scheduled{background:#cfe6ea;border-color:#cfe6ea;color:#0a3a43}.cms-lang-draft{color:var(--c-mute)}.cms-lang-none{border-style:dashed;color:var(--c-mute);opacity:.75}
+/* Til bayroqlari. Yozuv holati bayroq burchagidagi nuqtada */
+.cms-flag{display:inline-block;width:1.5rem;height:1.125rem;max-width:none;object-fit:cover;border-radius:.2rem;vertical-align:-.2em;box-shadow:0 0 0 1px rgb(0 0 0/.18)}.dark .cms-flag{box-shadow:0 0 0 1px rgb(255 255 255/.22)}
+.cms-flag-code{font-size:.75rem;font-weight:600;text-decoration:none}.cms-flags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.cms-lang{--dot:var(--c-mute);position:relative;display:inline-block;padding:.25rem;margin-right:.35rem;line-height:1;border-radius:.35rem}.cms-lang:hover{background:var(--c-soft)}.cms-lang .cms-flag{display:block}
+.cms-lang::after{content:"";position:absolute;right:-.05rem;bottom:-.05rem;width:.65rem;height:.65rem;border-radius:50%;background:var(--dot);border:2px solid var(--c-card)}
+.cms-lang-published{--dot:#23a065}.cms-lang-review{--dot:#e0a030}.cms-lang-scheduled{--dot:#3b9fb3}.cms-lang-none::after{display:none}.cms-lang-none>*{opacity:.35;filter:grayscale(1)}
 .cms-media-opt{display:flex;align-items:center;gap:.6rem}.cms-media-opt img{width:2.25rem;height:2.25rem;object-fit:cover;border-radius:.3rem;background:var(--c-soft)}
 img.cms-thumb{width:100%!important;height:150px!important;object-fit:contain!important;background:var(--c-soft);border-radius:.5rem}
 .cms-row{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between}.cms-end{justify-content:flex-end}.cms-h2{font-size:1.15rem;font-weight:600;margin-top:2rem}

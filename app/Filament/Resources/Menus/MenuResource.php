@@ -71,7 +71,7 @@ class MenuResource extends Resource
                     ->getOptionLabelUsing(fn ($value) => Entry::find($value)?->label()),
                 Select::make('archive')->label('Bo\'lim')->visible(fn (Get $get) => $get('kind') === 'archive')->required()->options(['post' => 'Postlar', 'case' => 'Keys-stadilar', 'vacancy' => 'Vakansiyalar']),
                 TextInput::make('url')->label('Havola')->visible(fn (Get $get) => $get('kind') === 'url')->required()->maxLength(500),
-                Fieldset::make('Matni')->columnSpanFull()->columns(3)->schema(collect(Languages::options())->map(fn ($name, $code) => TextInput::make('label.'.$code)->label($name)->maxLength(120)->placeholder('Sahifa nomi'))->values()->all()),
+                Fieldset::make('Matni')->columnSpanFull()->columns(3)->schema(collect(Languages::options())->map(fn ($name, $code) => TextInput::make('label.'.$code)->label(Languages::mark($code))->validationAttribute($name)->maxLength(120)->placeholder('Sahifa nomi'))->values()->all()),
                 Toggle::make('new_tab')->label('Yangi oynada ochilsin')->columnSpanFull(),
                 ...($depth === 1 ? [static::items(2)->columnSpanFull()] : []),
             ]);

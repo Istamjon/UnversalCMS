@@ -24,6 +24,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use UnitEnum;
 
@@ -52,7 +53,7 @@ class MediaResource extends Resource
             Select::make('folder_id')->label('Papka')->options(fn () => static::folders())->placeholder('Papkasiz')
                 ->visible(fn () => auth()->user()->allows('media.manage')),
             Fieldset::make('Alt matn')->columns(1)->visible(fn (?Media $record) => (bool) $record?->isImage())->schema(
-                collect(Languages::options())->map(fn ($name, $code) => TextInput::make('alt.'.$code)->label($name)->maxLength(250))->values()->all()),
+                collect(Languages::options())->map(fn ($name, $code) => TextInput::make('alt.'.$code)->label(Languages::mark($code))->validationAttribute($name)->maxLength(250))->values()->all()),
         ]);
     }
 
@@ -71,7 +72,7 @@ class MediaResource extends Resource
                         ->extraImgAttributes(['class' => 'cms-thumb', 'loading' => 'lazy']),
                     TextColumn::make('name')->searchable()->limit(36)->weight('medium'),
                     TextColumn::make('info')->color('gray')->size('sm')->state(fn (Media $r) => strtoupper(pathinfo($r->path, PATHINFO_EXTENSION)).', '.Number::fileSize($r->size).($r->width ? ", {$r->width}x{$r->height}" : '')),
-                    TextColumn::make('missing')->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? 'Alt yo\'q: '.implode(', ', $m) : null),
+                    TextColumn::make('missing')->html()->color('danger')->size('sm')->state(fn (Media $r) => $r->isImage() && ($m = array_filter(Languages::codes(), fn ($c) => $r->altFor($c) === '')) ? new HtmlString('<span class="cms-flags">Alt yo\'q: '.Languages::marks($m).'</span>') : null),
                 ])->space(2),
             ])
             ->filters([
