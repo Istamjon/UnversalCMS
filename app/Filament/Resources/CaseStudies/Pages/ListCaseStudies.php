@@ -3,16 +3,9 @@
 namespace App\Filament\Resources\CaseStudies\Pages;
 
 use App\Filament\Resources\CaseStudies\CaseStudyResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
-use Filament\Support\Icons\Heroicon;
+use App\Filament\Support\ListEntries;
 
-class ListCaseStudies extends ListRecords
+class ListCaseStudies extends ListEntries
 {
     protected static string $resource = CaseStudyResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [CreateAction::make()->label('Yangi '.mb_strtolower(static::$resource::getModelLabel()))->icon(Heroicon::Plus)];
-    }
 }

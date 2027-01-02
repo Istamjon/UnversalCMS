@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatar;
 use App\Filament\Widgets\Overview;
 use Filament\Actions\Action;
@@ -11,7 +12,6 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
@@ -43,12 +43,16 @@ class AdminPanelProvider extends PanelProvider
             ->font('Onest', url: '/cms/admin.css?v='.config('cms.version').'-'.@filemtime(public_path('cms/admin.css')), provider: LocalFontProvider::class)
             ->colors([
                 'primary' => [
-                    50 => '#eff8f9', 100 => '#d9edf0', 200 => '#b5dbe1', 300 => '#82c0ca', 400 => '#479caa',
-                    500 => '#2a7f8e', 600 => '#0d535f', 700 => '#0b4650', 800 => '#0a3a43', 900 => '#082f37', 950 => '#051e24',
+                    50 => '#eef5fe', 100 => '#dbe9fc', 200 => '#bdd6f9', 300 => '#8fbaf4', 400 => '#639eed',
+                    500 => '#3e87e5', 600 => '#2c70d1', 700 => '#2159ad', 800 => '#1b488c', 900 => '#073779', 950 => '#081d54',
                 ],
                 'gray' => [
-                    50 => '#f5f8f8', 100 => '#ebf0f1', 200 => '#dbe4e5', 300 => '#bccbce', 400 => '#8fa3a8',
-                    500 => '#657b80', 600 => '#4b5f64', 700 => '#35474c', 800 => '#22343a', 900 => '#132328', 950 => '#0b161a',
+                    50 => '#f9fafe', 100 => '#eff3fa', 200 => '#e1e8f3', 300 => '#c5d0e2', 400 => '#8f9dbb',
+                    500 => '#63718f', 600 => '#4a5775', 700 => '#33405e', 800 => '#1f2b49', 900 => '#121c38', 950 => '#0a1228',
+                ],
+                'success' => [
+                    50 => '#ecfaf1', 100 => '#d3f3df', 200 => '#abe7c2', 300 => '#6ad08e', 400 => '#45bb72',
+                    500 => '#2ba05a', 600 => '#1d7d4f', 700 => '#186440', 800 => '#164f35', 900 => '#12412d', 950 => '#08251a',
                 ],
             ])
             ->sidebarWidth('16rem')

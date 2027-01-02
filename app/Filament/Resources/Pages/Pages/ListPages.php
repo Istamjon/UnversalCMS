@@ -3,16 +3,9 @@
 namespace App\Filament\Resources\Pages\Pages;
 
 use App\Filament\Resources\Pages\PageResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
-use Filament\Support\Icons\Heroicon;
+use App\Filament\Support\ListEntries;
 
-class ListPages extends ListRecords
+class ListPages extends ListEntries
 {
     protected static string $resource = PageResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [CreateAction::make()->label('Yangi '.mb_strtolower(static::$resource::getModelLabel()))->icon(Heroicon::Plus)];
-    }
 }

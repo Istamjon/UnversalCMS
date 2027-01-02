@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Cms\Content\EntryService;
+use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\PageCache;
 use App\Enums\EntryType;
@@ -37,7 +38,6 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\Indicator;
@@ -49,6 +49,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
+
+use function Filament\Support\generate_icon_html;
 
 /** To'rtta kontent turining umumiy qismi. Har til alohida tahrirlanadi, til sahifa boshida almashtiriladi. */
 abstract class EntryResource extends Resource
@@ -207,8 +209,13 @@ abstract class EntryResource extends Resource
             ->defaultSort('updated_at', 'desc')
             ->recordUrl(fn (Entry $record) => auth()->user()->can('update', $record) && ! $record->trashed() ? static::getUrl('edit', ['record' => $record]) : null)
             ->columns([
-                ImageColumn::make('thumb')->label('')->state(fn (Entry $r) => $r->media ? url($r->media->thumb()) : null)->imageSize(40)->square()->checkFileExistence(false),
-                TextColumn::make('label')->label('Sarlavha')->state(fn (Entry $r) => $r->label())->weight('medium')->wrap()
+                TextColumn::make('label')->label('Sarlavha')->html()->wrap()->state(function (Entry $r) {
+                    $t = $r->translation(Languages::default()) ?? $r->translations->first();
+                    $image = $r->media ? '<img src="'.e($r->media->thumb()).'" alt="" loading="lazy">' : generate_icon_html(static::getNavigationIcon())?->toHtml();
+
+                    return new HtmlString('<span class="cms-entry"><span class="cms-tile">'.$image.'</span><span><b>'.e($r->label()).'</b>'
+                        .($t ? '<small>'.e(Urls::path($t->setRelation('entry', $r))).'</small>' : '').'</span></span>');
+                })
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('translations', fn ($q) => $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))),
                 TextColumn::make('languages')->label('Tillar')->html()->state(function (Entry $r) {
                     $html = '';

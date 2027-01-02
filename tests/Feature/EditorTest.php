@@ -7,6 +7,7 @@ use App\Enums\EntryType;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
+use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Models\Entry;
 use App\Models\EntryTranslation;
 use Livewire\Features\SupportTesting\Testable;
@@ -122,5 +123,23 @@ class EditorTest extends TestCase
 
         $this->editor([])->assertSee('/cms/flags/uz.svg', false);
         $this->get('/')->assertOk()->assertSee('/cms/flags/gb.svg', false);
+    }
+
+    public function test_dashboard_and_list_tabs_show_counts(): void
+    {
+        $user = $this->user();
+        $this->actingAs($user);
+        $draft = $this->write($user, ['title' => 'Qoralama yozuv', 'status' => 'draft']);
+        $live = $this->write($user, ['title' => 'Ochiq yozuv', 'slug' => 'ochiq-yozuv', 'status' => 'published']);
+
+        $this->get('/admin')->assertOk()->assertSee('Qoralama yozuv')->assertSee('Tarjima kutmoqda');
+
+        app()->setLocale('uz');
+        $this->assertSame('1 daqiqa avval', now()->subMinute()->diffForHumans());
+
+        $list = Livewire::test(ListPages::class);
+        $tabs = $list->instance()->getCachedTabs();
+        $this->assertSame([2, 1, 1, 0, 0], array_values(array_map(fn ($tab) => (int) $tab->getBadge(), $tabs)));
+        $list->set('activeTab', 'published')->assertCanSeeTableRecords([$live->entry])->assertCanNotSeeTableRecords([$draft->entry]);
     }
 }

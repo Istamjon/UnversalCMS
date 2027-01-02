@@ -8,6 +8,7 @@ use App\Cms\Settings;
 use App\Cms\Theme\ThemeManager;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Date;
@@ -28,7 +29,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         Date::macro('inSiteTime', fn () => $this->copy()->setTimezone(config('cms.timezone', 'UTC')));
-        Date::setLocale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale());
+        // Carbon'da 'uz' kirillcha. Livewire har so'rovda tilni qayta o'rnatadi, shuning uchun hodisani ham tinglaymiz.
+        $dates = fn () => Date::setLocale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale());
+        $dates();
+        Event::listen(LocaleUpdated::class, $dates);
 
         // Begona domen nomi bilan yuborilgan so'rov parol havolasini o'g'irlamasligi uchun.
         Event::listen(NotificationSending::class, function (NotificationSending $event) {

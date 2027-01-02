@@ -7,6 +7,9 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 ### O'zgardi
 
 - Admin panel ko'rinishi yangilandi: yon menyu, ranglar, yorug' va qorong'i mavzu, telefon ko'rinishi
+- Panel ranglari: to'q ko'k yon menyu, ko'k tugmalar, och fon, shunga mos qorong'i mavzu
+- Asosiy panel: har bo'lim va til bo'yicha nashr holati, oxirgi o'zgarishlar, tarjima kutayotgan yozuvlar, tezkor tugmalar
+- Ro'yxatlar: holat bo'limlari sonlari bilan, sarlavha yonida rasm va manzil
 - Tillar nom yoki kod o'rniga SVG bayroq bilan ko'rsatiladi: admin panelda va saytning til almashtirgichida
 - Yozuv muharriri: sarlavha, til, ko'rib chiqish va saqlash bitta yopishqoq qatorda, qolgani Kontent, Meta va SEO bo'limlarida, holat va umumiy maydonlar o'ng ustunda
 
