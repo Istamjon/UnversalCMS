@@ -82,4 +82,42 @@ class FormCssTest extends TestCase
         $page->call('save', $state)->assertNotified('Saqlanmadi');
         $this->assertSame('.cms-form{--cf-text:#eee}', $form->fresh()->style['css']);
     }
+
+    public function test_each_element_has_its_own_style_and_code_that_stay_inside_it(): void
+    {
+        $form = Form::pick(null);
+        $state = json_decode(json_encode(FormSchema::describe($form)), true);
+        $this->assertSame([], $state['style']['parts']);
+        $state['style']['css'] = '.cf-button{color:#111}@keyframes pulse{to{opacity:.5}}';
+        $state['style']['parts'] = [
+            'button' => ['base' => ['color' => '#FFF', 'size' => 999, 'weight' => '700', 'shadow' => 'x', 'background' => 'red;}body{display:none'], 'hover' => ['background' => '#123456'], 'phone' => ['size' => '14'], 'dark' => ['color' => '#eee'], 'css' => "animation: pulse 1s;\n&:active { scale: .9 }"],
+            'phone/input' => ['base' => ['hint' => '#777777', 'border' => 2]],
+            'yoq/input' => ['base' => ['color' => '#000']], 'phone/button' => ['base' => ['color' => '#000']], 'x"]y' => ['css' => 'a:b'],
+        ];
+        $page = Livewire::actingAs($this->user())->test(EditForm::class, ['record' => $form->id])->assertOk();
+        $page->call('save', $state)->assertNotified('Saqlandi');
+        $saved = $form->fresh()->style['parts'];
+        $this->assertSame(['button', 'phone/input'], array_keys($saved));
+        $this->assertSame(['color' => '#fff', 'size' => 72, 'weight' => '700'], $saved['button']['base']);
+
+        $html = $page->call('preview', $state, 'uz', 'button|hover')->effects['returns'][0]['html'];
+        $button = '#form-contact .cf-button:where(:not(.cf-back))';
+        foreach ([
+            $button.'{color:#fff;size' => false, $button.'{color:#fff;font-size:72px;font-weight:700;}' => true, $button.':where(:hover){filter:none;background-color:#123456;}' => true, $button.'{filter:none;background-color:#123456;}' => true,
+            '@media(max-width:640px){'.$button.'{font-size:14px;}}' => true, $button.'{animation:form-contact-pulse 1s;&:active{scale:.9;}}' => true, '[data-field="phone"]' => true, 'body{' => false,
+        ] as $css => $there) {
+            $there ? $this->assertStringContainsString($css, $html) : $this->assertStringNotContainsString($css, $html);
+        }
+        // Umumiy kod elementnikidan keyin keladi, shuning uchun ustun
+        $this->assertGreaterThan(strpos($html, 'scale:.9'), strpos($html, '.cf-button{color:#111;}'));
+
+        foreach (['color:red} body{color:red' => '} belgisi', '/* ochiq' => 'yopilmagan', "a:b;\n@import 'x';" => '2-qator'] as $css => $message) {
+            $state['style']['parts'] = ['button' => ['css' => $css]];
+            $this->assertStringContainsString($message, ((array) $page->call('preview', $state, 'uz')->effects['returns'][0]['errors'])['part:button']);
+        }
+        $page->call('save', $state)->assertNotified('Saqlanmadi');
+        $this->assertSame($saved, $form->fresh()->style['parts']);
+        ApiKey::create(['name' => 'Next', 'prefix' => 'x', 'hash' => hash('sha256', 'kalit'), 'rate_limit' => 100]);
+        $this->assertStringContainsString('font-size:72px', $this->withToken('kalit')->getJson('/api/v1/forms/contact')->assertJsonMissingPath('data.style.parts')->json('data.style.css'));
+    }
 }

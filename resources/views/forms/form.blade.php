@@ -43,7 +43,7 @@
                             $attrs = 'id="'.e($id).'" name="'.e($f['key']).'"'.($f['required'] ? ' required' : '').($help ? ' aria-describedby="'.e($id).'-help"' : '').($f['placeholder'] ? ' placeholder="'.e($f['placeholder']).'"' : '');
                         @endphp
                         @if ($f['type'] === 'note')
-                            <p class="cf-field cf-note cf-span-{{ $f['span'] }}">{!! nl2br(e($f['label'])) !!}</p>
+                            <p class="cf-field cf-note cf-span-{{ $f['span'] }}" data-field="{{ $f['key'] }}">{!! nl2br(e($f['label'])) !!}</p>
                             @continue
                         @endif
                         <div class="cf-field cf-span-{{ $f['span'] }}" data-field="{{ $f['key'] }}" @if ($group) role="{{ $f['type'] === 'radio' ? 'radiogroup' : 'group' }}" aria-labelledby="{{ $id }}-label" @if ($f['type'] === 'radio' && $f['required']) aria-required="true" @endif @if ($help) aria-describedby="{{ $id }}-help" @endif @endif>

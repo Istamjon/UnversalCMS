@@ -45,7 +45,9 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 - Formalar: har formaning o'z CSS kodi. Muharrir rangli, ko'rinishi shu zahoti yangilanadi, xato qator raqami bilan aytiladi. Kod faqat shu formaga ta'sir qiladi va tayyor uslubdan ustun turadi, yomon o'qiladigan rang to'g'rilanmaydi, faqat ogohlantiriladi
 - Formalar: arizalar Telegram botga boradi. Sozlamalarda umumiy bot, har formada o'z boti, chatlari, xabar matni va o'chirish. Sinov tugmasi, chatlarni topish, yetmagan xabarni cron'siz qayta yuborish, arizada yetkazish holati
-- Forma quruvchi: maydonlar formadagi ko'rinishida, qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), yangi maydon qaysi bosqichga tushishini tanlash, tor ustunda ham haqiqiy kompyuter ko'rinishi. Telefonda ochilgan maydon sarlavhasi berkilmaydi, saqlash paytida yozilgan matn yo'qolmaydi
+- Forma quruvchi bitta ekranda: chapda maydonlar, o'rtada saytdagidek jonli forma, o'ngda bosilgan elementning mazmuni va ko'rinishi. Maydon jonli formaga suriladi, matn ikki marta bosib joyida yoziladi
+- Har elementning o'z uslubi: rang, shrift, chegara, burchak, soya, oraliq va CSS kodi. Faqat shu maydonga yoki hammasiga, sichqoncha ustida, tanlanganda, telefonda va qorong'i mavzuda alohida. Formaning umumiy CSS kodi hammasidan ustun turadi
+- Forma quruvchi: qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), saqlash paytida yozilgan matn yo'qolmaydi
 - Migratsiya: `form_submissions` jadvaliga `telegram` va `telegram_next_at` ustunlari qo'shiladi, eski yozuvlar o'zgarmaydi
 - Formalar bo'limi: 12 turdagi maydon, surib yoki klaviatura bilan joylash, 1-4 ustun, 10 tagacha bosqich, hamma matn har tilda. Tayyor shablonlar: aloqa, qo'ng'iroq so'rash, uch bosqichli loyiha so'rovi
 - Forma uslubi: 6 ta tayyor uslub, rang, maydon turi, o'lcham, burchak, tugma va bosqichlar ko'rinishi, yonida jonli ko'rinish. O'qilmaydigan rang o'zi to'g'rilanadi

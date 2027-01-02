@@ -63,6 +63,8 @@ class FormStyle
         $out['shadow'] = ! empty($style['shadow']);
         $out['css'] = is_string($style['css'] ?? null) && trim($style['css']) !== '' ? $style['css'] : '';
 
+        $out['parts'] = FormParts::clean($style['parts'] ?? []);
+
         return $out;
     }
 
