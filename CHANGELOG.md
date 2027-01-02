@@ -43,6 +43,10 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- "Ko'rinish" bo'limi: temalar, menyular, vidjetlar, tema sozlamalari, CSS kodi, HTML kodi va robots.txt bir joyda. Eski manzillar va saqlangan sozlamalar o'zgarmagan, robots.txt Umumiy sozlamalardan shu yerga ko'chdi
+- Vidjetlar: matn, havolalar, oxirgi postlar, kategoriyalar, aloqa ma'lumotlari va rasm, har tilda. Joylarni tema `theme.json` dagi `widgets` bilan belgilaydi, API `/site` javobida ham bor. Standart tema 1.10.0: sayt oxiri hamda post va ro'yxatlar yonidagi ustun
+- CSS kodi butun saytga qo'shiladi, yopilmagan qavs yoki izoh qator raqami bilan aytiladi. HTML kodi `<head>`, sahifa boshi va oxiriga qo'yiladi, uni faqat tizim ruxsati borlar o'zgartiradi, ko'rib chiqishda ishlamaydi
+- "Lokalizatsiya" bo'limi: tilni JSON faylga yuklab olish va fayldan qo'shish yoki yangilash, saytning tayyor yozuvlarini har tilda o'zgartirish. O'zgartirilgani bazada turadi va CMS yangilansa ham saqlanadi
 - Formalar: har formaning o'z CSS kodi. Muharrir rangli, ko'rinishi shu zahoti yangilanadi, xato qator raqami bilan aytiladi. Kod faqat shu formaga ta'sir qiladi va tayyor uslubdan ustun turadi, yomon o'qiladigan rang to'g'rilanmaydi, faqat ogohlantiriladi
 - Formalar: arizalar Telegram botga boradi. Sozlamalarda umumiy bot, har formada o'z boti, chatlari, xabar matni va o'chirish. Sinov tugmasi, chatlarni topish, yetmagan xabarni cron'siz qayta yuborish, arizada yetkazish holati
 - Forma quruvchi: maydonlar formadagi ko'rinishida, qaytarish va takrorlash (Ctrl+Z, Ctrl+Y), yangi maydon qaysi bosqichga tushishini tanlash, tor ustunda ham haqiqiy kompyuter ko'rinishi. Telefonda ochilgan maydon sarlavhasi berkilmaydi, saqlash paytida yozilgan matn yo'qolmaydi
@@ -83,6 +87,7 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Tuzatildi
 
+- Panelda til, redirect yoki kategoriya o'chirilgach, kesh ham tozalanadi: ilgari o'chirilgani ro'yxatda va saytda ko'rinib turishi mumkin edi
 - Oxirida `/` bor manzil `/public/...` ga burilib, dublikat sahifa ochilardi. Endi toza manzilga o'tadi
 - Ota sahifa boshqa tilga tarjima qilinsa yoki butunlay o'chirilsa, ichki sahifalarning eski havolalari 404 bo'lmaydi, yangi manzilga buriladi
 - Bosh sahifa qilib tanlangan sahifaning eski manzili `/` ga buriladi

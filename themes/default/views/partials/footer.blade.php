@@ -1,5 +1,6 @@
-@php $contacts = $site->contacts(); $footer = $site->menu('footer'); @endphp
+@php $contacts = $site->contacts(); $footer = $site->menu('footer'); $widgets = $site->widgets('footer'); @endphp
 <footer class="bottom">
+    @if ($widgets->isNotEmpty())<div class="wrap widgets">{{ $widgets }}</div>@endif
     <div class="wrap bottom-in">
         <div>
             <p class="bottom-name">{{ $site->title() }}</p>

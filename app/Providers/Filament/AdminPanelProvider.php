@@ -87,6 +87,8 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 'Kontent' => NavigationGroup::make(fn () => __('Kontent'))->collapsible(false),
                 'Boshqaruv' => NavigationGroup::make(fn () => __('Boshqaruv'))->collapsible(false),
+                'Ko\'rinish' => NavigationGroup::make(fn () => __('Ko\'rinish'))->icon(Heroicon::OutlinedPaintBrush)->collapsed(),
+                'Lokalizatsiya' => NavigationGroup::make(fn () => __('Lokalizatsiya'))->icon(Heroicon::OutlinedLanguage)->collapsed(),
                 'Sozlamalar' => NavigationGroup::make(fn () => __('Sozlamalar'))->icon(Heroicon::OutlinedCog6Tooth)->collapsed(),
                 'Tizim' => NavigationGroup::make(fn () => __('Tizim'))->icon(Heroicon::OutlinedServerStack)->collapsed(),
             ])

@@ -17,6 +17,8 @@ return [
     'empty' => 'Nothing here yet.',
     'preview' => 'Preview mode. The live page may look different.',
     'contacts' => 'Contacts',
+    'categories' => 'Categories',
+    'more' => 'More',
     'welcome' => 'Your site is ready',
     'welcome_text' => 'Create a page in the admin panel and set it as the home page.',
     'open_admin' => 'Open admin panel',

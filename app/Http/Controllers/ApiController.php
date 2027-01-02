@@ -11,6 +11,7 @@ use App\Cms\Forms\FormSubmitter;
 use App\Cms\Languages;
 use App\Cms\Seo\RedirectService;
 use App\Cms\Theme\Site;
+use App\Cms\Theme\Widgets;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
 use App\Models\Form;
@@ -41,6 +42,7 @@ class ApiController extends Controller
             'contacts' => $site->contacts(),
             'languages' => Languages::active()->map(fn ($l) => ['code' => $l['code'], 'name' => $l['name'], 'hreflang' => $l['hreflang'], 'default' => $l['is_default']])->all(),
             'menus' => Menu::pluck('location')->mapWithKeys(fn ($location) => [$location => $site->menu($location)])->all(),
+            'widgets' => (object) Widgets::toApi($site),
         ]]);
     }
 

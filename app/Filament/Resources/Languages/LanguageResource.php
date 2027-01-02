@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Languages;
 
 use App\Cms\Languages;
-use App\Enums\EntryType;
+use App\Cms\LocaleFile;
+use App\Filament\Pages\ThemeTranslations;
 use App\Filament\Support\TranslatedResource;
 use App\Models\EntryTranslation;
 use App\Models\Language;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -32,9 +34,9 @@ class LanguageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
+    protected static string|UnitEnum|null $navigationGroup = 'Lokalizatsiya';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'til';
 
@@ -44,10 +46,10 @@ class LanguageResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label(__('Nomi'))->required()->maxLength(60),
-            TextInput::make('code')->label(__('Kod'))->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
+            TextInput::make('code')->label(__('Kod'))->required()->unique(ignoreRecord: true)->disabledOn('edit')
                 ->rule(fn (?Language $record) => function (string $attribute, $value, $fail) use ($record) {
-                    if (! $record && EntryTranslation::where(['type' => EntryType::Page->value, 'locale' => Languages::default(), 'slug' => $value])->exists()) {
-                        $fail(__('Shu slug bilan sahifa bor, u ochilmay qoladi. Avval sahifa slug\'ini o\'zgartiring.'));
+                    if (! $record && $error = LocaleFile::codeError((string) $value)) {
+                        $fail($error);
                     }
                 })
                 ->helperText(__('uz, ru, en. Keyin o\'zgarmaydi.')),
@@ -69,6 +71,10 @@ class LanguageResource extends Resource
             IconColumn::make('is_default')->label(__('Asosiy'))->boolean(),
             IconColumn::make('is_active')->label(__('Faol'))->boolean(),
         ])->recordActions([
+            Action::make('texts')->label(__('Matnlari'))->icon(Heroicon::OutlinedLanguage)->url(fn (Language $record) => ThemeTranslations::getUrl(['lang' => $record->code]))
+                ->visible(fn (Language $record) => auth()->user()->canUseLocale($record->code)),
+            Action::make('download')->label(__('Yuklab olish'))->icon(Heroicon::OutlinedArrowDownTray)
+                ->action(fn (Language $record) => response()->streamDownload(fn () => print LocaleFile::export($record), "til-{$record->code}.json", ['Content-Type' => 'application/json'])),
             EditAction::make(),
             DeleteAction::make()->hidden(fn (Language $record) => $record->is_default || EntryTranslation::where('locale', $record->code)->exists()),
         ]);

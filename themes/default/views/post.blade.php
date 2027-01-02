@@ -1,5 +1,7 @@
 @extends('theme::layout')
 @section('content')
+    @php $side = $site->widgets('sidebar'); @endphp
+    @if ($side->isNotEmpty())<div class="wrap with-side"><div class="with-side-main">@endif
     @include('theme::partials.crumbs', ['narrow' => true])
     <article>
         <header class="wrap narrow page-head">
@@ -10,4 +12,5 @@
         @if ($entry->media)<div class="wrap cover">@include('theme::partials.img', ['m' => $entry->media, 'eager' => true, 'sizes' => '(min-width: 1200px) 1120px, 100vw'])</div>@endif
         @include('theme::partials.blocks')
     </article>
+    @if ($side->isNotEmpty())</div><aside class="side" aria-label="{{ __('site.more') }}">{{ $side }}</aside></div>@endif
 @endsection

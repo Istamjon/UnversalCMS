@@ -7,6 +7,7 @@ use App\Cms\Content\Urls;
 use App\Cms\Languages;
 use App\Cms\Media\InlineImages;
 use App\Cms\Seo\RedirectService;
+use App\Cms\Seo\Robots;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Seo\Sitemap;
 use App\Cms\Settings;
@@ -114,13 +115,7 @@ class SiteController extends Controller
             $seo['canonical'] .= (str_contains($seo['canonical'], '?') ? '&' : '?').'category='.$category->slug;
             $seo['alternates'] = [];
         }
-        $categories = CategoryTranslation::where('locale', $locale)
-            ->whereIn('category_id', fn ($q) => $q->select('category_entry.category_id')->from('category_entry')
-                ->join('entry_translations', 'entry_translations.entry_id', '=', 'category_entry.entry_id')
-                ->where(['entry_translations.type' => $type->value, 'entry_translations.locale' => $locale, 'entry_translations.status' => 'published'])
-                ->where('entry_translations.published_at', '<=', now())
-                ->join('entries', 'entries.id', '=', 'category_entry.entry_id')->whereNull('entries.deleted_at'))
-            ->orderBy('name')->get();
+        $categories = CategoryTranslation::used($type, $locale);
 
         return response(LazyLoad::page(view('theme::archive', compact('items', 'type', 'title', 'seo', 'categories', 'category') + ['site' => new Site($locale, $links)])->render()));
     }
@@ -145,11 +140,7 @@ class SiteController extends Controller
 
     public function robots()
     {
-        $body = Settings::get('seo.discourage')
-            ? "User-agent: *\nDisallow: /\n"
-            : trim((string) Settings::get('seo.robots', "User-agent: *\nDisallow: /admin\nDisallow: /preview"))."\n\nSitemap: ".Urls::absolute('/sitemap.xml')."\n";
-
-        return response($body, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        return response(Robots::body(), 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
     public function sitemap(Sitemap $sitemap)

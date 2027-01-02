@@ -24,7 +24,7 @@
                     };
                 }
                 $rest = array_filter([
-                    __('Media') => $has('media.upload'), __('Menyu va kategoriyalar') => $has('structure.manage'), __('Formalar') => $has('forms.manage'), __('Arizalar') => $has('submissions.manage'), __('Redirectlar') => $has('seo.manage'),
+                    __('Media') => $has('media.upload'), __('Menyu, vidjet va kategoriyalar') => $has('structure.manage'), __('Formalar') => $has('forms.manage'), __('Arizalar') => $has('submissions.manage'), __('Redirectlar') => $has('seo.manage'),
                     __('Foydalanuvchilar') => $has('users.manage'), __('Sozlamalar') => $has('settings.manage'), __('Tizim') => $has('system.manage'),
                 ]);
                 $n = (int) ($counts[$slug] ?? 0);
