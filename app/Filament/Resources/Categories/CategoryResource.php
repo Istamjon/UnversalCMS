@@ -33,18 +33,18 @@ class CategoryResource extends Resource
 
     protected static ?int $navigationSort = 6;
 
-    protected static ?string $modelLabel = 'Kategoriya';
+    protected static ?string $modelLabel = 'kategoriya';
 
     protected static ?string $pluralModelLabel = 'Kategoriyalar';
 
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            TextInput::make('sort')->label('Tartib')->numeric()->default(0),
             ...collect(Languages::options())->map(fn ($name, $code) => Fieldset::make(Languages::mark($code))->schema([
                 TextInput::make("t.{$code}.name")->label('Nomi')->maxLength(160)->required($code === Languages::default()),
-                TextInput::make("t.{$code}.slug")->label('Slug')->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->helperText('Bo\'sh bo\'lsa, nomidan yaratiladi'),
+                TextInput::make("t.{$code}.slug")->label('Slug')->maxLength(160)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->helperText('Bo\'sh bo\'lsa, nomidan olinadi'),
             ]))->values()->all(),
+            TextInput::make('sort')->label('Tartib')->numeric()->default(0),
         ]);
     }
 
@@ -54,7 +54,7 @@ class CategoryResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('Nomi')->state(fn (Category $r) => $r->label()),
                 TextColumn::make('langs')->label('Tillar')->html()->state(fn (Category $r) => Languages::marks($r->translations->pluck('locale'))),
-                TextColumn::make('entries_count')->label('Yozuvlar'),
+                TextColumn::make('entries_count')->label('Postlar'),
             ])
             ->recordActions([
                 EditAction::make()

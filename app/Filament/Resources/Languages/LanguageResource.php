@@ -32,7 +32,7 @@ class LanguageResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $modelLabel = 'Til';
+    protected static ?string $modelLabel = 'til';
 
     protected static ?string $pluralModelLabel = 'Tillar';
 
@@ -40,13 +40,13 @@ class LanguageResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label('Nomi')->required()->maxLength(60),
-            TextInput::make('code')->label('Manzildagi belgi')->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
-                ->helperText('Masalan: uz, ru, en. Keyin o\'zgarmaydi.'),
-            TextInput::make('hreflang')->label('Hreflang')->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('Masalan: uz-Latn, uz-Cyrl, ru, en-US'),
+            TextInput::make('code')->label('Kod')->required()->regex('/^[a-z]{2}(-[a-z0-9]{2,4})?$/')->unique(ignoreRecord: true)->notIn(config('cms.reserved'))->disabledOn('edit')
+                ->helperText('uz, ru, en. Keyin o\'zgarmaydi.'),
+            TextInput::make('hreflang')->label('Hreflang')->required()->regex('/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/')->helperText('uz-Latn, ru, en-US'),
             TextInput::make('sort')->label('Tartib')->numeric()->default(0),
-            Toggle::make('is_active')->label('Saytda ko\'rinsin')->default(true),
+            Toggle::make('is_active')->label('Faol')->default(true),
             Toggle::make('is_default')->label('Asosiy til')->disabled(fn (?Language $record) => (bool) $record?->is_default)
-                ->helperText('Asosiy til almashsa, hamma sahifa manzili o\'zgaradi. Ishlab turgan saytda almashtirmang.'),
+                ->helperText('Almashsa, hamma sahifa manzili o\'zgaradi.'),
         ]);
     }
 
@@ -55,7 +55,7 @@ class LanguageResource extends Resource
         return $table->defaultSort('sort')->reorderable('sort')->columns([
             TextColumn::make('flag')->label('Bayroq')->html()->state(fn (Language $record) => Languages::mark($record->code)),
             TextColumn::make('name')->label('Nomi')->weight('medium'),
-            TextColumn::make('code')->label('Belgi')->badge(),
+            TextColumn::make('code')->label('Kod')->badge(),
             TextColumn::make('hreflang')->label('Hreflang'),
             IconColumn::make('is_default')->label('Asosiy')->boolean(),
             IconColumn::make('is_active')->label('Faol')->boolean(),

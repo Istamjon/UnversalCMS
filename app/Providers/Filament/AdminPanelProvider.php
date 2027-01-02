@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatar;
+use App\Filament\Support\PanelDefaults;
 use App\Filament\Widgets\Overview;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
@@ -29,13 +30,16 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        PanelDefaults::apply();
+
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->login()
             ->passwordReset()
-            ->profile()
+            ->profile(isSimple: false)
+            ->breadcrumbs(false)
             ->defaultAvatarProvider(LocalAvatar::class)
             ->brandName('CMS')
             ->brandLogo(fn () => view('filament.brand'))
@@ -44,7 +48,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => [
                     50 => '#eef5fe', 100 => '#dbe9fc', 200 => '#bdd6f9', 300 => '#8fbaf4', 400 => '#639eed',
-                    500 => '#3e87e5', 600 => '#2c70d1', 700 => '#2159ad', 800 => '#1b488c', 900 => '#073779', 950 => '#081d54',
+                    500 => '#3e87e5', 600 => '#2a6ac6', 700 => '#2159ad', 800 => '#1b488c', 900 => '#073779', 950 => '#081d54',
                 ],
                 'gray' => [
                     50 => '#f9fafe', 100 => '#eff3fa', 200 => '#e1e8f3', 300 => '#c5d0e2', 400 => '#8f9dbb',

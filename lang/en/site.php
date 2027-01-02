@@ -43,7 +43,11 @@ return [
         'CONTRACTOR' => 'Contract',
         'INTERN' => 'Internship',
     ],
+    'path' => 'Breadcrumb',
+    'photo' => 'Photo',
+    'footer_menu' => 'Footer menu',
     'form' => [
+        'contact_hint' => 'Phone or email is enough.',
         'name' => 'Your name',
         'email' => 'Email',
         'phone' => 'Phone',

@@ -37,7 +37,7 @@ abstract class SettingsPage extends Page
     {
         return $schema->components([
             Form::make([EmbeddedSchema::make('form')])->id('form')->livewireSubmitHandler('save')
-                ->footer([Actions::make([Action::make('save')->label('Saqlash')->submit('save')->keyBindings(['mod+s'])])]),
+                ->footer([Actions::make([Action::make('save')->label('Saqlash')->submit('save')->keyBindings(['mod+s'])])->sticky()]),
         ]);
     }
 

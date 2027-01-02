@@ -34,11 +34,11 @@ abstract class CreateEntry extends CreateRecord
             ActionGroup::make([
                 $this->getCreateFormAction()->label('Saqlash'),
                 ActionGroup::make([
-                    Action::make('publish')->label('Saqlash va nashr qilish')->icon(Heroicon::OutlinedGlobeAlt)
+                    Action::make('publish')->label('Nashr qilish')->icon(Heroicon::OutlinedGlobeAlt)
                         ->visible(fn () => auth()->user()->allows('content.publish'))->action(fn () => $this->withStatus('published', fn () => $this->create())),
-                    Action::make('review')->label('Saqlash va tekshiruvga yuborish')->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                    Action::make('review')->label('Tekshiruvga yuborish')->icon(Heroicon::OutlinedClipboardDocumentCheck)
                         ->action(fn () => $this->withStatus('review', fn () => $this->create())),
-                ])->label('Saqlashning boshqa usullari')->icon(Heroicon::ChevronDown)->color('primary')->button()->hiddenLabel()->dropdownPlacement('bottom-end')->dropdownWidth('sm'),
+                ])->label('Saqlash variantlari')->icon(Heroicon::ChevronDown)->color('primary')->button()->hiddenLabel()->dropdownPlacement('bottom-end')->dropdownWidth('sm'),
             ])->buttonGroup(),
         ];
     }

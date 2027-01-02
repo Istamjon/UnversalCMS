@@ -28,7 +28,7 @@ class VacancyResource extends EntryResource
     {
         return [
             TextInput::make('meta.city')->label('Shahar')->maxLength(120)->disabled($locked)
-                ->requiredUnless('meta.remote', true)->validationMessages(['required_unless' => 'Shaharni yozing yoki masofaviy ishni belgilang.']),
+                ->requiredUnless('meta.remote', true)->validationMessages(['required_unless' => 'Shaharni yozing yoki masofaviy ishni yoqing.']),
             Toggle::make('meta.remote')->label('Masofaviy ish')->disabled($locked),
             Select::make('meta.employment_type')->label('Bandlik turi')->required()->default('FULL_TIME')->disabled($locked)->options([
                 'FULL_TIME' => 'To\'liq bandlik', 'PART_TIME' => 'Yarim bandlik', 'CONTRACTOR' => 'Shartnoma asosida', 'INTERN' => 'Amaliyot',

@@ -1,6 +1,6 @@
 @extends('theme::layout')
 @section('content')
-    @include('theme::partials.crumbs')
+    @include('theme::partials.crumbs', ['narrow' => true])
     @php
         $m = $entry->meta ?? [];
         $until = !empty($m['valid_through']) ? \Illuminate\Support\Carbon::parse($m['valid_through'], config('cms.timezone'))->endOfDay() : null;

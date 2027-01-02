@@ -3,6 +3,6 @@
     @forelse ($issues as $issue)
         <p class="cms-issue cms-issue-{{ $issue['level'] }}"><b>{{ ['error' => 'Xato', 'warning' => 'Diqqat', 'info' => 'Ma\'lumot'][$issue['level']] }}</b> {{ $issue['message'] }}</p>
     @empty
-        <p class="cms-issue cms-issue-ok"><b>Hammasi joyida</b> Kamchilik topilmadi.</p>
+        <p class="cms-issue cms-issue-ok"><b>Xato yo'q</b></p>
     @endforelse
 </div>

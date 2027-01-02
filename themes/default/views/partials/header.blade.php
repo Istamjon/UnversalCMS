@@ -1,4 +1,4 @@
-@php $menu = $site->menu('header'); $languages = $site->languages(); @endphp
+@php $menu = $site->menu('header'); $languages = $site->languages(); $here = rtrim(request()->getPathInfo(), '/') ?: '/'; @endphp
 <header class="top">
     <div class="wrap top-in">
         <a class="brand" href="{{ $site->home() }}">
@@ -16,11 +16,11 @@
             <ul class="menu">
                 @foreach ($menu as $item)
                     <li @class(['has-sub' => $item['children']])>
-                        <a href="{{ $item['url'] }}" @if($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
+                        <a href="{{ $item['url'] }}" @if($item['url'] === $here) aria-current="page" @endif @if($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
                         @if ($item['children'])
                             <ul>
                                 @foreach ($item['children'] as $child)
-                                    <li><a href="{{ $child['url'] }}" @if($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a></li>
+                                    <li><a href="{{ $child['url'] }}" @if($child['url'] === $here) aria-current="page" @endif @if($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a></li>
                                 @endforeach
                             </ul>
                         @endif

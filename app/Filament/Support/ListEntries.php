@@ -6,7 +6,6 @@ use App\Enums\Status;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Yozuvlar ro'yxati: tepada holat bo'limlari, har birida nechta yozuv borligi. */
@@ -14,7 +13,7 @@ abstract class ListEntries extends ListRecords
 {
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Yangi '.mb_strtolower(static::$resource::getModelLabel()))->icon(Heroicon::Plus)];
+        return [CreateAction::make()->label('Yangi '.mb_strtolower(static::$resource::getModelLabel()))];
     }
 
     /** Holat har til uchun alohida, shuning uchun yozuv kamida bitta tilda shu holatda bo'lsa bo'limga tushadi. */

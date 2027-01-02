@@ -1,16 +1,17 @@
 <x-filament-panels::page>
     <x-filament::section>
-        <p>O'rnatilgan versiya: <strong>{{ config('cms.version') }}</strong></p>
+        <p>Joriy versiya: <strong>{{ config('cms.version') }}</strong></p>
         @if ($backup)
-            <div wire:poll.1s="step"><p>Bazadan zaxira olinmoqda, sahifani yopmang: {{ $percent }}%</p><progress class="cms-progress" max="100" value="{{ $percent }}"></progress></div>
+            <div wire:poll.1s="step"><p>Zaxira olinmoqda: {{ $percent }}%. Sahifani yopmang.</p><progress class="cms-progress" aria-label="Zaxira jarayoni" max="100" value="{{ $percent }}"></progress></div>
         @elseif ($zip)
-            <p>{{ $version }} versiya tayyor, imzosi to'g'ri. Avval bazadan nusxa olinadi, keyin sayt bir necha daqiqa "yangilanmoqda" sahifasini ko'rsatadi. Xato chiqsa, eski versiya o'zi qaytadi. Bu paytda hech kim kontent kiritmasin.</p>
+            <p class="cms-note">{{ $version }} paketi tekshirildi, imzosi to'g'ri.</p>
+            <ul class="cms-list"><li>Avval bazadan zaxira olinadi.</li><li>Sayt bir necha daqiqa yopiq turadi, kontent kiritmang.</li><li>Xato chiqsa, eski versiya qaytadi.</li></ul>
             <x-filament::button wire:click="begin" style="margin-top:1rem">{{ $version }} versiyaga yangilash</x-filament::button>
         @else
-            <p>Yangilash paketi bitta ZIP fayl. Faqat loyiha kaliti bilan imzolangan paket qabul qilinadi. Yuklangan fayllar, temalar va sozlamalarga tegilmaydi.</p>
+            <p class="cms-note">Imzolangan ZIP paket kerak. Fayllar, temalar va sozlamalar saqlanadi.</p>
         @endif
     </x-filament::section>
     @if ($history)
-        <x-filament::section heading="Oldingi yangilashlar"><pre class="cms-log">{{ implode("\n", $history) }}</pre></x-filament::section>
+        <x-filament::section heading="Tarix"><pre class="cms-log">{{ implode("\n", $history) }}</pre></x-filament::section>
     @endif
 </x-filament-panels::page>

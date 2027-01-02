@@ -138,18 +138,18 @@ abstract class EntryResource extends Resource
                     Tab::make('Meta')->schema([
                         TextInput::make('slug')->label('Manzil (slug)')->maxLength(140)->disabled($locked)->live(onBlur: true)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->validationMessages(['regex' => 'Faqat kichik lotin harflari, raqam va chiziqcha.'])
-                            ->helperText('Bo\'sh qoldirsangiz, sarlavhadan yaratiladi.'),
-                        Toggle::make('redirect')->label('Eski manzildan 301 yo\'naltirish yaratilsin')->default(true)
+                            ->helperText('Bo\'sh bo\'lsa, sarlavhadan olinadi.'),
+                        Toggle::make('redirect')->label('Eski manzildan 301 redirect')->default(true)
                             ->visible(fn (Get $get, $livewire) => ($livewire->liveSlug ?? null) && $get('slug') !== $livewire->liveSlug)
-                            ->helperText('Sahifa nashrda. Manzil o\'zgarsa, eski havolalar va qidiruv natijalari shu orqali saqlanadi.'),
+                            ->helperText('Eski havolalar ishlayveradi.'),
                         Textarea::make('excerpt')->label('Qisqa tavsif')->rows(3)->maxLength(500)->disabled($locked)
-                            ->helperText('Ro\'yxatlarda ko\'rinadi va meta description bo\'sh bo\'lsa, o\'rniga ishlatiladi.'),
+                            ->helperText('Ro\'yxatlarda chiqadi. Meta description bo\'sh bo\'lsa, o\'rnini bosadi.'),
                         ...(static::type() === EntryType::Page ? [
-                            Select::make('parent_id')->label('Ota sahifa')->searchable()->disabled($locked)->helperText('Barcha tillar uchun umumiy.')
+                            Select::make('parent_id')->label('Ota sahifa')->searchable()->disabled($locked)->helperText('Hamma til uchun umumiy.')
                                 ->options(fn (?Entry $record) => Entry::with('translations')->where('type', 'page')->when($record, fn ($q) => $q->whereKeyNot($record->id))->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
                         ] : []),
                         ...(static::metaFields($locked) ? [
-                            Fieldset::make(static::type()->label().' ma\'lumotlari, barcha tillar uchun umumiy')->columns(2)->schema(static::metaFields($locked)),
+                            Fieldset::make(static::type()->label().' ma\'lumotlari, hamma til uchun umumiy')->columns(2)->schema(static::metaFields($locked)),
                         ] : []),
                     ]),
                     Tab::make('SEO')->schema([static::seoFields()]),
@@ -161,9 +161,9 @@ abstract class EntryResource extends Resource
                         ->options(fn ($state) => $user->allows('content.publish') || in_array($state, ['published', Status::Published], true)
                             ? Status::class : ['draft' => 'Qoralama', 'review' => 'Tekshiruvda']),
                     DateTimePicker::make('published_at')->label('Nashr vaqti')->seconds(false)->disabled(fn () => ! $user->allows('content.publish'))
-                        ->helperText('Kelajakdagi vaqtni tanlasangiz, sahifa o\'sha paytda o\'zi chiqadi.'),
+                        ->helperText('Kelajak vaqt tanlansa, o\'shanda chiqadi.'),
                     Group::make([
-                        Text::make('Barcha tillar uchun umumiy'),
+                        Text::make('Hamma til uchun umumiy'),
                         Select::make('user_id')->label('Muallif')->searchable()->visible(fn () => $user->allows('content.edit'))
                             ->options(fn () => User::orderBy('name')->pluck('name', 'id')),
                         ...(static::type() === EntryType::Post ? [
@@ -185,11 +185,11 @@ abstract class EntryResource extends Resource
 
     private static function seoFields(): Group
     {
-        $count = fn (int $from, int $to) => fn (?string $state) => mb_strlen((string) $state)." belgi, tavsiya {$from}-{$to}";
+        $count = fn (int $from, int $to) => fn (?string $state) => mb_strlen((string) $state)." / {$from}-{$to} belgi";
 
         return Group::make()->columns(2)->schema([
             TextInput::make('seo.title')->label('Title')->maxLength(200)->live(debounce: 600)->hint($count(30, 60))->columnSpanFull()
-                ->helperText('Bo\'sh bo\'lsa, sozlamalardagi shablondan yasaladi.'),
+                ->helperText('Bo\'sh bo\'lsa, shablondan olinadi.'),
             Textarea::make('seo.description')->label('Meta description')->rows(3)->maxLength(400)->live(debounce: 600)->hint($count(120, 160))->columnSpanFull(),
             Select::make('seo.robots')->label('Robots')->placeholder('index, follow')->options([
                 'noindex, follow' => 'noindex, follow', 'index, nofollow' => 'index, nofollow', 'noindex, nofollow' => 'noindex, nofollow',
@@ -217,7 +217,7 @@ abstract class EntryResource extends Resource
                         .($t ? '<small>'.e(Urls::path($t->setRelation('entry', $r))).'</small>' : '').'</span></span>');
                 })
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('translations', fn ($q) => $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))),
-                TextColumn::make('languages')->label('Tillar')->html()->state(function (Entry $r) {
+                TextColumn::make('languages')->label('Tillar')->html()->disabledClick()->state(function (Entry $r) {
                     $html = '';
                     foreach (Languages::options() as $code => $name) {
                         $t = $r->translation($code);
@@ -256,12 +256,10 @@ abstract class EntryResource extends Resource
                         app(EntryService::class)->delete(auth()->user(), $record);
 
                         return true;
-                    }),
+                    })->modalDescription('Savatga o\'tadi, keyin tiklash mumkin.'),
                     RestoreAction::make()->after(fn () => PageCache::flush()),
                     ForceDeleteAction::make(),
                 ]),
-            ])
-            ->emptyStateHeading(static::type()->plural().' hali yo\'q')
-            ->emptyStateDescription('Birinchisini yaratish uchun yuqoridagi tugmani bosing.');
+            ]);
     }
 }

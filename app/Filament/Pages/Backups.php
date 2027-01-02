@@ -54,7 +54,7 @@ class Backups extends Page
         try {
             if ($backups->step()['done']) {
                 AuditLog::record('backup.created');
-                Notification::make()->success()->title('Zaxira nusxa tayyor')->body('Uni kompyuteringizga ham yuklab oling.')->send();
+                Notification::make()->success()->title('Zaxira nusxa tayyor')->body('Kompyuteringizga ham yuklab oling.')->send();
             }
         } catch (Throwable $e) {
             Log::error('Zaxira xatosi: '.$e->getMessage());
@@ -74,14 +74,15 @@ class Backups extends Page
         return [
             Action::make('create')->label('Zaxira olish')->icon(Heroicon::OutlinedPlus)
                 ->disabled(fn () => (bool) app(BackupService::class)->current())
-                ->schema([Toggle::make('media')->label('Yuklangan fayllar va temalar ham kirsin')->default(true)])
+                ->schema([Toggle::make('media')->label('Fayllar va temalar bilan')->default(true)])
+                ->modalSubmitActionLabel('Boshlash')->modalWidth('md')
                 ->action(fn (array $data) => app(BackupService::class)->start((bool) $data['media'])),
         ];
     }
 
     public function deleteAction(): Action
     {
-        return Action::make('delete')->label('O\'chirish')->color('danger')->link()->requiresConfirmation()
+        return Action::make('delete')->label('O\'chirish')->color('danger')->link()->requiresConfirmation()->modalDescription('Tiklab bo\'lmaydi.')
             ->action(function (array $arguments) {
                 $file = basename((string) $arguments['file']);
                 if (in_array($file, array_column(app(BackupService::class)->all(), 'name'), true)) {
@@ -94,7 +95,7 @@ class Backups extends Page
     public function restoreAction(): Action
     {
         return Action::make('restore')->databaseTransaction(false)->label('Bazani qaytarish')->color('warning')->link()->requiresConfirmation()
-            ->modalDescription('Hozirgi kontent, foydalanuvchilar va sozlamalar shu nusxadagi holatga qaytadi. Avval hozirgi bazadan avtomatik nusxa olinadi. Yuklangan fayllarga tegilmaydi.')
+            ->modalDescription('Kontent, foydalanuvchilar va sozlamalar nusxadagi holatga qaytadi. Avval joriy bazadan nusxa olinadi. Fayllar o\'zgarmaydi.')->modalSubmitActionLabel('Qaytarish')
             ->action(function (array $arguments) {
                 $backups = app(BackupService::class);
                 $file = basename((string) $arguments['file']);
@@ -111,7 +112,7 @@ class Backups extends Page
                 } catch (Throwable $e) {
                     Log::error('Qaytarish xatosi: '.$e->getMessage());
                     $backups->restoreDatabase($safety);
-                    Notification::make()->danger()->title('Qaytarib bo\'lmadi, oldingi holat saqlandi')->body($e->getMessage())->persistent()->send();
+                    Notification::make()->danger()->title('Qaytarilmadi, oldingi holat saqlandi')->body($e->getMessage())->persistent()->send();
 
                     return;
                 } finally {

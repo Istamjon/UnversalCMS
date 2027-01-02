@@ -1,5 +1,5 @@
 <div class="cms-themes-head">
-    <div class="cms-row"><h1 class="fi-header-heading">Ko'rinish va temalar</h1>{{ $page->installAction }}</div>
+    <div class="cms-row"><h1 class="fi-header-heading">Temalar</h1>{{ $page->installAction }}</div>
     <div class="cms-themes">
         @foreach ($themes as $slug => $theme)
             <div @class(['cms-theme', 'is-active' => $slug === $active])>
@@ -13,5 +13,5 @@
             </div>
         @endforeach
     </div>
-    <h2 class="cms-h2">{{ $themes[$active]['name'] ?? '' }} sozlamalari</h2>
+    <h2 class="cms-h2">Sozlamalar: {{ $themes[$active]['name'] ?? '' }}</h2>
 </div>

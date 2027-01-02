@@ -5,10 +5,11 @@
         <input type="hidden" name="page" value="{{ $seo['url'] ?? '' }}">
         <input type="hidden" name="_t" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) time()) }}">
         <p class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
-        <label>{{ __('site.form.name') }}<input name="name" required maxlength="150" autocomplete="name"></label>
+        <label><span>{{ __('site.form.name') }} <i aria-hidden="true">*</i></span><input name="name" required maxlength="150" autocomplete="name"></label>
         <div class="two"><label>{{ __('site.form.phone') }}<input name="phone" type="tel" maxlength="50" autocomplete="tel"></label>
         <label>{{ __('site.form.email') }}<input name="email" type="email" maxlength="190" autocomplete="email"></label></div>
-        <label>{{ __('site.form.message') }}<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+        <p class="form-hint">{{ __('site.form.contact_hint') }}</p>
+        <label><span>{{ __('site.form.message') }} <i aria-hidden="true">*</i></span><textarea name="message" rows="5" required maxlength="5000"></textarea></label>
         <button class="btn" type="submit">{{ __('site.form.send') }}</button>
         <p class="form-status" role="status"></p>
     </form>

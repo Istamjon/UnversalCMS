@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Redirects;
 
 use App\Cms\Content\Urls;
 use App\Cms\Seo\RedirectService;
+use App\Filament\Support\PanelDefaults;
 use App\Models\Redirect;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -34,7 +35,7 @@ class RedirectResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $modelLabel = 'Redirect';
+    protected static ?string $modelLabel = 'redirect';
 
     protected static ?string $pluralModelLabel = 'Redirectlar';
 
@@ -45,7 +46,7 @@ class RedirectResource extends Resource
                 ->rules([fn (?Redirect $record) => function (string $attribute, $value, $fail) use ($record) {
                     $path = RedirectService::normalize((string) $value);
                     if ($path === '/' || Urls::find($path)) {
-                        $fail('Bu manzilda jonli sahifa bor.');
+                        $fail('Bu manzilda sahifa bor.');
                     } elseif (preg_match('~^/(admin|api|livewire)~', $path)) {
                         $fail('Tizim manzilini yo\'naltirib bo\'lmaydi.');
                     } elseif (Redirect::where('from_hash', sha1($path))->when($record, fn ($q) => $q->whereKeyNot($record->id))->exists()) {
@@ -67,7 +68,7 @@ class RedirectResource extends Resource
                             }
                             $to = RedirectService::normalize($next);
                         }
-                        $fail('Bu redirect halqa hosil qiladi.');
+                        $fail('Redirect halqaga tushadi.');
                     }
                 }]),
             Select::make('code')->label('Turi')->options([301 => '301, doimiy', 302 => '302, vaqtincha'])->default(301)->required()->selectablePlaceholder(false),
@@ -85,7 +86,7 @@ class RedirectResource extends Resource
             TextColumn::make('hits')->label('O\'tishlar')->sortable(),
             ToggleColumn::make('is_active')->label('Yoqilgan'),
         ])->recordActions([EditAction::make(), DeleteAction::make()])
-            ->emptyStateDescription('Nashrdagi sahifa slug\'i o\'zgarganda redirect o\'zi yaratiladi.');
+            ->emptyStateDescription(PanelDefaults::emptyText('Nashrdagi sahifa slug\'i o\'zgarsa, avtomatik yaratiladi.'));
     }
 
     public static function getPages(): array

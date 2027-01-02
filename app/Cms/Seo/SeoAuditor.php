@@ -19,28 +19,28 @@ class SeoAuditor
 
         $length = mb_strlen($seo['title']);
         if ($length < 20) {
-            $add('warning', "Title juda qisqa: {$length} belgi. 30-60 belgi tavsiya qilinadi.");
+            $add('warning', "Title qisqa: {$length} belgi, tavsiya 30-60.");
         } elseif ($length > 65) {
-            $add('warning', "Title uzun: {$length} belgi. Qidiruvda 60 belgidan keyingisi kesilishi mumkin.");
+            $add('warning', "Title uzun: {$length} belgi, tavsiya 30-60.");
         }
 
         $length = mb_strlen($seo['description']);
         if ($length === 0) {
-            $add('error', 'Meta description yo\'q, uni matndan ham olib bo\'lmadi.');
+            $add('error', 'Meta description yo\'q.');
         } elseif ($length < 70) {
-            $add('warning', "Meta description qisqa: {$length} belgi. 120-160 belgi tavsiya qilinadi.");
+            $add('warning', "Meta description qisqa: {$length} belgi, tavsiya 120-160.");
         } elseif ($length > 165) {
-            $add('warning', "Meta description uzun: {$length} belgi.");
+            $add('warning', "Meta description uzun: {$length} belgi, tavsiya 120-160.");
         }
 
         if (empty($t->blocks)) {
-            $add('error', 'Sahifada birorta ham kontent bloki yo\'q.');
+            $add('error', 'Kontent bloki yo\'q.');
         }
         if (str_contains($seo['robots'], 'noindex')) {
             $add('warning', 'Sahifa qidiruvdan yopilgan (noindex).');
         }
         if (! $seo['image']) {
-            $add('info', 'Ijtimoiy tarmoqlar uchun rasm tanlanmagan.');
+            $add('info', 'OG rasm tanlanmagan.');
         }
 
         $images = Blocks::media($t->blocks ?? []);
@@ -49,19 +49,19 @@ class SeoAuditor
         }
         foreach ($images as $media) {
             if ($media->isImage() && $media->altFor($t->locale) === '') {
-                $add('error', "Rasmda {$t->locale} tilida alt matn yo'q: {$media->name}");
+                $add('error', "Alt matn yo'q ({$t->locale}): {$media->name}");
             }
         }
 
         $same = EntryTranslation::live()->where('locale', $t->locale)->whereKeyNot($t->id)->where('title', $t->title)->first();
         if ($same) {
-            $add('warning', 'Xuddi shu sarlavhali boshqa sahifa bor.');
+            $add('warning', 'Shu sarlavhali boshqa sahifa bor.');
         }
 
         $live = $t->entry->translations()->live()->pluck('locale')->all();
         foreach (Languages::options() as $code => $name) {
             if ($code !== $t->locale && ! in_array($code, $live, true)) {
-                $add('info', "{$name} tilida nashr qilinmagan, shuning uchun hreflang va sitemap'ga kirmaydi.");
+                $add('info', "{$name}: nashr qilinmagan, hreflang va sitemap'da yo'q.");
             }
         }
 

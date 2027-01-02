@@ -19,21 +19,21 @@ class Health
         $row = fn ($label, $value, $state, $help = '') => compact('label', 'value', 'state', 'help');
 
         $rows = [
-            $row('PHP versiyasi', PHP_VERSION, version_compare(PHP_VERSION, '8.3.0', '>=') ? 'ok' : 'bad', 'Kamida 8.3 kerak.'),
-            $row('PHP kengaytmalari', $missing ? 'Yo\'q: '.implode(', ', $missing) : 'Hammasi bor', $missing ? 'bad' : 'ok', 'Hosting panelida PHP kengaytmalari bo\'limidan yoqiladi.'),
-            $row('Baza drayveri', extension_loaded('pdo_mysql') ? 'pdo_mysql bor' : 'pdo_mysql yo\'q', extension_loaded('pdo_mysql') ? 'ok' : 'bad', 'MySQL va MariaDB uchun kerak.'),
-            $row('Xotira limiti', $memory > 0 ? (string) ini_get('memory_limit') : 'Cheksiz', $memory > 0 && $memory < 128 * 1024 ** 2 ? 'bad' : 'ok', 'Kamida 128M tavsiya qilinadi.'),
-            $row('Fayl yuklash limiti', $upload >= 1024 ** 2 ? round($upload / 1024 ** 2).' MB' : $upload.' bayt', $upload < 8 * 1024 ** 2 ? 'warn' : 'ok', 'upload_max_filesize va post_max_size, kamida 8M qulay.'),
-            $row('Ishlash vaqti', $time === 0 ? 'Cheklanmagan' : $time.' soniya', $time > 0 && $time < 30 ? 'warn' : 'ok', 'Kamida 30 soniya tavsiya qilinadi.'),
-            $row('Imzo tekshiruvi', extension_loaded('sodium') ? 'sodium bor' : 'sodium yo\'q', extension_loaded('sodium') ? 'ok' : 'warn', 'Yangilanish va imzolangan temalar uchun kerak.'),
-            $row('WebP', function_exists('imagewebp') ? 'Bor' : 'Yo\'q', function_exists('imagewebp') ? 'ok' : 'warn', 'Yengil rasm nusxalari uchun kerak.'),
-            $row('Bo\'sh disk joyi', $free === false ? 'Aniqlab bo\'lmadi' : round($free / 1024 ** 3, 1).' GB', $free !== false && $free < 300 * 1024 ** 2 ? 'bad' : ($free === false ? 'warn' : 'ok'), 'Yangilash va zaxira uchun kamida 300 MB kerak.'),
+            $row('PHP versiyasi', PHP_VERSION, version_compare(PHP_VERSION, '8.3.0', '>=') ? 'ok' : 'bad', 'Kamida 8.3.'),
+            $row('PHP kengaytmalari', $missing ? 'Yo\'q: '.implode(', ', $missing) : 'Hammasi bor', $missing ? 'bad' : 'ok', 'Hosting panelida, PHP kengaytmalari bo\'limida yoqing.'),
+            $row('Baza drayveri', extension_loaded('pdo_mysql') ? 'pdo_mysql bor' : 'pdo_mysql yo\'q', extension_loaded('pdo_mysql') ? 'ok' : 'bad', 'MySQL va MariaDB uchun.'),
+            $row('Xotira limiti', $memory > 0 ? (string) ini_get('memory_limit') : 'Cheksiz', $memory > 0 && $memory < 128 * 1024 ** 2 ? 'bad' : 'ok', 'Kamida 128M.'),
+            $row('Fayl yuklash limiti', $upload >= 1024 ** 2 ? round($upload / 1024 ** 2).' MB' : $upload.' bayt', $upload < 8 * 1024 ** 2 ? 'warn' : 'ok', 'upload_max_filesize va post_max_size: kamida 8M.'),
+            $row('Ishlash vaqti', $time === 0 ? 'Cheklanmagan' : $time.' soniya', $time > 0 && $time < 30 ? 'warn' : 'ok', 'max_execution_time: kamida 30.'),
+            $row('Imzo tekshiruvi', extension_loaded('sodium') ? 'sodium bor' : 'sodium yo\'q', extension_loaded('sodium') ? 'ok' : 'warn', 'Yangilash va imzoli temalar uchun.'),
+            $row('WebP', function_exists('imagewebp') ? 'Bor' : 'Yo\'q', function_exists('imagewebp') ? 'ok' : 'warn', 'Rasmlarni siqish uchun.'),
+            $row('Bo\'sh disk joyi', $free === false ? 'Aniqlab bo\'lmadi' : round($free / 1024 ** 3, 1).' GB', $free !== false && $free < 300 * 1024 ** 2 ? 'bad' : ($free === false ? 'warn' : 'ok'), 'Yangilash va zaxira uchun kamida 300 MB.'),
         ];
         foreach (['storage', 'bootstrap/cache', 'public/uploads', 'public/themes', 'themes'] as $dir) {
             $path = base_path($dir);
             is_dir($path) || @mkdir($path, 0755, true);
             $ok = is_dir($path) && is_writable($path);
-            $rows[] = $row($dir, $ok ? 'Yozish mumkin' : 'Yozib bo\'lmaydi', $ok ? 'ok' : 'bad', 'Papkaga yozish ruxsatini bering (odatda 755).');
+            $rows[] = $row($dir, $ok ? 'Yozish mumkin' : 'Yozib bo\'lmaydi', $ok ? 'ok' : 'bad', 'Yozish ruxsatini bering (755).');
         }
 
         return $rows;

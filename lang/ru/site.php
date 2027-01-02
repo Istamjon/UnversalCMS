@@ -43,7 +43,11 @@ return [
         'CONTRACTOR' => 'По договору',
         'INTERN' => 'Стажировка',
     ],
+    'path' => 'Навигация',
+    'photo' => 'Фото',
+    'footer_menu' => 'Нижнее меню',
     'form' => [
+        'contact_hint' => 'Достаточно телефона или email.',
         'name' => 'Ваше имя',
         'email' => 'Email',
         'phone' => 'Телефон',

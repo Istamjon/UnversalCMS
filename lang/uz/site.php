@@ -43,7 +43,11 @@ return [
         'CONTRACTOR' => 'Shartnoma asosida',
         'INTERN' => 'Amaliyot',
     ],
+    'path' => 'Joriy manzil',
+    'photo' => 'Rasm',
+    'footer_menu' => 'Pastki menyu',
     'form' => [
+        'contact_hint' => 'Telefon yoki email yetarli.',
         'name' => 'Ismingiz',
         'email' => 'Email',
         'phone' => 'Telefon',

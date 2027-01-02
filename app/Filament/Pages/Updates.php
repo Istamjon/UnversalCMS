@@ -56,12 +56,13 @@ class Updates extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('choose')->label('Yangilash paketini tanlash')->icon(Heroicon::OutlinedArrowUpTray)->hidden(fn () => (bool) $this->backup)
+            Action::make('choose')->label('Paket tanlash')->icon(Heroicon::OutlinedArrowUpTray)->hidden(fn () => (bool) $this->backup)
                 ->schema([
                     FileUpload::make('file')->label('Paket (ZIP)')->storeFiles(false)->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])
-                        ->helperText('Hosting limiti: '.ini_get('upload_max_filesize').'. Fayl kattaroq bo\'lsa, uni FTP orqali storage/app/private/updates papkasiga qo\'ying va quyida tanlang.'),
+                        ->helperText('Ko\'pi bilan '.ini_get('upload_max_filesize').'. Kattasini FTP orqali storage/app/private/updates papkasiga yuklang.'),
                     Select::make('local')->label('Serverdagi paket')->options(fn () => app(UpdateService::class)->uploaded())->visible(fn () => (bool) app(UpdateService::class)->uploaded()),
                 ])
+                ->modalSubmitActionLabel('Tekshirish')
                 ->action(function (array $data, UpdateService $updates) {
                     $path = ! empty($data['file']) ? $data['file']->getRealPath() : (isset($updates->uploaded()[$data['local'] ?? '']) ? $updates->dir().'/'.$data['local'] : null);
                     if (! $path) {

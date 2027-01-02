@@ -37,7 +37,7 @@ class MenuResource extends Resource
 
     protected static ?int $navigationSort = 7;
 
-    protected static ?string $modelLabel = 'Menyu';
+    protected static ?string $modelLabel = 'menyu';
 
     protected static ?string $pluralModelLabel = 'Menyular';
 
@@ -45,13 +45,17 @@ class MenuResource extends Resource
     {
         return $schema->columns(1)->components([
             TextInput::make('name')->label('Nomi')->required()->maxLength(120),
-            Select::make('location')->label('Joyi')->required()->unique(ignoreRecord: true)->options(function () {
-                $themes = app(ThemeManager::class);
-
-                return $themes->manifest($themes->active())['menus'] ?? ['header' => 'Yuqori menyu', 'footer' => 'Pastki menyu'];
-            }),
+            Select::make('location')->label('Joyi')->required()->unique(ignoreRecord: true)->options(fn () => static::locations()),
             static::items(1),
         ]);
+    }
+
+    /** @return array<string, string> */
+    private static function locations(): array
+    {
+        $themes = app(ThemeManager::class);
+
+        return $themes->manifest($themes->active())['menus'] ?? ['header' => 'Yuqori menyu', 'footer' => 'Pastki menyu'];
     }
 
     private static function items(int $depth): Repeater
@@ -81,7 +85,7 @@ class MenuResource extends Resource
     {
         return $table->columns([
             TextColumn::make('name')->label('Nomi')->weight('medium'),
-            TextColumn::make('location')->label('Joyi')->badge()->color('gray'),
+            TextColumn::make('location')->label('Joyi')->badge()->color('gray')->formatStateUsing(fn (string $state) => static::locations()[$state] ?? $state),
             TextColumn::make('count')->label('Bandlar')->state(fn (Menu $r) => count($r->items ?? [])),
         ])->recordActions([EditAction::make()->slideOver()->modalWidth('3xl'), DeleteAction::make()]);
     }

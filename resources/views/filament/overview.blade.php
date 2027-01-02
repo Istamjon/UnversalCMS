@@ -26,7 +26,7 @@
 
         <x-filament::section heading="Oxirgi o'zgarishlar" class="cms-dash-main">
             @if ($recent->isEmpty())
-                <p class="cms-note">Hali kontent yo'q. Birinchi sahifani yuqoridagi tugma bilan yarating.</p>
+                <p class="cms-note">Kontent yo'q. "Yangi sahifa" bilan boshlang.</p>
             @else
                 <ul class="cms-feed">
                     @foreach ($recent as $t)
@@ -55,17 +55,17 @@
                 </x-filament::section>
             @endif
             @if ($missing->isNotEmpty())
-                <x-filament::section heading="Tarjima kutmoqda" description="Bayroqni bossangiz, o'sha tilda tarjima ochiladi">
+                <x-filament::section heading="Tarjima kutmoqda" description="Tilni tanlang">
                     <ul class="cms-feed">
                         @foreach ($missing as $entry)
                             <li><div><span class="cms-feed-text"><b>{{ $entry->label() }}</b><small>{{ $entry->type->label() }}</small></span>
-                                <span class="cms-flags">@foreach ($languages as $code => $name)@unless ($entry->translation($code))<a class="cms-lang cms-lang-add" href="{{ Overview::resource($entry->type)::getUrl('edit', ['record' => $entry, 'lang' => $code]) }}">{{ Languages::mark($code) }}</a>@endunless @endforeach</span></div></li>
+                                <span class="cms-flags">@foreach ($languages as $code => $name)@unless ($entry->translation($code))<a class="cms-lang cms-lang-add" aria-label="{{ $name }}: tarjima qo'shish" title="{{ $name }}: tarjima qo'shish" href="{{ Overview::resource($entry->type)::getUrl('edit', ['record' => $entry, 'lang' => $code]) }}">{{ Languages::mark($code) }}</a>@endunless @endforeach</span></div></li>
                         @endforeach
                     </ul>
                 </x-filament::section>
             @endif
             @if ($submissions->isEmpty() && $review->isEmpty() && $missing->isEmpty())
-                <x-filament::section heading="Sizni kutayotgan ishlar"><p class="cms-note">Hozircha yo'q: hamma yozuv tarjima qilingan, tekshiruvda turgani ham yo'q.</p></x-filament::section>
+                <x-filament::section heading="Navbatdagi ishlar"><p class="cms-note">Yo'q. Hammasi tarjima qilingan va tekshirilgan.</p></x-filament::section>
             @endif
         </div>
     </div>

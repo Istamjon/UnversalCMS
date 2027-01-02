@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Submissions;
 
+use App\Filament\Support\PanelDefaults;
 use App\Models\FormSubmission;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -29,7 +30,7 @@ class SubmissionResource extends Resource
 
     protected static ?int $navigationSort = 8;
 
-    protected static ?string $modelLabel = 'Ariza';
+    protected static ?string $modelLabel = 'ariza';
 
     protected static ?string $pluralModelLabel = 'Arizalar';
 
@@ -59,7 +60,7 @@ class SubmissionResource extends Resource
                     ->modalContent(fn (FormSubmission $r) => view('filament.submission', ['s' => $r])),
                 DeleteAction::make(),
             ])
-            ->toolbarActions([BulkAction::make('export')->label('CSV yuklab olish')->icon(Heroicon::OutlinedArrowDownTray)->action(fn ($records) => response()->streamDownload(function () use ($records) {
+            ->toolbarActions([BulkAction::make('export')->label('CSV eksport')->icon(Heroicon::OutlinedArrowDownTray)->action(fn ($records) => response()->streamDownload(function () use ($records) {
                 $out = fopen('php://output', 'wb');
                 fwrite($out, "\xEF\xBB\xBF");
                 fputcsv($out, ['Vaqti', 'Ism', 'Email', 'Telefon', 'Xabar', 'Sahifa'], escape: '');
@@ -69,7 +70,7 @@ class SubmissionResource extends Resource
                 }
                 fclose($out);
             }, 'arizalar-'.date('Y-m-d').'.csv'))])
-            ->emptyStateHeading('Arizalar hali yo\'q')->emptyStateDescription('Aloqa formasi orqali yuborilgan xabarlar shu yerda ko\'rinadi.');
+            ->emptyStateDescription(PanelDefaults::emptyText('Aloqa formasidan kelgan xabarlar shu yerga tushadi.'));
     }
 
     public static function getPages(): array

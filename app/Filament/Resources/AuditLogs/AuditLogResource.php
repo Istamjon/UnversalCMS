@@ -24,9 +24,17 @@ class AuditLogResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $modelLabel = 'Yozuv';
+    protected static ?string $modelLabel = 'yozuv';
 
     protected static ?string $pluralModelLabel = 'Amallar jurnali';
+
+    private const ACTIONS = [
+        'entry.created' => 'Yozuv yaratildi', 'entry.updated' => 'Yozuv o\'zgardi', 'entry.deleted' => 'Yozuv o\'chirildi', 'entry.restored' => 'Yozuv tiklandi',
+        'user.created' => 'Foydalanuvchi yaratildi', 'user.updated' => 'Foydalanuvchi o\'zgardi', 'user.deleted' => 'Foydalanuvchi o\'chirildi',
+        'backup.created' => 'Zaxira olindi', 'backup.deleted' => 'Zaxira o\'chirildi', 'backup.downloaded' => 'Zaxira yuklab olindi',
+        'theme.installed' => 'Tema o\'rnatildi', 'theme.activated' => 'Tema yoqildi', 'theme.deleted' => 'Tema o\'chirildi',
+        'settings.updated' => 'Sozlama o\'zgardi', 'cache.cleared' => 'Kesh tozalandi', 'update.started' => 'Yangilash boshlandi',
+    ];
 
     public static function canCreate(): bool
     {
@@ -38,7 +46,11 @@ class AuditLogResource extends Resource
         return $table->modifyQueryUsing(fn ($query) => $query->with('user'))->defaultSort('id', 'desc')->columns([
             TextColumn::make('created_at')->label('Vaqti')->dateTime('d.m.Y H:i:s'),
             TextColumn::make('user.name')->label('Kim')->placeholder('Tizim'),
-            TextColumn::make('action')->label('Amal')->badge()->color('gray')->searchable(),
+            TextColumn::make('action')->label('Amal')->badge()
+                ->formatStateUsing(fn (string $state) => self::ACTIONS[$state] ?? $state)
+                ->color(fn (string $state) => str_ends_with($state, 'deleted') ? 'danger' : 'gray')
+                ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q->where('action', 'like', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhereIn('action', array_keys(array_filter(self::ACTIONS, fn ($label) => mb_stripos($label, $search) !== false))))),
             TextColumn::make('subject')->label('Nima')->wrap()->searchable(),
             TextColumn::make('ip')->label('IP')->toggleable(),
         ]);

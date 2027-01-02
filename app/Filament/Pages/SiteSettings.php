@@ -104,51 +104,50 @@ class SiteSettings extends SettingsPage
                         ->options(fn () => Entry::with('translations')->where('type', 'page')->get()->mapWithKeys(fn ($e) => [$e->id => $e->label()])),
                     Select::make($f('site.timezone'))->label('Vaqt mintaqasi')->searchable()->required()->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list())),
                     MediaSelect::make($f('site.logo_id'))->label('Logotip'),
-                    MediaSelect::make($f('site.logo_dark_id'))->label('Logotip, to\'q fon uchun'),
+                    MediaSelect::make($f('site.logo_dark_id'))->label('Logotip, qorong\'i mavzu'),
                     MediaSelect::make($f('site.favicon_id'))->label('Favicon'),
                 ]),
                 Tab::make('Aloqa')->columns(2)->schema([
-                    TextInput::make($f('org.legal_name'))->label('Tashkilotning rasmiy nomi')->maxLength(200),
+                    TextInput::make($f('org.legal_name'))->label('Yuridik nomi')->maxLength(200),
                     TextInput::make($f('org.phone'))->label('Telefon')->tel()->maxLength(60),
                     TextInput::make($f('org.email'))->label('Ochiq email')->email(),
-                    TextInput::make($f('contact.recipient'))->label('Arizalar keladigan email')->email()->helperText('Saytda ko\'rinmaydi'),
+                    TextInput::make($f('contact.recipient'))->label('Arizalar uchun email')->email()->helperText('Saytda ko\'rinmaydi'),
                     $each('org.address', 'Manzil'),
                     Repeater::make($f('org.socials'))->label('Ijtimoiy tarmoqlar')->columnSpanFull()->defaultItems(0)->columns(2)->addActionLabel('Qo\'shish')->schema([
                         TextInput::make('name')->label('Nomi')->required()->maxLength(60), TextInput::make('url')->label('Havola')->url()->required(),
                     ]),
                 ]),
                 Tab::make('SEO')->columns(2)->schema([
-                    Toggle::make($f('seo.discourage'))->label('Saytni qidiruvdan butunlay yopish')->helperText('Sayt tayyor bo\'lguncha yoqib turing, keyin albatta o\'chiring.')->columnSpanFull(),
-                    $each('seo.template.page', 'Title shabloni: sahifalar. {title}, {site}, {tagline} ishlatiladi', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.post', 'Title shabloni: postlar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.case', 'Title shabloni: keys-stadilar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.vacancy', 'Title shabloni: vakansiyalar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    $each('seo.template.archive', 'Title shabloni: bo\'lim ro\'yxatlari', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
-                    MediaSelect::make($f('seo.default_media_id'))->label('Ijtimoiy tarmoqlar uchun standart rasm'),
-                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText('Sitemap qatori o\'zi qo\'shiladi.')->extraInputAttributes(['class' => 'cms-mono']),
+                    Toggle::make($f('seo.discourage'))->label('Saytni qidiruvdan yopish')->helperText('Yoqilsa, butun sayt noindex bo\'ladi.')->columnSpanFull(),
+                    $each('seo.template.page', 'Title: sahifalar. O\'zgaruvchilar: {title}, {site}, {tagline}', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.post', 'Title: postlar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.case', 'Title: keys-stadilar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.vacancy', 'Title: vakansiyalar', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    $each('seo.template.archive', 'Title: bo\'lim ro\'yxatlari', fn ($n) => TextInput::make($n)->placeholder('{title} | {site}')->maxLength(200)),
+                    MediaSelect::make($f('seo.default_media_id'))->label('Standart OG rasm'),
+                    Textarea::make($f('seo.robots'))->label('robots.txt')->rows(5)->maxLength(5000)->helperText('Sitemap avtomatik qo\'shiladi.')->extraInputAttributes(['class' => 'cms-mono']),
                 ]),
                 Tab::make('Pochta')->columns(2)->schema([
-                    Select::make($f('mail.mailer'))->label('Yuborish usuli')->live()->selectablePlaceholder(false)->options(['log' => 'Yuborilmasin (jurnalga yoziladi)', 'smtp' => 'SMTP', 'sendmail' => 'Hosting pochtasi (sendmail)']),
+                    Select::make($f('mail.mailer'))->label('Yuborish usuli')->live()->selectablePlaceholder(false)->options(['log' => 'O\'chiq (faqat jurnal)', 'smtp' => 'SMTP', 'sendmail' => 'Hosting pochtasi (sendmail)']),
                     TextInput::make($f('mail.from'))->label('Kimdan (email)')->email(),
                     TextInput::make($f('mail.host'))->label('SMTP host')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required(),
-                    TextInput::make($f('mail.port'))->label('Port')->numeric()->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465 tanlansa, TLS darhol yoqiladi'),
+                    TextInput::make($f('mail.port'))->label('Port')->numeric()->placeholder('587')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->required()->helperText('465: SMTPS, 587: STARTTLS'),
                     TextInput::make($f('mail.username'))->label('Foydalanuvchi')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')->autocomplete('off'),
                     TextInput::make($f('mail.password'))->label('Parol')->password()->autocomplete('new-password')->visible(fn (Get $get) => $get($f('mail.mailer')) === 'smtp')
-                        ->placeholder(fn () => Settings::get('mail.password') ? 'Saqlangan, o\'zgartirish uchun yozing' : ''),
+                        ->placeholder(fn () => Settings::get('mail.password') ? 'Saqlangan' : ''),
                 ]),
                 Tab::make('Headless')->columns(2)->schema([
-                    Select::make($f('site.mode'))->label('Sayt rejimi')->live()->selectablePlaceholder(false)->options(['blade' => 'Blade tema (sayt shu yerda)', 'headless' => 'Headless (sayt Next.js yoki React\'da)'])
-                        ->helperText('Bir vaqtda bitta rejim: kontent ikki manzilda takrorlanmasin.'),
+                    Select::make($f('site.mode'))->label('Sayt rejimi')->live()->selectablePlaceholder(false)->options(['blade' => 'Blade tema', 'headless' => 'Headless (Next.js, React)']),
                     TextInput::make($f('site.headless_url'))->label('Tashqi sayt manzili')->url()->placeholder('https://example.com')->required(fn (Get $get) => $get($f('site.mode')) === 'headless')
                         ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless'),
-                    TextInput::make($f('site.preview_path'))->label('Qoralamani ko\'rish yo\'li')->placeholder('/api/preview')->startsWith('/')
-                        ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless')->helperText('Tashqi saytda qoralamani ochadigan manzil, unga ?token= qo\'shiladi'),
-                    TextInput::make($f('webhook.url'))->label('Webhook manzili')->url()->helperText('Kontent o\'zgarganda POST so\'rov yuboriladi'),
-                    TextInput::make($f('webhook.secret'))->label('Webhook maxfiy so\'zi')->password()->revealable()->minLength(16)->autocomplete('off')
-                        ->placeholder(fn () => Settings::get('webhook.secret') ? 'Saqlangan, o\'zgartirish uchun yozing' : '')->helperText('X-Cms-Signature sarlavhasidagi HMAC-SHA256 imzo uchun, kamida 16 belgi'),
+                    TextInput::make($f('site.preview_path'))->label('Preview yo\'li')->placeholder('/api/preview')->startsWith('/')
+                        ->visible(fn (Get $get) => $get($f('site.mode')) === 'headless')->helperText('?token= avtomatik qo\'shiladi'),
+                    TextInput::make($f('webhook.url'))->label('Webhook URL')->url()->helperText('Kontent o\'zgarganda POST yuboriladi'),
+                    TextInput::make($f('webhook.secret'))->label('Webhook kaliti')->password()->revealable()->minLength(16)->autocomplete('off')
+                        ->placeholder(fn () => Settings::get('webhook.secret') ? 'Saqlangan' : '')->helperText('X-Cms-Signature (HMAC-SHA256), kamida 16 belgi'),
                 ]),
                 Tab::make('Tezlik')->schema([
-                    Toggle::make($f('cache.pages'))->label('Tayyor sahifalar keshi')->helperText('Sayt tezroq ochiladi. Kontent o\'zgarsa, kesh o\'zi yangilanadi.'),
+                    Toggle::make($f('cache.pages'))->label('Sahifalar keshi')->helperText('Kontent o\'zgarsa, avtomatik yangilanadi.'),
                 ]),
             ]),
         ]);
@@ -157,14 +156,14 @@ class SiteSettings extends SettingsPage
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('testMail')->label('Sinov xatini yuborish')->color('gray')->icon(Heroicon::OutlinedPaperAirplane)
-                ->schema([TextInput::make('to')->label('Qayerga')->email()->required()->default(auth()->user()->email)])
-                ->modalDescription('Saqlangan pochta sozlamalari ishlatiladi.')
+            Action::make('testMail')->label('Sinov xati')->color('gray')->icon(Heroicon::OutlinedPaperAirplane)
+                ->schema([TextInput::make('to')->label('Email')->email()->required()->default(auth()->user()->email)])
+                ->modalDescription('Saqlangan sozlamalar ishlatiladi.')->modalSubmitActionLabel('Yuborish')->modalWidth('md')
                 ->action(function (array $data) {
                     AppServiceProvider::applySettings();
                     try {
                         Mail::raw('Pochta sozlamalari ishlayapti.', fn ($m) => $m->to($data['to'])->subject('CMS: sinov xati'));
-                        Notification::make()->success()->title(config('mail.default') === 'log' ? 'Xat jurnalga yozildi, pochta yuborish yoqilmagan' : 'Xat yuborildi')->send();
+                        Notification::make()->success()->title(config('mail.default') === 'log' ? 'Pochta o\'chiq, xat jurnalga yozildi' : 'Xat yuborildi')->send();
                     } catch (Throwable $e) {
                         Notification::make()->danger()->title('Yuborilmadi')->body(Str::limit(mb_scrub($e->getMessage()), 300))->persistent()->send();
                     }

@@ -51,7 +51,7 @@ class BlockForms
                 return;
             }
             if (! in_array($type, $allowed, true)) {
-                Notification::make()->warning()->title('Bu blok sahifada faqat bir marta bo\'ladi')->send();
+                Notification::make()->warning()->title('Bu blok sahifada bitta bo\'ladi')->send();
 
                 return;
             }
@@ -116,7 +116,7 @@ class BlockForms
                 Action::make('media')->modalHeading('Rasm qo\'yish')->modalWidth('lg')->modalSubmitActionLabel('Qo\'yish')
                     ->schema([
                         MediaSelect::make('media_id')->label('Rasm')->required(),
-                        TextInput::make('alt')->label('Rasm tavsifi (alt)')->maxLength(255)->helperText('Qidiruv tizimlari va ko\'zi ojizlar uchun: rasmda nima bor?'),
+                        TextInput::make('alt')->label('Rasm tavsifi (alt)')->maxLength(255)->helperText('Rasmda nima borligini yozing.'),
                     ])
                     ->action(function (array $arguments, array $data, RichEditor $component) {
                         $media = Media::find($data['media_id']);

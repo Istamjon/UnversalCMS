@@ -34,7 +34,7 @@ class MediaSelect extends Select
             ->getSearchResultsUsing(fn (string $search) => $query()->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')->limit(30)->get()->mapWithKeys(fn ($m) => [$m->id => $label($m)])->all())
             ->getOptionLabelUsing(fn ($value) => ($m = Media::find($value)) ? $label($m) : null)
             ->getOptionLabelsUsing(fn (array $values) => Media::whereIn('id', $values)->get()->mapWithKeys(fn ($m) => [$m->id => $label($m)])->all())
-            ->placeholder('Tanlang yoki + orqali yuklang')
+            ->placeholder('Tanlang yoki yuklang')
             ->createOptionForm(Gate::allows('create', Media::class) ? [
                 static::upload('file')->required(),
             ] : null)
@@ -46,7 +46,7 @@ class MediaSelect extends Select
         return FileUpload::make($name)->label('Fayl')->storeFiles(false)
             ->acceptedFileTypes(array_keys(MediaService::TYPES))
             ->maxSize((int) (min(MediaService::bytes((string) ini_get('upload_max_filesize')) ?: PHP_INT_MAX, MediaService::bytes((string) ini_get('post_max_size')) ?: PHP_INT_MAX) / 1024))
-            ->helperText('Hosting limiti: '.ini_get('upload_max_filesize'));
+            ->helperText('Ko\'pi bilan '.ini_get('upload_max_filesize'));
     }
 
     public static function save(mixed $file, ?int $folder = null): ?Media

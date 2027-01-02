@@ -229,4 +229,14 @@ class ContentTest extends TestCase
         $this->assertSame(['ru' => 'Первая', 'uz' => 'Birinchi'], $t->entry->translations()->orderBy('locale')->pluck('title', 'locale')->all());
         $this->assertStringContainsString('Matn', $t->fresh()->blocks[0]['data']['html']);
     }
+
+    public function test_interface_speaks_uzbek_and_site_headings_keep_order(): void
+    {
+        $admin = $this->user();
+        $this->write($admin, ['title' => 'Birinchi post', 'slug' => 'birinchi-post', 'status' => 'published'], type: 'post');
+
+        $this->actingAs($admin)->get('/admin/audit')->assertOk()->assertSee('Yozuv yaratildi')->assertDontSee('entry.created');
+        $this->get('/admin/posts')->assertOk()->assertDontSee('Apply filters')->assertDontSee('Clear selection');
+        $this->get('/blog')->assertOk()->assertSee('<h2><a', false)->assertSee('class="crumbs wrap"', false);
+    }
 }

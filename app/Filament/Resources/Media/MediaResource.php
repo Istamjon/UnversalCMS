@@ -42,7 +42,7 @@ class MediaResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $modelLabel = 'Fayl';
+    protected static ?string $modelLabel = 'fayl';
 
     protected static ?string $pluralModelLabel = 'Media';
 
@@ -77,7 +77,7 @@ class MediaResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('folder_id')->label('Papka')->options(fn () => static::folders()),
-                Filter::make('no_alt')->label('Alt matni to\'liq emas')->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')->where(function ($q) {
+                Filter::make('no_alt')->label('Alt matni yo\'q')->toggle()->query(fn (Builder $query) => $query->where('mime', 'like', 'image/%')->where(function ($q) {
                     foreach (Languages::codes() as $code) {
                         $q->orWhereNull('alt->'.$code)->orWhere('alt->'.$code, '');
                     }
@@ -87,14 +87,13 @@ class MediaResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 Action::make('open')->label('Ochish')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->url(fn (Media $r) => $r->url(), true),
-                DeleteAction::make()->modalDescription(fn (Media $record) => ($n = static::usage($record)) ? "Diqqat: bu fayl {$n} ta sahifada ishlatilgan. O'chirilsa, u yerda ko'rinmay qoladi." : 'Fayl butunlay o\'chiriladi.'),
+                DeleteAction::make()->modalDescription(fn (Media $record) => ($n = static::usage($record)) ? "{$n} ta sahifada ishlatilgan, u yerda ko'rinmay qoladi. Tiklab bo'lmaydi." : 'Tiklab bo\'lmaydi.'),
             ])
             ->toolbarActions([
-                BulkAction::make('move')->label('Papkaga ko\'chirish')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
+                BulkAction::make('move')->label('Papkaga ko\'chirish')->modalSubmitActionLabel('Ko\'chirish')->modalWidth('md')->icon(Heroicon::OutlinedFolder)->visible(fn () => auth()->user()->allows('media.manage'))
                     ->schema([Select::make('folder_id')->label('Papka')->options(fn () => static::folders())->placeholder('Papkasiz')])
                     ->action(fn ($records, array $data) => Media::whereKey($records->modelKeys())->update(['folder_id' => $data['folder_id']])),
-            ])
-            ->emptyStateHeading('Fayllar hali yo\'q');
+            ]);
     }
 
     private static function usage(Media $media): int

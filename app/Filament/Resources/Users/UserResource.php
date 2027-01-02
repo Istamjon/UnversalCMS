@@ -33,7 +33,7 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Foydalanuvchi';
+    protected static ?string $modelLabel = 'foydalanuvchi';
 
     protected static ?string $pluralModelLabel = 'Foydalanuvchilar';
 
@@ -44,11 +44,11 @@ class UserResource extends Resource
             TextInput::make('email')->label('Email')->email()->required()->maxLength(190)->unique(ignoreRecord: true),
             TextInput::make('password')->label('Parol')->password()->revealable()->minLength(10)->maxLength(190)->autocomplete('new-password')
                 ->required(fn (string $operation) => $operation === 'create')->dehydrated(fn (?string $state) => filled($state))
-                ->helperText(fn (string $operation) => $operation === 'edit' ? 'O\'zgartirmaslik uchun bo\'sh qoldiring' : 'Kamida 10 ta belgi'),
+                ->helperText(fn (string $operation) => $operation === 'edit' ? 'Bo\'sh bo\'lsa, o\'zgarmaydi' : 'Kamida 10 ta belgi'),
             Select::make('role')->label('Rol')->required()->selectablePlaceholder(false)->default('author')->in(fn () => array_keys(static::roles()))
                 ->options(fn () => static::roles())->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
-            Select::make('locales')->label('Ruxsat etilgan tillar')->multiple()->allowHtml()->options(fn () => Languages::markOptions())->helperText('Bo\'sh bo\'lsa, hamma til. Administratorlarga ta\'sir qilmaydi.'),
-            Toggle::make('is_active')->label('Kirishi mumkin')->default(true)->inline(false)->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
+            Select::make('locales')->label('Ruxsat etilgan tillar')->multiple()->allowHtml()->options(fn () => Languages::markOptions())->helperText('Bo\'sh bo\'lsa, hammasi. Administratorga ta\'sir qilmaydi.'),
+            Toggle::make('is_active')->label('Faol')->default(true)->inline(false)->disabled(fn (?User $record) => $record?->is(auth()->user()) ?? false),
         ]);
     }
 
@@ -71,7 +71,7 @@ class UserResource extends Resource
             TextColumn::make('role')->label('Rol')->badge()->formatStateUsing(fn (Role $state) => $state->label()),
             TextColumn::make('locales')->label('Tillar')->html()->state(fn (User $r) => $r->locales ? Languages::marks($r->locales) : 'Hammasi')->color('gray'),
             IconColumn::make('is_active')->label('Faol')->boolean(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Yozgan kontenti saqlanib qoladi, muallifi ko\'rsatilmaydi.')]);
+        ])->recordActions([EditAction::make(), DeleteAction::make()->modalDescription('Kontenti qoladi, muallifi ko\'rsatilmaydi. Tiklab bo\'lmaydi.')]);
     }
 
     public static function getPages(): array

@@ -12,12 +12,23 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 - Ro'yxatlar: holat bo'limlari sonlari bilan, sarlavha yonida rasm va manzil
 - Tillar nom yoki kod o'rniga SVG bayroq bilan ko'rsatiladi: admin panelda va saytning til almashtirgichida
 - Yozuv muharriri: sarlavha, til, ko'rib chiqish va saqlash bitta yopishqoq qatorda, qolgani Kontent, Meta va SEO bo'limlarida, holat va umumiy maydonlar o'ng ustunda
+- Matnlar: yorliq, izoh, tugma va xabarlar qisqartirildi, freymvorkning inglizcha qolgan yozuvlari tarjima qilindi
+- Telefonda jadvallar ustma-ust ko'rinadi, sozlamalarda "Saqlash" tugmasi doim ko'rinib turadi
+- O'rnatgich va yangilash sahifasi panel ranglarida, xato aynan o'z maydoni ostida chiqadi
+- Standart tema 1.2.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
 
 ### Qo'shildi
 
 - Bo'sh qator yonidagi "+" tugmasi: matn orasiga istalgan blokni qo'yadi
 - Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish
 - Yozuvlar bo'yicha umumiy qidiruv (Ctrl+K)
+- API kalitini nusxalash tugmasi, arizada telefon va email havolalari
+
+### Tuzatildi
+
+- Yangi yozuvda "Blok qo'shish" ro'yxati sarlavha qatori ostida qolib ketishi
+- Kontrast, kichik tugmalar, nomsiz havolalar va klaviatura bilan ishlash
+- Majburiy maydon xabari brauzer tilida chiqishi
 
 ## [0.1.0]
 

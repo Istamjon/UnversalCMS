@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Filament\Support;
+
+use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Table;
+
+/** Panelning hamma ekranida bir xil bo'lishi kerak bo'lgan odatlar. */
+class PanelDefaults
+{
+    public static function apply(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table
+            ->stackedOnMobile()
+            ->filtersTriggerAction(fn (Action $action) => $action->extraAttributes(fn (Table $table) => $table->getActiveFiltersCount() ? [] : ['class' => 'cms-no-filter']))
+            ->emptyStateHeading(fn (Table $table) => static::isNarrowed($table) ? 'Hech narsa topilmadi' : $table->getPluralModelLabel().': hali yo\'q')
+            ->emptyStateDescription(static::emptyText(null)));
+
+        CreateAction::configureUsing(fn (CreateAction $action) => $action->icon(Heroicon::Plus)->createAnother(false)->modalHeading(fn () => 'Yangi '.$action->getModelLabel()));
+        DeleteAction::configureUsing(fn (DeleteAction $action) => $action->modalDescription('Tiklab bo\'lmaydi.'));
+        ForceDeleteAction::configureUsing(fn (ForceDeleteAction $action) => $action->modalDescription('Tiklab bo\'lmaydi.'));
+        FileUpload::configureUsing(fn (FileUpload $field) => $field->placeholder('Faylni shu yerga tashlang yoki <span class="filepond--label-action">tanlang</span>'));
+        // "Yo'q" xato emas: qizil belgi o'rniga kulrang chiziqcha.
+        IconColumn::configureUsing(fn (IconColumn $column) => $column->falseIcon(Heroicon::Minus)->falseColor('gray'));
+    }
+
+    /** Qidiruv yoki filtr sababli bo'sh qolgan jadvalda boshqa maslahat chiqadi. */
+    public static function emptyText(?string $text): Closure
+    {
+        return fn (Table $table) => static::isNarrowed($table) ? 'Qidiruv yoki filtrni o\'zgartiring.' : $text;
+    }
+
+    private static function isNarrowed(Table $table): bool
+    {
+        return $table->hasSearch() || $table->getActiveFiltersCount() > 0;
+    }
+}

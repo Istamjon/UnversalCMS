@@ -53,9 +53,9 @@ class SystemHealth extends Page
 
         return [
             ActionGroup::make([
-                Action::make('pages')->label('Sahifalar keshi')->action(fn () => [PageCache::flush(), $done('Sahifalar keshi')]),
-                Action::make('views')->label('Shablonlar keshi')->action(fn () => [Artisan::call('view:clear'), $done('Shablonlar keshi')]),
-                Action::make('settings')->label('Sozlamalar keshi')->action(fn () => [Settings::flush(), Languages::flush(), RedirectService::flush(), $done('Sozlamalar keshi')]),
+                Action::make('pages')->label('Sahifalar')->action(fn () => [PageCache::flush(), $done('Sahifalar keshi')]),
+                Action::make('views')->label('Shablonlar')->action(fn () => [Artisan::call('view:clear'), $done('Shablonlar keshi')]),
+                Action::make('settings')->label('Sozlamalar')->action(fn () => [Settings::flush(), Languages::flush(), RedirectService::flush(), $done('Sozlamalar keshi')]),
                 Action::make('all')->label('Hammasi')->action(fn () => [Cache::flush(), Artisan::call('view:clear'), $done('Barcha kesh')]),
             ])->label('Keshni tozalash')->icon(Heroicon::OutlinedTrash)->button(),
         ];

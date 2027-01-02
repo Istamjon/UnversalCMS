@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ApiKeys;
 
+use App\Filament\Support\PanelDefaults;
 use App\Models\ApiKey;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -34,10 +35,10 @@ class ApiKeyResource extends Resource
         return $table->defaultSort('id', 'desc')->columns([
             TextColumn::make('name')->label('Nomi')->weight('medium'),
             TextColumn::make('prefix')->label('Kalit')->formatStateUsing(fn (string $state) => $state.'...')->fontFamily('mono'),
-            TextColumn::make('rate_limit')->label('Daqiqasiga so\'rov'),
-            TextColumn::make('last_used_at')->label('Oxirgi ishlatilgan')->since()->placeholder('Hali yo\'q'),
-        ])->recordActions([DeleteAction::make()->label('Bekor qilish')->modalDescription('Shu kalit bilan ishlayotgan sayt kontent ololmay qoladi.')])
-            ->emptyStateDescription('Next.js yoki React sayt kontentni o\'qishi uchun kalit yarating.');
+            TextColumn::make('rate_limit')->label('Limit, so\'rov/daqiqa'),
+            TextColumn::make('last_used_at')->label('Oxirgi so\'rov')->since()->placeholder('Yo\'q'),
+        ])->recordActions([DeleteAction::make()->modalDescription('Kalit darhol ishlamay qoladi, tiklab bo\'lmaydi.')])
+            ->emptyStateDescription(PanelDefaults::emptyText('Tashqi sayt kontentni API orqali o\'qishi uchun kerak.'));
     }
 
     public static function getPages(): array

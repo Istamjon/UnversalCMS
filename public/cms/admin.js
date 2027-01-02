@@ -1,3 +1,6 @@
+/* Majburiy maydon xabari brauzer tilida emas, panel tilida chiqsin: tekshiruvni server qiladi. */
+document.addEventListener('focusin', (e) => e.target.form && (e.target.form.noValidate = true));
+
 /* Matn muharriri qo'shimchalari: HTML kodi, to'liq ekran va bo'sh satrga blok qo'yish. */
 (() => {
     const root = (el) => el.closest('.fi-fo-rich-editor .fi-async-component-content');
