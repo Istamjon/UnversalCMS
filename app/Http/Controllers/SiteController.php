@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Cms\Content\Blocks;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
+use App\Cms\Media\InlineImages;
 use App\Cms\Seo\RedirectService;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Seo\Sitemap;
 use App\Cms\Settings;
+use App\Cms\Theme\LazyLoad;
 use App\Cms\Theme\Site;
 use App\Enums\EntryType;
 use App\Models\CategoryTranslation;
@@ -72,7 +74,7 @@ class SiteController extends Controller
         }
         $isHome = $t->entry->id === Urls::homeId();
 
-        return view($isHome || $t->type === EntryType::Page ? 'theme::page' : 'theme::'.$t->type->value, [
+        return LazyLoad::page(InlineImages::enhance(view($isHome || $t->type === EntryType::Page ? 'theme::page' : 'theme::'.$t->type->value, [
             'site' => new Site($t->locale, $links),
             'page' => $t,
             'entry' => $t->entry,
@@ -82,7 +84,7 @@ class SiteController extends Controller
             'seo' => $seo,
             'isHome' => $isHome,
             'preview' => $preview,
-        ])->render();
+        ])->render(), $t->locale));
     }
 
     private function archive(Request $request, EntryType $type, string $locale)
@@ -119,7 +121,7 @@ class SiteController extends Controller
                 ->where(['entry_translations.type' => $type->value, 'entry_translations.locale' => $locale, 'entry_translations.status' => 'published']))
             ->orderBy('name')->get();
 
-        return response()->view('theme::archive', compact('items', 'type', 'title', 'seo', 'categories', 'category') + ['site' => new Site($locale, $links)]);
+        return response(LazyLoad::page(view('theme::archive', compact('items', 'type', 'title', 'seo', 'categories', 'category') + ['site' => new Site($locale, $links)])->render()));
     }
 
     private function emptyHome(string $locale)

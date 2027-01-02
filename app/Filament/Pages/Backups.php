@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Cms\System\BackupService;
+use App\Filament\Support\Translated;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -18,6 +19,8 @@ use UnitEnum;
 
 class Backups extends Page
 {
+    use Translated;
+
     protected static ?string $slug = 'backups';
 
     protected static ?string $title = 'Zaxira nusxalar';
@@ -26,7 +29,7 @@ class Backups extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Tizim';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.backups';
 
@@ -54,12 +57,12 @@ class Backups extends Page
         try {
             if ($backups->step()['done']) {
                 AuditLog::record('backup.created');
-                Notification::make()->success()->title('Zaxira nusxa tayyor')->body('Uni kompyuteringizga ham yuklab oling.')->send();
+                Notification::make()->success()->title(__('Zaxira nusxa tayyor'))->body(__('Kompyuteringizga ham yuklab oling.'))->send();
             }
         } catch (Throwable $e) {
             Log::error('Zaxira xatosi: '.$e->getMessage());
             $backups->cancel();
-            Notification::make()->danger()->title('Zaxira olinmadi')->body($e->getMessage())->persistent()->send();
+            Notification::make()->danger()->title(__('Zaxira olinmadi'))->body($e->getMessage())->persistent()->send();
         }
     }
 
@@ -72,16 +75,17 @@ class Backups extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('create')->label('Zaxira olish')->icon(Heroicon::OutlinedPlus)
+            Action::make('create')->label(__('Zaxira olish'))->icon(Heroicon::OutlinedPlus)
                 ->disabled(fn () => (bool) app(BackupService::class)->current())
-                ->schema([Toggle::make('media')->label('Yuklangan fayllar va temalar ham kirsin')->default(true)])
+                ->schema([Toggle::make('media')->label(__('Fayllar va temalar bilan'))->default(true)])
+                ->modalSubmitActionLabel(__('Boshlash'))->modalWidth('md')
                 ->action(fn (array $data) => app(BackupService::class)->start((bool) $data['media'])),
         ];
     }
 
     public function deleteAction(): Action
     {
-        return Action::make('delete')->label('O\'chirish')->color('danger')->link()->requiresConfirmation()
+        return Action::make('delete')->label(__('O\'chirish'))->color('danger')->link()->requiresConfirmation()->modalDescription(__('Tiklab bo\'lmaydi.'))
             ->action(function (array $arguments) {
                 $file = basename((string) $arguments['file']);
                 if (in_array($file, array_column(app(BackupService::class)->all(), 'name'), true)) {
@@ -93,14 +97,14 @@ class Backups extends Page
 
     public function restoreAction(): Action
     {
-        return Action::make('restore')->databaseTransaction(false)->label('Bazani qaytarish')->color('warning')->link()->requiresConfirmation()
-            ->modalDescription('Hozirgi kontent, foydalanuvchilar va sozlamalar shu nusxadagi holatga qaytadi. Avval hozirgi bazadan avtomatik nusxa olinadi. Yuklangan fayllarga tegilmaydi.')
+        return Action::make('restore')->databaseTransaction(false)->label(__('Bazani qaytarish'))->color('warning')->link()->requiresConfirmation()
+            ->modalDescription(__('Kontent, foydalanuvchilar va sozlamalar nusxadagi holatga qaytadi. Avval joriy bazadan nusxa olinadi. Fayllar o\'zgarmaydi.'))->modalSubmitActionLabel(__('Qaytarish'))
             ->action(function (array $arguments) {
                 $backups = app(BackupService::class);
                 $file = basename((string) $arguments['file']);
                 abort_unless(in_array($file, array_column($backups->all(), 'name'), true), 404);
                 if ($backups->current()) {
-                    Notification::make()->warning()->title('Avval boshlangan zaxira tugasin')->send();
+                    Notification::make()->warning()->title(__('Avval boshlangan zaxira tugasin'))->send();
 
                     return;
                 }
@@ -111,13 +115,13 @@ class Backups extends Page
                 } catch (Throwable $e) {
                     Log::error('Qaytarish xatosi: '.$e->getMessage());
                     $backups->restoreDatabase($safety);
-                    Notification::make()->danger()->title('Qaytarib bo\'lmadi, oldingi holat saqlandi')->body($e->getMessage())->persistent()->send();
+                    Notification::make()->danger()->title(__('Qaytarilmadi, oldingi holat saqlandi'))->body($e->getMessage())->persistent()->send();
 
                     return;
                 } finally {
                     Cache::flush();
                 }
-                Notification::make()->success()->title('Baza qaytarildi')->send();
+                Notification::make()->success()->title(__('Baza qaytarildi'))->send();
             });
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Cms\System\BackupService;
 use App\Cms\System\UpdateService;
+use App\Filament\Support\Translated;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -19,6 +20,8 @@ use UnitEnum;
 
 class Updates extends Page
 {
+    use Translated;
+
     protected static ?string $slug = 'updates';
 
     protected static ?string $title = 'Yangilash';
@@ -27,7 +30,7 @@ class Updates extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Tizim';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     protected string $view = 'filament.updates';
 
@@ -56,23 +59,24 @@ class Updates extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('choose')->label('Yangilash paketini tanlash')->icon(Heroicon::OutlinedArrowUpTray)->hidden(fn () => (bool) $this->backup)
+            Action::make('choose')->label(__('Paket tanlash'))->icon(Heroicon::OutlinedArrowUpTray)->hidden(fn () => (bool) $this->backup)
                 ->schema([
-                    FileUpload::make('file')->label('Paket (ZIP)')->storeFiles(false)->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])
-                        ->helperText('Hosting limiti: '.ini_get('upload_max_filesize').'. Fayl kattaroq bo\'lsa, uni FTP orqali storage/app/private/updates papkasiga qo\'ying va quyida tanlang.'),
-                    Select::make('local')->label('Serverdagi paket')->options(fn () => app(UpdateService::class)->uploaded())->visible(fn () => (bool) app(UpdateService::class)->uploaded()),
+                    FileUpload::make('file')->label(__('Paket (ZIP)'))->storeFiles(false)->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])
+                        ->helperText(__('Ko\'pi bilan :value. Kattasini FTP orqali storage/app/private/updates papkasiga yuklang.', ['value' => ini_get('upload_max_filesize')])),
+                    Select::make('local')->label(__('Serverdagi paket'))->options(fn () => app(UpdateService::class)->uploaded())->visible(fn () => (bool) app(UpdateService::class)->uploaded()),
                 ])
+                ->modalSubmitActionLabel(__('Tekshirish'))
                 ->action(function (array $data, UpdateService $updates) {
                     $path = ! empty($data['file']) ? $data['file']->getRealPath() : (isset($updates->uploaded()[$data['local'] ?? '']) ? $updates->dir().'/'.$data['local'] : null);
                     if (! $path) {
-                        Notification::make()->warning()->title('Paketni tanlang')->send();
+                        Notification::make()->warning()->title(__('Paketni tanlang'))->send();
 
                         return;
                     }
                     try {
                         $info = $updates->inspect($path);
                     } catch (Throwable $e) {
-                        Notification::make()->danger()->title('Paket qabul qilinmadi')->body($e->getMessage())->persistent()->send();
+                        Notification::make()->danger()->title(__('Paket qabul qilinmadi'))->body($e->getMessage())->persistent()->send();
 
                         return;
                     }
@@ -90,7 +94,7 @@ class Updates extends Page
         abort_unless(static::canAccess() && $this->zip, 403);
         $backups = app(BackupService::class);
         if ($backups->current()) {
-            Notification::make()->warning()->title('Avval boshlangan zaxira tugasin')->send();
+            Notification::make()->warning()->title(__('Avval boshlangan zaxira tugasin'))->send();
 
             return;
         }
@@ -112,7 +116,7 @@ class Updates extends Page
         } catch (Throwable $e) {
             $backups->cancel();
             $this->backup = null;
-            Notification::make()->danger()->title('Yangilash boshlanmadi')->body($e->getMessage())->persistent()->send();
+            Notification::make()->danger()->title(__('Yangilash boshlanmadi'))->body($e->getMessage())->persistent()->send();
         }
     }
 }

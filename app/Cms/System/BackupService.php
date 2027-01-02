@@ -69,7 +69,7 @@ class BackupService
     /** @return array<string, mixed> */
     public function step(): array
     {
-        $state = $this->current() ?? throw new RuntimeException('Boshlangan zaxira yo\'q.');
+        $state = $this->current() ?? throw new RuntimeException(__('Boshlangan zaxira yo\'q.'));
         $until = microtime(true) + (int) config('cms.step_seconds');
 
         if ($state['phase'] === 'database') {
@@ -146,7 +146,7 @@ class BackupService
         $part = $this->dir()."/{$state['name']}.part";
         $zip = new ZipArchive;
         if ($zip->open($part, ZipArchive::CREATE) !== true) {
-            throw new RuntimeException('Zaxira faylini yaratib bo\'lmadi.');
+            throw new RuntimeException(__('Zaxira faylini yaratib bo\'lmadi.'));
         }
         $bytes = 0;
         $count = 0;
@@ -165,7 +165,7 @@ class BackupService
             $count++;
         }
         if (! $zip->close()) {
-            throw new RuntimeException('Zaxiraga yozib bo\'lmadi. Diskda joy borligini tekshiring.');
+            throw new RuntimeException(__('Zaxiraga yozib bo\'lmadi. Diskda joy borligini tekshiring.'));
         }
         if ($state['file'] >= count($state['files'])) {
             rename($part, $this->dir()."/{$state['name']}.zip");
@@ -191,7 +191,7 @@ class BackupService
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true || ! ($in = $zip->getStream('database.jsonl'))) {
-            throw new RuntimeException('Zaxirada baza nusxasi topilmadi.');
+            throw new RuntimeException(__('Zaxirada baza nusxasi topilmadi.'));
         }
         @set_time_limit(0);
         Schema::disableForeignKeyConstraints();
@@ -257,7 +257,7 @@ class BackupService
     private function line($handle, array $data): void
     {
         if (fwrite($handle, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR)."\n") === false) {
-            throw new RuntimeException('Diskka yozib bo\'lmadi.');
+            throw new RuntimeException(__('Diskka yozib bo\'lmadi.'));
         }
     }
 

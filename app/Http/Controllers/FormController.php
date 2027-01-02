@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Cms\Languages;
+use App\Cms\Panel\Failures;
 use App\Cms\Seo\SeoResolver;
 use App\Cms\Settings;
 use App\Cms\Theme\Site;
@@ -71,15 +72,18 @@ class FormController extends Controller
             return;
         }
         try {
-            $text = "Saytdan yangi ariza\n\nIsm: {$s->name}\nEmail: {$s->email}\nTelefon: {$s->phone}\nSahifa: {$s->page_url}\n\n{$s->message}";
+            $rows = array_filter(['Ism' => $s->name, 'Email' => $s->email, 'Telefon' => $s->phone, 'Sahifa' => $s->page_url]);
+            $text = "Saytdan yangi ariza\n\n".implode("\n", array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($rows), $rows))."\n\n{$s->message}";
             Mail::raw($text, function ($mail) use ($to, $s) {
                 $mail->to($to)->subject('Yangi ariza: '.$s->name);
                 if ($s->email) {
                     $mail->replyTo($s->email, $s->name);
                 }
             });
+            Failures::clear(Failures::MAIL);
         } catch (Throwable $e) {
             // Ariza bazada saqlangan, pochta xatosi mijozga ko'rinmaydi.
+            Failures::record(Failures::MAIL, $e->getMessage());
             Log::error('Ariza xabari yuborilmadi: '.$e->getMessage());
         }
     }

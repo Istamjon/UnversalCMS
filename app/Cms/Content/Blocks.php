@@ -2,6 +2,7 @@
 
 namespace App\Cms\Content;
 
+use App\Cms\Theme\LazyLoad;
 use App\Enums\EntryType;
 use App\Models\EntryTranslation;
 use App\Models\Media;
@@ -57,6 +58,8 @@ class Blocks
                 $out['media'] = $value ? $media->get((int) $value)?->toApi($locale) : null;
             } elseif ($key === 'media_ids') {
                 $out['media'] = collect($value)->map(fn ($id) => $media->get((int) $id)?->toApi($locale))->filter()->values()->all();
+            } elseif ($key === 'html') {
+                $out[$key] = LazyLoad::content((string) $value);
             } else {
                 $out[$key] = is_array($value) ? static::expand($value, $media, $locale) : $value;
             }

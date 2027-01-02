@@ -7,6 +7,7 @@ use App\Cms\PageCache;
 use App\Cms\Seo\RedirectService;
 use App\Cms\Settings;
 use App\Cms\System\Health;
+use App\Filament\Support\Translated;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class SystemHealth extends Page
 {
+    use Translated;
+
     protected static ?string $slug = 'health';
 
     protected static ?string $title = 'Hosting salomatligi';
@@ -28,7 +31,7 @@ class SystemHealth extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Tizim';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.health';
 
@@ -53,11 +56,11 @@ class SystemHealth extends Page
 
         return [
             ActionGroup::make([
-                Action::make('pages')->label('Sahifalar keshi')->action(fn () => [PageCache::flush(), $done('Sahifalar keshi')]),
-                Action::make('views')->label('Shablonlar keshi')->action(fn () => [Artisan::call('view:clear'), $done('Shablonlar keshi')]),
-                Action::make('settings')->label('Sozlamalar keshi')->action(fn () => [Settings::flush(), Languages::flush(), RedirectService::flush(), $done('Sozlamalar keshi')]),
-                Action::make('all')->label('Hammasi')->action(fn () => [Cache::flush(), Artisan::call('view:clear'), $done('Barcha kesh')]),
-            ])->label('Keshni tozalash')->icon(Heroicon::OutlinedTrash)->button(),
+                Action::make('pages')->label(__('Sahifalar'))->action(fn () => [PageCache::flush(), $done(__('Sahifalar keshi'))]),
+                Action::make('views')->label(__('Shablonlar'))->action(fn () => [Artisan::call('view:clear'), $done(__('Shablonlar keshi'))]),
+                Action::make('settings')->label(__('Sozlamalar'))->action(fn () => [Settings::flush(), Languages::flush(), RedirectService::flush(), $done(__('Sozlamalar keshi'))]),
+                Action::make('all')->label(__('Hammasi'))->action(fn () => [Cache::flush(), Artisan::call('view:clear'), $done(__('Barcha kesh'))]),
+            ])->label(__('Keshni tozalash'))->icon(Heroicon::OutlinedTrash)->button(),
         ];
     }
 }

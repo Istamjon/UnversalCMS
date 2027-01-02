@@ -3,6 +3,9 @@
 return [
     'version' => '0.1.0',
 
+    // Panel tili: foydalanuvchi o'zi tanlamaguncha
+    'panel_locale' => env('APP_LOCALE', 'uz'),
+
     // Sozlamalardan o'qiladi, qarang: AppServiceProvider::applySettings()
     'timezone' => 'UTC',
 
@@ -10,8 +13,6 @@ return [
     'types' => [
         'page' => ['prefix' => '', 'archive' => false],
         'post' => ['prefix' => 'blog', 'archive' => true],
-        'case' => ['prefix' => 'cases', 'archive' => true],
-        'vacancy' => ['prefix' => 'careers', 'archive' => true],
     ],
 
     // Sahifa manzili sifatida ishlatib bo'lmaydigan so'zlar

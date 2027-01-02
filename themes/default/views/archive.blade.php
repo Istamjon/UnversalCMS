@@ -1,5 +1,6 @@
 @extends('theme::layout')
 @section('content')
+    @include('theme::partials.crumbs', ['crumbs' => [['title' => __('site.home'), 'path' => $site->home()], ['title' => $title, 'path' => '']]])
     <div class="wrap page-head"><h1>{{ $title }}</h1>
         @if ($categories->isNotEmpty())
             <ul class="tags"><li><a href="{{ $site->archiveUrl($type->value) }}" @if(!$category) aria-current="page" @endif>{{ __('site.all') }}</a></li>
@@ -8,7 +9,7 @@
     </div>
     <div class="wrap section-tight">
         @if ($items->isEmpty())<p class="lead">{{ __('site.empty') }}</p>@else
-        <div class="grid">@foreach ($items as $item)@include('theme::partials.card')@endforeach</div>@endif
+        <div class="grid">@foreach ($items as $item)@include('theme::partials.card', ['heading' => 'h2'])@endforeach</div>@endif
         @if ($items->hasPages())
             <nav class="pager" aria-label="{{ __('site.pages') }}">
                 @if ($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}" rel="prev">{{ __('site.prev') }}</a>@endif

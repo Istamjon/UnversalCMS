@@ -3,15 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Cms\Languages;
-use App\Enums\EntryType;
-use App\Enums\Status;
-use App\Filament\Resources\CaseStudies\CaseStudyResource;
-use App\Filament\Resources\Pages\PageResource;
-use App\Filament\Resources\Posts\PostResource;
-use App\Filament\Resources\Vacancies\VacancyResource;
-use App\Models\Entry;
-use App\Models\EntryTranslation;
-use App\Models\FormSubmission;
+use App\Cms\Panel\Desk;
+use App\Cms\Panel\Preferences;
 use Filament\Widgets\Widget;
 
 class Overview extends Widget
@@ -22,35 +15,15 @@ class Overview extends Widget
 
     protected static bool $isLazy = false;
 
-    protected function getViewData(): array
+    public function hideSetup(): void
     {
-        $counts = EntryTranslation::whereHas('entry', fn ($q) => $q->whereNull('deleted_at'))
-            ->selectRaw('type, locale, status, count(*) as total')->groupBy('type', 'locale', 'status')->toBase()->get();
-        $totals = Entry::selectRaw('type, count(*) as total')->groupBy('type')->toBase()->pluck('total', 'type');
-        $matrix = [];
-        foreach (EntryType::cases() as $type) {
-            foreach (Languages::options() as $code => $name) {
-                $matrix[$type->value][$code] = (int) $counts->where('type', $type->value)->where('locale', $code)->where('status', 'published')->sum('total');
-            }
-        }
-
-        return [
-            'user' => auth()->user(), 'totals' => $totals, 'matrix' => $matrix, 'languages' => Languages::options(),
-            'review' => EntryTranslation::with('entry')->whereHas('entry', fn ($q) => $q->whereNull('deleted_at'))->where('status', Status::Review->value)->latest('updated_at')->limit(6)->get(),
-            'recent' => EntryTranslation::with('entry')->whereHas('entry', fn ($q) => $q->whereNull('deleted_at'))->latest('updated_at')->limit(6)->get(),
-            'submissions' => auth()->user()->allows('submissions.manage') ? FormSubmission::where('status', 'new')->latest('id')->limit(5)->get() : collect(),
-        ];
+        Preferences::put(auth()->user(), ['setup_hidden' => true]);
     }
 
-    public static function editUrl(EntryTranslation $t): string
+    protected function getViewData(): array
     {
-        $resource = match ($t->type) {
-            EntryType::Page => PageResource::class,
-            EntryType::Post => PostResource::class,
-            EntryType::CaseStudy => CaseStudyResource::class,
-            EntryType::Vacancy => VacancyResource::class,
-        };
+        $desk = new Desk(auth()->user());
 
-        return $resource::getUrl('edit', ['record' => $t->entry_id, 'lang' => $t->locale]);
+        return ['queues' => $desk->queues(), 'recent' => $desk->recent(), 'published' => $desk->published(), 'health' => $desk->health(), 'setup' => $desk->setup(), 'languages' => Languages::options()];
     }
 }

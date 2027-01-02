@@ -2,6 +2,68 @@
 
 Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiyalar [SemVer](https://semver.org/lang/ru/) bo'yicha.
 
+## [Unreleased]
+
+### O'zgardi
+
+- Admin panel ko'rinishi yangilandi: yon menyu, ranglar, yorug' va qorong'i mavzu, telefon ko'rinishi
+- Panel ranglari: to'q ko'k yon menyu, ko'k tugmalar, och fon, shunga mos qorong'i mavzu
+- Asosiy panel: tepada kutayotgan ishlar soni (arizalar, tekshiruv, tarjima; muallifda o'z qoralamalari), to'liq ro'yxatga havolalar, sayt holati (zaxira nusxa, pochta, hosting), yangi sayt uchun boshlash ro'yxati. Har kim faqat o'zi ocha oladigan yozuv va tilni ko'radi, rejadagi matn "saytda" deb sanalmaydi
+- Ro'yxatlar: holat bo'limlari sonlari bilan, sarlavha yonida rasm va manzil
+- Tillar nom yoki kod o'rniga SVG bayroq bilan ko'rsatiladi: admin panelda va saytning til almashtirgichida
+- Yozuv muharriri: sarlavha, til, ko'rib chiqish va saqlash bitta yopishqoq qatorda, qolgani Kontent, Meta va SEO bo'limlarida, holat va umumiy maydonlar o'ng ustunda
+- Matnlar: yorliq, izoh, tugma va xabarlar qisqartirildi, freymvorkning inglizcha qolgan yozuvlari tarjima qilindi
+- Telefonda jadvallar ustma-ust ko'rinadi, sozlamalarda "Saqlash" tugmasi doim ko'rinib turadi
+- O'rnatgich va yangilash sahifasi panel ranglarida, xato aynan o'z maydoni ostida chiqadi
+- Yon menyu: Kontent va Boshqaruv guruhlari, pastda ochiladigan Sozlamalar va Tizim, ichki bandlar chiziq bilan ajratilgan, ochiq sahifaning bo'limi o'zi ochiladi
+- Standart tema 1.3.0: ro'yxatlarda yo'l ko'rsatkichi, menyuda joriy sahifa, aloqa formasida majburiy maydon belgisi
+- Kontent katta ekranda to'liq kenglikda, holat bo'limlaridagi ortiqcha scrollbar olib tashlandi
+- Profil: kartalarga ajratildi, rol va tillar ko'rinadi, parol hamma joyda kamida 10 belgi
+- Media: kartalar ixcham, fayl turi belgisi, yuklash oynasi o'zbekcha
+- SMTP xatosi nima qilish kerakligini o'zbekcha aytadi, port tekshiriladi, "O'chiq" tanlovi `.env` dagi pochtani ham o'chiradi
+- Vizual muharrir: katta sarlavha va belgilar soni, to'liq asboblar paneli (H2-H6, rang, tekislash, chiziq, video), so'zlar soni, 30 soniyada zaxira nusxa, saqlamasdan ko'rib chiqish
+- SEO paneli: 100 balli baho va kamchiliklar ro'yxati, meta description va kalit so'zlarni matndan avtomatik to'ldirish
+- Nashr paneli: slug, qisqa tavsif va asosiy rasmni matndan olish, kategoriyani joyida qo'shish
+- Xarita bloki: Google, Yandex va OpenStreetMap
+- Media: katak va ro'yxat ko'rinishi, tanlov eslab qolinadi
+- Sozlamalar: rasmlarni siqish, sifati, nusxa o'lchamlari, saqlash joyi, eski rasmlarni qayta ishlash, rasm, video va xaritalarni kechiktirib yuklash
+- Matn ichidagi rasmlar ham kichik nusxalardan foydalanadi. Standart tema 1.4.0
+- Parolni tiklash xati o'zbekcha, ariza xatida bo'sh satrlar chiqmaydi
+- Bayroqlar: ro'yxatlarda rangli nuqtasiz (nashr qilinmagani xira), har til maydonida o'z qatorida, "Holat" yonida yo'q
+- Brauzer saqlangan login yoki emailni panel maydonlariga o'zi yozmaydi
+- Menyu havolasi tekshiriladi: `sayt.uz` ga `https://` qo'shiladi, noto'g'ri manzil saqlanmaydi
+- Saytda ota band ko'rinmasa, ichki bandlari yo'qolmaydi. Tarjimasiz havola asosiy tildagi matni bilan chiqadi
+- Standart tema 1.6.0: yuqori va pastki menyuda uch daraja, pastki menyuda yangi oynada ochish, ichki menyu ekrandan chiqib ketmaydi, Escape yopadi
+
+### Qo'shildi
+
+- Menyu quruvchi to'liq sahifada: sahifa, post, kategoriya va havolalarni bir yo'la qo'shish, surib yoki klaviatura bilan tartiblash va ichkariga kiritish, uch darajagacha
+- Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
+- Menyu o'zgarishlari jurnalga yoziladi
+- Header: panel tili, yorug' va qorong'i mavzu, bildirishnomalar va profil bir qatorda
+- Panel o'zbek, rus va ingliz tilida, tanlov har foydalanuvchi uchun eslab qolinadi
+- Bildirishnomalar: yangi arizalar, tekshiruv kutayotgan matnlar, yuborilmagan xat va webhook, hosting muammolari. Har kim o'z ruxsatiga mosini ko'radi
+- Rollar sahifasi: rol yaratish, nusxalash va tahrirlash, ruxsatlar sahifa va postlar uchun alohida, tillar bo'yicha cheklov. O'zida yo'q ruxsatni hech kim bera olmaydi, oxirgi bosh administratorni olib tashlab bo'lmaydi
+- Media kutubxonasi oynasi: rasm tanlanadigan hamma joyda ko'rish, qidirish, filtr, yuklash va tanlash
+- Media va arizalarni bir yo'la o'chirish, arizani telefon va email bo'yicha qidirish, foydalanuvchilarda rol filtri
+- Faylni o'chirishda ogohlantirish galereya, matn ichidagi rasm, SEO rasmi va sozlamalarni ham hisobga oladi
+
+- Bo'sh qator yonidagi "+" tugmasi: matn orasiga istalgan blokni qo'yadi
+- Matn muharririda HTML ko'rinishi, to'liq ekran va media kutubxonasidan rasm qo'yish
+- Yozuvlar bo'yicha umumiy qidiruv (Ctrl+K)
+- API kalitini nusxalash tugmasi, arizada telefon va email havolalari
+- Sahifalar va postlar ro'yxatida "Faqat meniki" filtri
+
+### Olib tashlandi
+
+- Keys-stadilar va Vakansiyalar: panel bo'limlari, `/cases` va `/careers` sahifalari, API turlari, sitemap, title shablonlari va JobPosting
+
+### Tuzatildi
+
+- Yangi yozuvda "Blok qo'shish" ro'yxati sarlavha qatori ostida qolib ketishi
+- Kontrast, kichik tugmalar, nomsiz havolalar va klaviatura bilan ishlash
+- Majburiy maydon xabari brauzer tilida chiqishi
+
 ## [0.1.0]
 
 Birinchi versiya.

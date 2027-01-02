@@ -6,7 +6,7 @@ Korporativ saytlar uchun ko'p tilli CMS. Laravel 13 va Filament 5 asosida. Oddiy
 
 ## Nimasi bor
 
-- Sahifa, post, keys-stadi va vakansiyalar, 13 xil kontent bloki, nashr vaqtini oldindan belgilash, oldingi versiyalar
+- Sahifa va postlar, 13 xil kontent bloki, nashr vaqtini oldindan belgilash, oldingi versiyalar
 - Har til uchun alohida matn, manzil (slug), SEO va nashr holati
 - SEO: title shablonlari, canonical, hreflang, sitemap, robots.txt, JSON-LD, manzil o'zgarsa avtomatik 301, sahifa tekshiruvi
 - Media kutubxonasi: WebP nusxalar, har tilda alt matn

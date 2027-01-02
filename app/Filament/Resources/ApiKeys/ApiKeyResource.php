@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ApiKeys;
 
+use App\Filament\Support\PanelDefaults;
+use App\Filament\Support\TranslatedResource;
 use App\Models\ApiKey;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -13,6 +15,8 @@ use UnitEnum;
 
 class ApiKeyResource extends Resource
 {
+    use TranslatedResource;
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $model = ApiKey::class;
@@ -23,7 +27,7 @@ class ApiKeyResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Sozlamalar';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $modelLabel = 'API kaliti';
 
@@ -32,12 +36,12 @@ class ApiKeyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('id', 'desc')->columns([
-            TextColumn::make('name')->label('Nomi')->weight('medium'),
-            TextColumn::make('prefix')->label('Kalit')->formatStateUsing(fn (string $state) => $state.'...')->fontFamily('mono'),
-            TextColumn::make('rate_limit')->label('Daqiqasiga so\'rov'),
-            TextColumn::make('last_used_at')->label('Oxirgi ishlatilgan')->since()->placeholder('Hali yo\'q'),
-        ])->recordActions([DeleteAction::make()->label('Bekor qilish')->modalDescription('Shu kalit bilan ishlayotgan sayt kontent ololmay qoladi.')])
-            ->emptyStateDescription('Next.js yoki React sayt kontentni o\'qishi uchun kalit yarating.');
+            TextColumn::make('name')->label(__('Nomi'))->weight('medium'),
+            TextColumn::make('prefix')->label(__('Kalit'))->formatStateUsing(fn (string $state) => $state.'...')->fontFamily('mono'),
+            TextColumn::make('rate_limit')->label(__('Limit, so\'rov/daqiqa')),
+            TextColumn::make('last_used_at')->label(__('Oxirgi so\'rov'))->since()->placeholder(__('Yo\'q')),
+        ])->recordActions([DeleteAction::make()->modalDescription(__('Kalit darhol ishlamay qoladi, tiklab bo\'lmaydi.'))])
+            ->emptyStateDescription(PanelDefaults::emptyText(__('Tashqi sayt kontentni API orqali o\'qishi uchun kerak.')));
     }
 
     public static function getPages(): array

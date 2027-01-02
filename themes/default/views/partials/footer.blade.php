@@ -6,7 +6,7 @@
             @if ($text = $site->option('footer_text', $site->description()))<p>{{ $text }}</p>@endif
         </div>
         @if ($footer)
-            <nav aria-label="{{ __('site.menu') }}"><ul>@foreach ($footer as $item)<li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>@endforeach</ul></nav>
+            <nav aria-label="{{ __('site.footer_menu') }}"><ul>@include('theme::partials.menu', ['items' => $footer])</ul></nav>
         @endif
         @if ($site->option('footer_contacts') && ($contacts['email'] || $contacts['phone'] || $contacts['address']))
             <address>

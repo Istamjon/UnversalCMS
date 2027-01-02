@@ -2,6 +2,7 @@
 
 namespace App\Cms;
 
+use App\Cms\Panel\Failures;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +40,9 @@ class Webhook
             $headers = $secret ? ['X-Cms-Signature' => 'sha256='.hash_hmac('sha256', $body, Crypt::decryptString($secret))] : [];
             Http::withHeaders($headers)->withoutRedirecting()->connectTimeout(2)->timeout(4)
                 ->withBody($body, 'application/json')->post($url)->throw();
+            Failures::clear(Failures::WEBHOOK);
         } catch (Throwable $e) {
+            Failures::record(Failures::WEBHOOK, $e->getMessage());
             Log::warning('Webhook yetib bormadi: '.$e->getMessage());
         }
     }

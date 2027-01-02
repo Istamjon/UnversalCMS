@@ -326,8 +326,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 ?>
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CMS yangilash</title>
-<style>:root{color-scheme:light dark;--t:#10262b;--m:#52686d;--bg:#eef3f3;--p:#0d535f}@media(prefers-color-scheme:dark){:root{--t:#e9f1f2;--m:#a3b6ba;--bg:#0b181b;--p:#3c9fae}}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.55 system-ui,"Segoe UI",sans-serif}main{max-width:34rem;margin:18vh auto;padding:0 20px}h1{font-size:1.7rem;line-height:1.2;margin:0 0 .75rem}p{color:var(--m);overflow-wrap:anywhere}progress{width:100%;height:10px;accent-color:var(--p)}a{color:var(--p);font-weight:600}</style></head>
-<body><main><h1 id="h">CMS yangilanmoqda</h1><progress id="b" max="100" value="0"></progress><p id="m" role="status">Sahifani yopmang.</p><p id="l" hidden><a href="admin">Admin panelga qaytish</a></p></main>
+<style>:root{color-scheme:light dark;--t:#16213f;--m:#56648a;--bg:#f9fafe;--p:#2a6ac6}@media(prefers-color-scheme:dark){:root{--t:#eef2fb;--m:#a5b2d0;--bg:#0a1228;--p:#8fbaf4}}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.55 system-ui,"Segoe UI",sans-serif}main{max-width:34rem;margin:18vh auto;padding:0 20px}h1{font-size:1.7rem;line-height:1.2;margin:0 0 .75rem}p{color:var(--m);overflow-wrap:anywhere}progress{width:100%;height:10px;accent-color:var(--p)}a{color:var(--p);font-weight:600}</style></head>
+<body><main><h1 id="h">CMS yangilanmoqda</h1><progress id="b" aria-label="Yangilash jarayoni" max="100" value="0"></progress><p id="m" role="status">Sahifani yopmang.</p><p id="l" hidden><a href="admin">Admin panelga qaytish</a></p></main>
 <script>
 (async () => {
     const $ = (i) => document.getElementById(i), token = location.hash.slice(1);

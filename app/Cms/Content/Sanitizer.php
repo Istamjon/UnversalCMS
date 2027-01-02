@@ -16,11 +16,13 @@ class Sanitizer
             ->allowRelativeLinks()->allowRelativeMedias()
             ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
             ->allowMediaSchemes(['http', 'https'])
-            ->allowAttribute('style', [])
-            ->dropAttribute('class', '*')
+            ->allowAttribute('style', ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'])
+            ->allowAttribute('class', ['span'])
+            ->allowAttribute('data-color', ['span'])
+            ->withAttributeSanitizer(new StyleSanitizer)
             ->withMaxInputLength(2_000_000));
 
-        return self::$html->sanitize((string) $html);
+        return StyleSanitizer::colors(self::$html->sanitize((string) $html));
     }
 
     /** Havola faqat xavfsiz ko'rinishda o'tadi (javascript: va shunga o'xshashlar tushib qoladi). */

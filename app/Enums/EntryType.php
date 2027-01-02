@@ -6,26 +6,21 @@ enum EntryType: string
 {
     case Page = 'page';
     case Post = 'post';
-    case CaseStudy = 'case';
-    case Vacancy = 'vacancy';
 
-    public function label(): string
+    /** Til berilmasa, panelning joriy tilida. */
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Page => 'Sahifa',
-            self::Post => 'Post',
-            self::CaseStudy => 'Keys-stadi',
-            self::Vacancy => 'Vakansiya',
+            self::Page => __('Sahifa', [], $locale),
+            self::Post => __('Post', [], $locale),
         };
     }
 
     public function plural(): string
     {
         return match ($this) {
-            self::Page => 'Sahifalar',
-            self::Post => 'Postlar',
-            self::CaseStudy => 'Keys-stadilar',
-            self::Vacancy => 'Vakansiyalar',
+            self::Page => __('Sahifalar'),
+            self::Post => __('Postlar'),
         };
     }
 

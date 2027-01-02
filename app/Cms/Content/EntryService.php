@@ -33,17 +33,18 @@ class EntryService
      */
     public function save(User $user, EntryType $type, ?Entry $entry, string $locale, array $shared, array $data): EntryTranslation
     {
-        $this->authorize($user, $entry, $locale);
+        $type = $entry?->type ?? $type;
+        $this->authorize($user, $type, $entry, $locale);
 
         return DB::transaction(function () use ($user, $type, $entry, $locale, $shared, $data) {
-            $seoOnly = ! $user->allows('content.edit') && ! $user->allows('content.own');
+            $seoOnly = ! $this->canWrite($user, $type, $entry);
             $translation = $entry ? EntryTranslation::where(['entry_id' => $entry->id, 'locale' => $locale])->first() : null;
             $before = $translation && $entry ? $this->livePaths($entry) : [];
             $snapshot = $translation ? $this->snapshot($translation) : null;
 
             if ($seoOnly) {
                 if (! $translation) {
-                    throw new AuthorizationException('SEO mutaxassisi yangi kontent yarata olmaydi.');
+                    throw new AuthorizationException(__('SEO mutaxassisi yangi kontent yarata olmaydi.'));
                 }
                 $translation->seo = $this->cleanSeo($data['seo'] ?? []);
             } else {
@@ -60,7 +61,7 @@ class EntryService
             }
 
             $this->handleMoves($entry, $before, (bool) ($data['redirect'] ?? true));
-            AuditLog::record($snapshot ? 'entry.updated' : 'entry.created', "{$type->label()} [{$locale}]: {$translation->title}");
+            AuditLog::record($snapshot ? 'entry.updated' : 'entry.created', "{$type->label('uz')} [{$locale}]: {$translation->title}");
             DB::afterCommit(fn () => PageCache::flush(array_values(array_unique([...array_values($before), Urls::path($translation)]))));
 
             return $translation;
@@ -71,8 +72,8 @@ class EntryService
     {
         $translation = $revision->translation;
         $entry = $translation->entry;
-        $this->authorize($user, $entry, $translation->locale);
-        if (! $user->allows('content.edit') && ! $user->allows('content.own')) {
+        $this->authorize($user, $entry->type, $entry, $translation->locale);
+        if (! $this->canWrite($user, $entry->type, $entry)) {
             throw new AuthorizationException;
         }
 
@@ -86,8 +87,8 @@ class EntryService
 
     public function delete(User $user, Entry $entry): void
     {
-        $own = $user->allows('content.own') && $entry->user_id === $user->id && ! $this->hasPublished($entry);
-        if (! $user->allows('content.delete') && ! $own) {
+        $own = $user->allows('content.own', $entry->type) && $entry->user_id === $user->id && ! $this->hasPublished($entry);
+        if (! $user->allows('content.delete', $entry->type) && ! $own) {
             throw new AuthorizationException;
         }
         $label = $entry->label();
@@ -101,18 +102,20 @@ class EntryService
         return $entry->translations()->where('status', Status::Published->value)->exists();
     }
 
-    private function authorize(User $user, ?Entry $entry, string $locale): void
+    private function authorize(User $user, EntryType $type, ?Entry $entry, string $locale): void
     {
         if (! in_array($locale, Languages::codes(), true) || ! $user->canUseLocale($locale)) {
-            throw new AuthorizationException('Bu tilda ishlashga ruxsat yo\'q.');
+            throw new AuthorizationException(__('Bu tilda ishlashga ruxsat yo\'q.'));
         }
-        if ($user->allows('content.edit') || ($entry && $user->allows('seo.edit'))) {
-            return;
+        if (! $this->canWrite($user, $type, $entry) && ! ($entry && $user->allows('seo.edit', $type))) {
+            throw new AuthorizationException;
         }
-        if ($user->allows('content.own') && (! $entry || $entry->user_id === $user->id)) {
-            return;
-        }
-        throw new AuthorizationException;
+    }
+
+    /** Matnning o'ziga tegish huquqi: hammaniki yoki faqat o'ziniki. */
+    private function canWrite(User $user, EntryType $type, ?Entry $entry): bool
+    {
+        return $user->allows('content.edit', $type) || ($user->allows('content.own', $type) && (! $entry || $entry->user_id === $user->id));
     }
 
     /** @param array<string, mixed> $shared */
@@ -121,7 +124,7 @@ class EntryService
         $entry ??= new Entry(['type' => $type->value, 'user_id' => $user->id]);
 
         // Nashrdagi yozuvning umumiy maydonlarini (ota sahifa, rasm) muallif o'zgartira olmaydi.
-        if ($entry->exists && ! $user->allows('content.publish') && $this->hasPublished($entry)) {
+        if ($entry->exists && ! $user->allows('content.publish', $type) && $this->hasPublished($entry)) {
             return $entry;
         }
 
@@ -130,11 +133,11 @@ class EntryService
         if (array_key_exists('meta', $shared)) {
             $entry->meta = Sanitizer::blocks($shared['meta'] ?? []);
         }
-        if ($user->allows('content.edit') && ! empty($shared['user_id'])) {
+        if ($user->allows('content.edit', $type) && ! empty($shared['user_id'])) {
             $entry->user_id = $shared['user_id'];
         }
         if ($entry->exists && $entry->parent_id && in_array((int) $entry->parent_id, [$entry->id, ...Urls::descendantIds($entry)], true)) {
-            throw ValidationException::withMessages(['data.parent_id' => 'Sahifa o\'ziga yoki ichki sahifasiga bo\'ysuna olmaydi.']);
+            throw ValidationException::withMessages(['data.parent_id' => __('Sahifa o\'ziga yoki ichki sahifasiga bo\'ysuna olmaydi.')]);
         }
         $entry->save();
         if (array_key_exists('categories', $shared)) {
@@ -147,17 +150,18 @@ class EntryService
     /** @param array<string, mixed> $data */
     private function fill(User $user, EntryTranslation $t, array $data): void
     {
-        $canPublish = $user->allows('content.publish');
+        $canPublish = $user->allows('content.publish', $t->type);
         $status = Status::from($data['status'] instanceof Status ? $data['status']->value : ($data['status'] ?? 'draft'));
 
         if (! $canPublish && ($status === Status::Published || $t->status === Status::Published)) {
-            throw new AuthorizationException('Nashr qilish va nashrdagi matnni o\'zgartirish muharrir ishi. Matnni tekshiruvga yuboring.');
+            throw new AuthorizationException(__('Nashr qilish va nashrdagi matnni o\'zgartirish muharrir ishi. Matnni tekshiruvga yuboring.'));
         }
 
         $t->title = trim((string) $data['title']);
         $t->slug = $this->uniqueSlug($t, (string) ($data['slug'] ?? ''), $t->title);
         $t->excerpt = $data['excerpt'] ?? null;
-        $t->blocks = array_values(Sanitizer::blocks($data['blocks'] ?? []));
+        $t->blocks = array_values(array_filter(Sanitizer::blocks($data['blocks'] ?? []), fn (array $block) => ($block['type'] ?? '') !== 'text'
+            || preg_match('~<(?:img|hr|table|iframe)\b~i', (string) ($block['data']['html'] ?? '')) || ContentText::strip((string) ($block['data']['html'] ?? '')) !== ''));
         $t->seo = $this->cleanSeo($data['seo'] ?? []);
         $t->status = $status;
         $published = $data['published_at'] ?? null;
@@ -175,7 +179,7 @@ class EntryService
         for ($i = 2; EntryTranslation::where(['type' => $t->type->value, 'locale' => $t->locale, 'slug' => $slug])
             ->when($t->exists, fn ($q) => $q->whereKeyNot($t->id))->exists(); $i++) {
             if ($wanted !== '' && $wanted === $slug) {
-                throw ValidationException::withMessages(['data.slug' => 'Bu slug shu tilda band. Boshqasini yozing.']);
+                throw ValidationException::withMessages(['data.slug' => __('Bu slug shu tilda band. Boshqasini yozing.')]);
             }
             $slug = "{$base}-{$i}";
         }
@@ -192,12 +196,15 @@ class EntryService
     /** @param array<string, mixed> $seo @return array<string, mixed> */
     private function cleanSeo(array $seo): array
     {
-        $seo = Arr::only($seo, ['title', 'description', 'robots', 'canonical', 'og_title', 'og_description', 'og_media_id', 'twitter_card']);
+        $seo = Arr::only($seo, ['title', 'description', 'keywords', 'robots', 'canonical', 'og_title', 'og_description', 'og_media_id', 'twitter_card']);
+        if (isset($seo['keywords'])) {
+            $seo['keywords'] = array_slice(array_values(array_unique(array_filter(array_map(fn ($k) => Str::limit(trim((string) $k), 60, ''), (array) $seo['keywords'])))), 0, 10);
+        }
         if (! empty($seo['canonical']) && ! preg_match('~^https?://~i', $seo['canonical'])) {
-            throw ValidationException::withMessages(['data.seo.canonical' => 'Canonical to\'liq manzil bo\'lishi kerak (https://...).']);
+            throw ValidationException::withMessages(['data.seo.canonical' => __('Canonical to\'liq manzil bo\'lishi kerak (https://...).')]);
         }
 
-        return array_filter($seo, fn ($v) => $v !== null && $v !== '');
+        return array_filter($seo, fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
 
     /** @return array<string, mixed> */

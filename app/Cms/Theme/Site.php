@@ -5,11 +5,14 @@ namespace App\Cms\Theme;
 use App\Cms\Content\Sanitizer;
 use App\Cms\Content\Urls;
 use App\Cms\Languages;
+use App\Cms\Menus;
 use App\Cms\Settings;
 use App\Enums\EntryType;
+use App\Models\Category;
 use App\Models\Entry;
 use App\Models\Media;
 use App\Models\Menu;
+use Illuminate\Support\Collection;
 
 /** Temaga beriladigan yagona obyekt: $site. Tema bazaga bevosita murojaat qilmaydi. */
 class Site
@@ -65,7 +68,7 @@ class Site
     public function languages(): array
     {
         return Languages::active()->map(fn ($l) => [
-            'code' => $l['code'], 'name' => $l['name'],
+            'code' => $l['code'], 'name' => $l['name'], 'flag' => Languages::flag($l['code']),
             'url' => $this->links[$l['code']] ?? Urls::home($l['code']),
             'current' => $l['code'] === $this->locale,
         ])->all();
@@ -80,31 +83,32 @@ class Site
     public function menu(string $location): array
     {
         $items = Menu::where('location', $location)->value('items') ?? [];
-        $ids = [];
-        array_walk_recursive($items, function ($v, $k) use (&$ids) {
-            if ($k === 'entry_id' && $v) {
-                $ids[] = (int) $v;
-            }
-        });
-        $entries = Entry::with('translations')->whereIn('id', $ids)->get()->keyBy('id');
+        $entries = Entry::with('translations')->whereIn('id', Menus::ids($items, 'entry_id'))->get()->keyBy('id');
+        $ids = Menus::ids($items, 'category_id');
 
-        return $this->menuItems($items, $entries);
+        return $this->menuItems($items, $entries, $ids ? Category::with('translations')->whereIn('id', $ids)->get()->keyBy('id') : collect());
     }
 
-    private function menuItems(array $items, $entries): array
+    private function menuItems(array $items, Collection $entries, Collection $categories): array
     {
         $out = [];
         foreach ($items as $item) {
             $label = trim((string) ($item['label'][$this->locale] ?? ''));
+            $children = $this->menuItems($item['children'] ?? [], $entries, $categories);
             $url = '';
             switch ($item['kind'] ?? 'url') {
                 case 'entry':
-                    $t = $entries->get((int) ($item['entry_id'] ?? 0))?->translation($this->locale);
-                    if (! $t?->isLive()) {
-                        continue 2; // shu tilda nashr qilinmagan sahifa menyuda ko'rinmaydi
+                    if (($t = $entries->get((int) ($item['entry_id'] ?? 0))?->translation($this->locale))?->isLive()) {
+                        $url = Urls::path($t);
+                        $label = $label ?: $t->title;
+                    } else {
+                        $label = ''; // shu tilda nashr qilinmagan
                     }
-                    $url = Urls::path($t);
-                    $label = $label ?: $t->title;
+                    break;
+                case 'category':
+                    $category = $categories->get((int) ($item['category_id'] ?? 0));
+                    $url = $category ? (string) Menus::categoryPath($category, $this->locale) : '';
+                    $label = $url === '' ? '' : ($label ?: $category->label($this->locale));
                     break;
                 case 'archive':
                     $type = EntryType::tryFrom($item['archive'] ?? '') ?? EntryType::Post;
@@ -113,11 +117,16 @@ class Site
                     break;
                 default:
                     $url = Sanitizer::url($item['url'] ?? '');
+                    // Tarjimasi yozilmagan havola yo'qolib qolmaydi, asosiy tildagi matni chiqadi
+                    $texts = array_filter(array_map(fn ($v) => trim((string) $v), $item['label'] ?? []));
+                    $label = $label ?: ($texts[Languages::default()] ?? reset($texts) ?: '');
             }
             if ($label === '') {
+                array_push($out, ...$children); // ko'rinmaydigan bandning ichkilari uning o'rniga chiqadi
+
                 continue;
             }
-            $out[] = ['label' => $label, 'url' => $url ?: '#', 'new_tab' => (bool) ($item['new_tab'] ?? false), 'children' => $this->menuItems($item['children'] ?? [], $entries)];
+            $out[] = ['label' => $label, 'url' => $url ?: '#', 'new_tab' => (bool) ($item['new_tab'] ?? false), 'children' => $children];
         }
 
         return $out;

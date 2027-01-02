@@ -23,7 +23,7 @@ class ThemeInstaller
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
-            throw new RuntimeException('ZIP faylni ochib bo\'lmadi, u buzilgan bo\'lishi mumkin.');
+            throw new RuntimeException(__('ZIP faylni ochib bo\'lmadi, u buzilgan bo\'lishi mumkin.'));
         }
         try {
             return $this->read($zip);
@@ -35,7 +35,7 @@ class ThemeInstaller
     private function read(ZipArchive $zip): array
     {
         if ($zip->numFiles > config('cms.theme.max_files')) {
-            throw new RuntimeException('Temada fayllar soni juda ko\'p.');
+            throw new RuntimeException(__('Temada fayllar soni juda ko\'p.'));
         }
         $names = [];
         $total = 0;
@@ -43,14 +43,14 @@ class ThemeInstaller
             $stat = $zip->statIndex($i);
             $name = $stat['name'];
             if (str_contains($name, '\\') || str_contains($name, "\0") || str_starts_with($name, '/') || preg_match('~(^|/)\.\.?(/|$)|^[A-Za-z]:~', $name)) {
-                throw new RuntimeException('Xavfli fayl yo\'li topildi: '.$name);
+                throw new RuntimeException(__('Xavfli fayl yo\'li topildi: :value', ['value' => $name]));
             }
             if ($zip->getExternalAttributesIndex($i, $os, $attr) && $os === ZipArchive::OPSYS_UNIX && (($attr >> 16) & 0170000) === 0120000) {
-                throw new RuntimeException('ZIP ichida ramziy havola (symlink) bor: '.$name);
+                throw new RuntimeException(__('ZIP ichida ramziy havola (symlink) bor: :value', ['value' => $name]));
             }
             $total += $stat['size'];
             if ($total > config('cms.theme.max_bytes')) {
-                throw new RuntimeException('Tema hajmi juda katta.');
+                throw new RuntimeException(__('Tema hajmi juda katta.'));
             }
             if (! str_ends_with($name, '/') && ! str_starts_with($name, '__MACOSX/') && basename($name) !== '.DS_Store') {
                 $names[$name] = $i;
@@ -62,7 +62,7 @@ class ThemeInstaller
         if (! isset($names['theme.json'])) {
             $first = explode('/', (string) array_key_first($names))[0].'/';
             if (! isset($names[$first.'theme.json'])) {
-                throw new RuntimeException('theme.json topilmadi.');
+                throw new RuntimeException(__('theme.json topilmadi.'));
             }
             $prefix = $first;
         }
@@ -71,35 +71,35 @@ class ThemeInstaller
         $warnings = [];
         foreach ($names as $name => $index) {
             if (! str_starts_with($name, $prefix)) {
-                throw new RuntimeException('Tema papkasidan tashqarida fayl bor: '.$name);
+                throw new RuntimeException(__('Tema papkasidan tashqarida fayl bor: :value', ['value' => $name]));
             }
             $relative = substr($name, strlen($prefix));
             $this->checkFile($relative);
             if (str_ends_with($relative, '.blade.php') && preg_match('/<\?|@php\b|@inject\b|@use\b/i', (string) $zip->getFromIndex($index))) {
-                $warnings[] = $relative.': shablonda PHP kod bor.';
+                $warnings[] = $relative.__(': shablonda PHP kod bor.');
             }
             $files[$relative] = $index;
         }
         // Windows va macOS fayl nomlarida katta-kichik harfni farqlamaydi.
         if (count(array_unique(array_map('strtolower', array_keys($files)))) !== count($files)) {
-            throw new RuntimeException('Bir xil nomli fayllar bor.');
+            throw new RuntimeException(__('Bir xil nomli fayllar bor.'));
         }
 
         $manifest = json_decode((string) $zip->getFromIndex($files['theme.json']), true);
         $slug = strtolower((string) ($manifest['slug'] ?? Str::slug((string) ($manifest['name'] ?? ''))));
         if (! is_array($manifest) || empty($manifest['name']) || empty($manifest['version'])) {
-            throw new RuntimeException('theme.json ichida "name" va "version" bo\'lishi shart.');
+            throw new RuntimeException(__('theme.json ichida "name" va "version" bo\'lishi shart.'));
         }
         if (! preg_match('/^[a-z0-9][a-z0-9\-]{1,40}$/', $slug) || $slug === 'default') {
-            throw new RuntimeException('Tema slug\'i noto\'g\'ri yoki band: '.$slug);
+            throw new RuntimeException(__('Tema slug\'i noto\'g\'ri yoki band: :value', ['value' => $slug]));
         }
         if (! empty($manifest['requires']) && version_compare(config('cms.version'), (string) $manifest['requires'], '<')) {
-            throw new RuntimeException("Bu tema CMS {$manifest['requires']} yoki yangisini talab qiladi, sizda ".config('cms.version').'.');
+            throw new RuntimeException(__('Bu tema CMS :value yoki yangisini talab qiladi, sizda :value2.', ['value' => $manifest['requires'], 'value2' => config('cms.version')]));
         }
         foreach ($manifest['settings'] ?? [] as $group) {
             foreach ($group['fields'] ?? [] as $field) {
                 if (! preg_match('/^[a-z][a-z0-9_]{0,60}$/', (string) ($field['key'] ?? '')) || ! in_array($field['type'] ?? '', ThemeForm::TYPES, true)) {
-                    throw new RuntimeException('Sozlamalar sxemasida noto\'g\'ri maydon: '.json_encode($field['key'] ?? null));
+                    throw new RuntimeException(__('Sozlamalar sxemasida noto\'g\'ri maydon: :value', ['value' => json_encode($field['key'] ?? null)]));
                 }
             }
         }
@@ -113,7 +113,7 @@ class ThemeInstaller
                 }
             }
             if (! $this->signer->verify(Signer::canonical($hashes), trim((string) $zip->getFromIndex($files['theme.sig'])))) {
-                throw new RuntimeException('Tema imzosi mos kelmadi. Fayllar o\'zgartirilgan, o\'rnatilmaydi.');
+                throw new RuntimeException(__('Tema imzosi mos kelmadi. Fayllar o\'zgartirilgan, o\'rnatilmaydi.'));
             }
             $signed = true;
         }
@@ -130,7 +130,7 @@ class ThemeInstaller
                 // "x.php.txt" kabi ikki kengaytma ayrim serverlarda kod sifatida ishga tushadi
                 && ! preg_match('~\.(php\d?|phtml|phar|pl|py|cgi|asp|aspx|jsp|sh|htaccess)(\.|$)~i', $name) && ! preg_match('~(^|/)\.~', $name));
         if (! $ok) {
-            throw new RuntimeException('Temada ruxsat etilmagan fayl bor: '.$name);
+            throw new RuntimeException(__('Temada ruxsat etilmagan fayl bor: :value', ['value' => $name]));
         }
     }
 
@@ -138,7 +138,7 @@ class ThemeInstaller
     {
         $info = $this->inspect($zipPath);
         if (! $info['signed'] && ! $allowUnsigned) {
-            throw new RuntimeException('Tema imzolanmagan. Manbasiga ishonsangiz, tasdiqlash belgisini qo\'ying.');
+            throw new RuntimeException(__('Tema imzolanmagan. Manbasiga ishonsangiz, tasdiqlash belgisini qo\'ying.'));
         }
         $slug = $info['slug'];
         $target = $this->themes->root($slug);
@@ -154,11 +154,11 @@ class ThemeInstaller
             $old = $this->themes->root('.old-'.$slug);
             File::deleteDirectory($old);
             if (is_dir($target) && ! @rename($target, $old)) {
-                throw new RuntimeException('Eski tema papkasini almashtirib bo\'lmadi.');
+                throw new RuntimeException(__('Eski tema papkasini almashtirib bo\'lmadi.'));
             }
             if (! @rename($stage, $target)) {
                 is_dir($old) && @rename($old, $target);
-                throw new RuntimeException('Tema papkasiga yozib bo\'lmadi.');
+                throw new RuntimeException(__('Tema papkasiga yozib bo\'lmadi.'));
             }
             File::deleteDirectory($old);
         } finally {
@@ -173,7 +173,7 @@ class ThemeInstaller
     public function delete(string $slug): void
     {
         if ($slug === 'default' || $slug === $this->themes->active() || ! array_key_exists($slug, $this->themes->all())) {
-            throw new RuntimeException('Standart yoki faol temani o\'chirib bo\'lmaydi.');
+            throw new RuntimeException(__('Standart yoki faol temani o\'chirib bo\'lmaydi.'));
         }
         File::deleteDirectory($this->themes->root($slug));
         File::deleteDirectory(public_path('themes/'.$slug));

@@ -24,9 +24,7 @@ class Themes extends SettingsPage
 {
     protected static ?string $slug = 'themes';
 
-    protected static ?string $title = 'Ko\'rinish va temalar';
-
-    protected static ?string $navigationLabel = 'Temalar';
+    protected static ?string $title = 'Temalar';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
@@ -83,13 +81,13 @@ class Themes extends SettingsPage
 
     public function removeAction(): Action
     {
-        return Action::make('remove')->label('O\'chirish')->color('danger')->link()->requiresConfirmation()
+        return Action::make('remove')->label(__('O\'chirish'))->color('danger')->link()->requiresConfirmation()->modalDescription(__('Tema fayllari o\'chadi, tiklab bo\'lmaydi.'))
             ->visible(fn () => auth()->user()->allows('system.manage'))
             ->action(function (array $arguments, ThemeInstaller $installer) {
                 try {
                     $installer->delete((string) $arguments['slug']);
                     AuditLog::record('theme.deleted', $arguments['slug']);
-                    Notification::make()->success()->title('Tema o\'chirildi')->send();
+                    Notification::make()->success()->title(__('Tema o\'chirildi'))->send();
                 } catch (RuntimeException $e) {
                     Notification::make()->danger()->title($e->getMessage())->send();
                 }
@@ -98,26 +96,26 @@ class Themes extends SettingsPage
 
     public function installAction(): Action
     {
-        return Action::make('install')->label('ZIP tema o\'rnatish')->icon(Heroicon::OutlinedArrowUpTray)
+        return Action::make('install')->label(__('Tema o\'rnatish'))->icon(Heroicon::OutlinedArrowUpTray)
             ->visible(fn () => auth()->user()->allows('system.manage'))
-            ->modalDescription('Tema saytda PHP kod ishga tushira oladi. Faqat o\'zingiz ishonadigan manbadan o\'rnating.')
+            ->modalDescription(__('Tema serverda PHP kod bajaradi. Faqat ishonchli manbadan o\'rnating.'))->modalSubmitActionLabel(__('O\'rnatish'))
             ->schema([
-                FileUpload::make('zip')->label('Tema fayli')->required()->storeFiles(false)->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])->maxSize((int) (config('cms.theme.max_bytes') / 1024)),
-                Checkbox::make('trust')->label('Imzosiz bo\'lsa ham o\'rnatilsin, manbasiga ishonaman'),
+                FileUpload::make('zip')->label(__('ZIP fayl'))->required()->storeFiles(false)->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])->maxSize((int) (config('cms.theme.max_bytes') / 1024)),
+                Checkbox::make('trust')->label(__('Imzosiz temaga ruxsat')),
             ])
             ->action(function (array $data, ThemeInstaller $installer, Action $action) {
                 try {
                     $info = $installer->inspect($data['zip']->getRealPath());
                     $slug = $installer->install($data['zip']->getRealPath(), (bool) $data['trust']);
                 } catch (RuntimeException $e) {
-                    Notification::make()->danger()->title('Tema o\'rnatilmadi')->body($e->getMessage())->persistent()->send();
+                    Notification::make()->danger()->title(__('Tema o\'rnatilmadi'))->body($e->getMessage())->persistent()->send();
                     $action->halt();
 
                     return;
                 }
                 AuditLog::record('theme.installed', $slug.($info['signed'] ? ' (imzolangan)' : ' (imzosiz)'));
                 PageCache::flush();
-                Notification::make()->success()->title('Tema o\'rnatildi')->body(implode("\n", $info['warnings']) ?: 'Endi uni yoqishingiz mumkin.')->send();
+                Notification::make()->success()->title(__('Tema o\'rnatildi'))->body(implode("\n", $info['warnings']) ?: __('Uni ro\'yxatdan yoqing.'))->send();
             });
     }
 }
