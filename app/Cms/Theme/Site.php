@@ -4,15 +4,18 @@ namespace App\Cms\Theme;
 
 use App\Cms\Content\Sanitizer;
 use App\Cms\Content\Urls;
+use App\Cms\Forms\FormPresenter;
 use App\Cms\Languages;
 use App\Cms\Menus;
 use App\Cms\Settings;
 use App\Enums\EntryType;
 use App\Models\Category;
 use App\Models\Entry;
+use App\Models\Form;
 use App\Models\Media;
 use App\Models\Menu;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 
 /** Temaga beriladigan yagona obyekt: $site. Tema bazaga bevosita murojaat qilmaydi. */
 class Site
@@ -130,6 +133,14 @@ class Site
         }
 
         return $out;
+    }
+
+    /** Formalar bo'limida tuzilgan forma. Tanlanmagan bo'lsa, asosiysi. */
+    public function form(mixed $id = null, string $page = ''): HtmlString
+    {
+        $form = Form::pick($id);
+
+        return $form ? FormPresenter::html($form, $this, $page) : new HtmlString;
     }
 
     public function option(string $key, mixed $default = null): mixed

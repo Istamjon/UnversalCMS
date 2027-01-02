@@ -37,6 +37,12 @@ Tartib [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/) bo'yicha, versiy
 
 ### Qo'shildi
 
+- Formalar bo'limi: 12 turdagi maydon, surib yoki klaviatura bilan joylash, 1-4 ustun, 10 tagacha bosqich, hamma matn har tilda. Tayyor shablonlar: aloqa, qo'ng'iroq so'rash, uch bosqichli loyiha so'rovi
+- Forma uslubi: 6 ta tayyor uslub, rang, maydon turi, o'lcham, burchak, tugma va bosqichlar ko'rinishi, yonida jonli ko'rinish. O'qilmaydigan rang o'zi to'g'rilanadi
+- Har forma uchun alohida email, rahmat xabari yoki ochiladigan sahifa. Arizalarda forma bo'yicha filtr, hamma javob oynada va CSV'da
+- "Aloqa formasi" blokida forma tanlanadi. Eski bloklar asosiy formani ko'rsatadi. Standart tema 1.7.0
+- Yangi "Formalar" ruxsati: administrator va muharrirda bor, o'zgartirilgan rollarga qo'lda beriladi
+- API: `/forms`, `/forms/{kod}` formani beradi va javobni qabul qiladi
 - Menyu quruvchi to'liq sahifada: sahifa, post, kategoriya va havolalarni bir yo'la qo'shish, surib yoki klaviatura bilan tartiblash va ichkariga kiritish, uch darajagacha
 - Menyuda o'chirilgan, nashr qilinmagan va tarjimasiz bandlar ko'rinadi. Sahifa yoki kategoriyani o'chirishda uning menyuda turgani aytiladi
 - Menyu o'zgarishlari jurnalga yoziladi

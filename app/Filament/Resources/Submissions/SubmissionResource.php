@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Submissions;
 
 use App\Filament\Support\PanelDefaults;
 use App\Filament\Support\TranslatedResource;
+use App\Models\Form;
 use App\Models\FormSubmission;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -52,13 +53,17 @@ class SubmissionResource extends Resource
     {
         $states = ['new' => __('Yangi'), 'in_progress' => __('Ishlanmoqda'), 'done' => __('Yopilgan'), 'spam' => __('Spam')];
 
-        return $table->defaultSort('id', 'desc')->columns([
+        return $table->modifyQueryUsing(fn ($query) => $query->with('form'))->defaultSort('id', 'desc')->columns([
             TextColumn::make('created_at')->label(__('Vaqti'))->dateTime('d.m.Y H:i')->sortable(),
             TextColumn::make('name')->label(__('Ism'))->searchable()->weight('medium'),
             TextColumn::make('contact')->label(__('Aloqa'))->state(fn (FormSubmission $r) => array_values(array_filter([$r->phone, $r->email])))->listWithLineBreaks()->copyable()->searchable(['phone', 'email']),
+            TextColumn::make('form.name')->label(__('Forma'))->placeholder('-')->toggleable()->visible(fn () => Form::count() > 1),
             TextColumn::make('message')->label(__('Xabar'))->limit(80)->wrap()->searchable(),
             SelectColumn::make('status')->label(__('Holat'))->options($states)->selectablePlaceholder(false),
-        ])->filters([SelectFilter::make('status')->label(__('Holat'))->options($states)])
+        ])->filters([
+            SelectFilter::make('status')->label(__('Holat'))->options($states),
+            SelectFilter::make('form_id')->label(__('Forma'))->options(fn () => Form::orderBy('id')->pluck('name', 'id')),
+        ])
             ->recordActions([
                 Action::make('read')->label(__('O\'qish'))->icon(Heroicon::OutlinedEye)->modalHeading(fn (FormSubmission $r) => $r->name)->modalSubmitAction(false)->modalCancelActionLabel(__('Yopish'))
                     ->modalContent(fn (FormSubmission $r) => view('filament.submission', ['s' => $r])),
@@ -67,10 +72,14 @@ class SubmissionResource extends Resource
             ->toolbarActions([BulkAction::make('export')->label(__('CSV eksport'))->icon(Heroicon::OutlinedArrowDownTray)->action(fn ($records) => response()->streamDownload(function () use ($records) {
                 $out = fopen('php://output', 'wb');
                 fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, [__('Vaqti'), __('Ism'), __('Email'), __('Telefon'), __('Xabar'), __('Sahifa')], escape: '');
+                // Har formaning o'z maydonlari bor: bir xil nomlilari bitta ustunga tushadi
+                $extra = $records->flatMap(fn (FormSubmission $r) => array_column($r->extra(), 'label'))->unique()->values()->all();
+                $safe = fn (array $row) => array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, $row);
+                fputcsv($out, $safe([__('Vaqti'), __('Ism'), __('Email'), __('Telefon'), __('Xabar'), __('Sahifa'), __('Forma'), ...$extra]), escape: '');
                 foreach ($records as $r) {
                     // =, +, -, @ bilan boshlangan katakni Excel formula deb bajarmasin
-                    fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, [$r->created_at->inSiteTime()->format('Y-m-d H:i'), $r->name, $r->email, $r->phone, $r->message, $r->page_url]), escape: '');
+                    $answers = array_column($r->extra(), 'value', 'label');
+                    fputcsv($out, $safe([$r->created_at->inSiteTime()->format('Y-m-d H:i'), $r->name, $r->email, $r->phone, $r->message, $r->page_url, $r->form?->name, ...array_map(fn ($label) => $answers[$label] ?? '', $extra)]), escape: '');
                 }
                 fclose($out);
             }, 'arizalar-'.date('Y-m-d').'.csv')), DeleteBulkAction::make()->modalDescription(__('Tiklab bo\'lmaydi.'))])

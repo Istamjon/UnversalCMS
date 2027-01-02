@@ -35,6 +35,7 @@ class AuditLogResource extends Resource
         'entry.created' => 'Yozuv yaratildi', 'entry.updated' => 'Yozuv o\'zgardi', 'entry.deleted' => 'Yozuv o\'chirildi', 'entry.restored' => 'Yozuv tiklandi',
         'user.created' => 'Foydalanuvchi yaratildi', 'user.updated' => 'Foydalanuvchi o\'zgardi', 'user.deleted' => 'Foydalanuvchi o\'chirildi',
         'role.created' => 'Rol yaratildi', 'role.updated' => 'Rol o\'zgardi', 'role.reset' => 'Rol asliga qaytdi', 'role.deleted' => 'Rol o\'chirildi',
+        'form.created' => 'Forma yaratildi', 'form.updated' => 'Forma o\'zgardi', 'form.deleted' => 'Forma o\'chirildi',
         'menu.created' => 'Menyu yaratildi', 'menu.updated' => 'Menyu o\'zgardi', 'menu.deleted' => 'Menyu o\'chirildi',
         'backup.created' => 'Zaxira olindi', 'backup.deleted' => 'Zaxira o\'chirildi', 'backup.downloaded' => 'Zaxira yuklab olindi',
         'theme.installed' => 'Tema o\'rnatildi', 'theme.activated' => 'Tema yoqildi', 'theme.deleted' => 'Tema o\'chirildi',

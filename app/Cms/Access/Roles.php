@@ -26,7 +26,7 @@ class Roles
     /** Har kontent turi uchun alohida beriladigan ruxsatlar. */
     public const TYPED = ['content.view', 'content.own', 'content.edit', 'seo.edit', 'content.publish', 'content.delete'];
 
-    public const PLAIN = ['media.upload', 'media.manage', 'structure.manage', 'submissions.manage', 'seo.manage', 'users.manage', 'settings.manage', 'system.manage'];
+    public const PLAIN = ['media.upload', 'media.manage', 'structure.manage', 'forms.manage', 'submissions.manage', 'seo.manage', 'users.manage', 'settings.manage', 'system.manage'];
 
     /** Kattasi bor joyda kichigi ham bo'ladi. */
     private const IMPLIES = [

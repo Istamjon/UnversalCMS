@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Cms\Content\MapEmbed;
 use App\Cms\Content\StyleSanitizer;
 use App\Cms\Languages;
+use App\Models\Form;
 use App\Models\Media;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\RichEditor\EditorCommand;
 use Filament\Forms\Components\RichEditor\RichEditorTool;
 use Filament\Forms\Components\RichEditor\TextColor;
 use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -241,8 +243,11 @@ class BlockForms
                 $text('button_label', __('Tugma matni')), $url('button_url'),
             ])->columns(2),
             Block::make('contact_form')->label(__('Aloqa formasi'))->icon(Heroicon::OutlinedEnvelope)->maxItems(1)->schema([
+                Select::make('form_id')->label(__('Forma'))->options(fn () => Form::orderBy('id')->pluck('name', 'id'))->placeholder(fn () => Form::pick(null)?->name)
+                    ->helperText(__('Formalar bo\'limida tuziladi.')),
                 $text('title', __('Sarlavha')),
                 Textarea::make('text')->label(__('Matn'))->rows(2),
+                Toggle::make('wide')->label(__('Forma matn ostida, to\'liq kenglikda')),
             ]),
         ];
     }

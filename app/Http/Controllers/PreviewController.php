@@ -6,11 +6,15 @@ use App\Cms\Content\Autosave;
 use App\Cms\Content\ContentText;
 use App\Cms\Content\EntryService;
 use App\Cms\Content\Sanitizer;
+use App\Cms\Forms\FormPresenter;
 use App\Cms\Languages;
+use App\Cms\Seo\SeoResolver;
+use App\Cms\Theme\Site;
 use App\Enums\EntryType;
 use App\Models\Category;
 use App\Models\Entry;
 use App\Models\EntryTranslation;
+use App\Models\Form;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
@@ -48,6 +52,17 @@ class PreviewController extends Controller
         ]);
 
         return $this->page($translation->setRelation('entry', $entry));
+    }
+
+    /** Forma uslubi muharriridagi ko'rinish uchun sahifa. */
+    public function form(Request $request, Form $form, string $locale): Response
+    {
+        abort_unless($request->user()->can('update', $form) && in_array($locale, Languages::codes(), true), 403);
+        app()->setLocale($locale);
+        $site = new Site($locale);
+
+        return response()->view('forms.preview', ['site' => $site, 'html' => FormPresenter::html($form, $site, preview: true), 'seo' => app(SeoResolver::class)->plain($form->name, $locale)])
+            ->withHeaders(['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex']);
     }
 
     private function page(EntryTranslation $translation): Response

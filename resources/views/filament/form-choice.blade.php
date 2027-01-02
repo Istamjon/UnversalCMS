@@ -1,0 +1,1 @@
+<div class="cms-seg" role="group" aria-label="{{ $label }}"><span>{{ $label }}</span><div>@foreach ($options as $value => $text)<button type="button" x-on:click="style.{{ $key }} = @js($value)" x-bind:aria-pressed="(style.{{ $key }} === @js($value)).toString()">{{ $text }}</button>@endforeach</div></div>
